@@ -1,5 +1,6 @@
 import { CGFscene, CGFcamera, CGFaxis } from "../lib/CGF.js";
 import { MyDiamond } from "./MyDiamond.js";
+import { MyTriangle } from './MyTriangle.js';
 
 /**
  * MyScene
@@ -26,9 +27,13 @@ export class MyScene extends CGFscene {
     //Initialize scene objects
     this.axis = new CGFaxis(this);
     this.diamond = new MyDiamond(this);
+    this.triangle = new MyTriangle(this);
 
     //Objects connected to MyInterface
     this.displayAxis = true;
+    this.showTriangle = true;
+    this.showTriangle = true;
+
     this.scaleFactor = 1;
   }
   initLights() {
@@ -91,7 +96,8 @@ export class MyScene extends CGFscene {
 
     // ---- BEGIN Primitive drawing section
 
-    this.diamond.display();
+    if (this.showTriangle) this.triangle.display();
+    if (this.showDimond) this.dimond.display();
 
     // ---- END Primitive drawing section
   }
