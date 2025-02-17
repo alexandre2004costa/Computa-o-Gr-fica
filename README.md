@@ -3,8 +3,8 @@
 ## Group T0xG0y
 | Name             | Number    | E-Mail             |
 | ---------------- | --------- | ------------------ |
-| John Doe         | 201901010 | ...                |
-| Jane Doe         | 201901011 | ...                |
+| Alexandre Costa        | 202207499 | ...                |
+| Teresa Mascarenhas         | 202206828 | ...                |
 
 ----
 
