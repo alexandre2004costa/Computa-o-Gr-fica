@@ -17,7 +17,7 @@ export class MyTriangleBig extends MyTriangle {
         const angle = -135 * Math.PI / 180;
         const scaleFactor = 2;
         
-        let newVertices = [];
+        let vertices = [];
         
         for (let i = 0; i < this.vertices.length; i += 3) {
             const x = this.vertices[i];
@@ -26,12 +26,12 @@ export class MyTriangleBig extends MyTriangle {
             const xRot = x * Math.cos(angle) - y * Math.sin(angle);
             const yRot = x * Math.sin(angle) + y * Math.cos(angle);
             
-            newVertices.push(xRot * scaleFactor);
-            newVertices.push(yRot * scaleFactor);
-            newVertices.push(this.vertices[i + 2]); 
+            vertices.push(xRot * scaleFactor);
+            vertices.push(yRot * scaleFactor);
+            vertices.push(this.vertices[i + 2]); 
         }
         
-        this.vertices = newVertices;
+        this.vertices = vertices;
         this.initGLBuffers();
     }
 }
