@@ -3,8 +3,8 @@
 ## Group T0xG0y
 | Name             | Number    | E-Mail             |
 | ---------------- | --------- | ------------------ |
-| Alexandre Costa        | 202207499 | ...                |
-| Teresa Mascarenhas         | 202206828 | ...                |
+| Alexandre Costa        | 202207499 | up202207499@up.pt               |
+| Teresa Mascarenhas         | 202206828 | up202206828@up.pt                |
 
 ----
 
