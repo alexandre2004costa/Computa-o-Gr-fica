@@ -1,6 +1,6 @@
 # CG 2024/2025
 
-## Group T0xG0y
+## Group T05G07
 | Name             | Number    | E-Mail             |
 | ---------------- | --------- | ------------------ |
 | Alexandre Costa        | 202207499 | up202207499@up.pt               |
