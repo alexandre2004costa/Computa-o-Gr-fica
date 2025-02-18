@@ -1,12 +1,13 @@
 # CG 2024/2025
 
-## Group T0xG0y
+## Group T05-G07
 
 ## TP 1 Notes
+- In exercise 1, we created the MyParallelogram class and added new checkboxes to our interface.
+- In exercise 2, we extended the MyTriangle class to allow the creation of different-sized versions.
 
-(add your main observations/remarks about your experiments here, in a bulleted list, and remove this line. Some examples below)
-
-- In exercise 1 we observed X
-- In exercise 2 we had difficulties in Y
-
-![Screenshot 1](screenshots/cg-t0xgxx-tp1-n.png)
+## Prints
+- Small Triangle
+![Small Triangle](screenshots/CG-t05-g07-tp1-1a.png)
+- Big Triangle
+![Big Triangle](screenshots/CG-t05-g07-tp1-1b.png)
