@@ -14,24 +14,17 @@ export class MyTriangleBig extends MyTriangle {
     initBuffers() {
         super.initBuffers();
         
-        const angle = -135 * Math.PI / 180;
-        const scaleFactor = 2;
+        this.vertices = [
+            -2, 0, 0,	
+            2, 0, 0,	
+            0, 2, 0,    
+        ];
+
+        this.indices = [
+            0, 1, 2,
+            2, 1, 0
+        ];
         
-        let vertices = [];
-        
-        for (let i = 0; i < this.vertices.length; i += 3) {
-            const x = this.vertices[i];
-            const y = this.vertices[i + 1];
-            
-            const xRot = x * Math.cos(angle) - y * Math.sin(angle);
-            const yRot = x * Math.sin(angle) + y * Math.cos(angle);
-            
-            vertices.push(xRot * scaleFactor);
-            vertices.push(yRot * scaleFactor);
-            vertices.push(this.vertices[i + 2]); 
-        }
-        
-        this.vertices = vertices;
         this.initGLBuffers();
     }
 }
