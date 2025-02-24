@@ -1,6 +1,7 @@
 import { CGFscene, CGFcamera, CGFaxis } from "../lib/CGF.js";
 import { MyDiamond } from "./MyDiamond.js";
 import { MyTriangle } from './MyTriangle.js';
+import { MyUnitCube } from "./MyUnitCube.js";
 import { MyTriangleSmall } from './MyTriangleSmall.js';
 import { MyTriangleBig } from './MyTriangleBig.js';
 import { MyParallelogram} from './MyParallelogram.js';
@@ -40,6 +41,8 @@ export class MyScene extends CGFscene {
     this.tanDiamond = new MyDiamond(this);
     this.tanParallelogram = new MyParallelogram(this);
 
+    this.unitCube = new MyUnitCube(this);
+
     //Objects connected to MyInterface
     this.displayAxis = true;
 
@@ -50,6 +53,8 @@ export class MyScene extends CGFscene {
     this.showTanTriangle5= true;
     this.showTanDiamond= true;
     this.showTanParallelogram= true;
+
+    this.showUnitCube= true;
 
     this.scaleFactor = 1;
   }
@@ -178,6 +183,16 @@ export class MyScene extends CGFscene {
     this.rotate(this.toRadians(135), 0, 0, 1);
     this.setDiffuse(170 / 255, 79 / 255, 194 / 255, 0);
     if (this.showTanTriangle5) this.tanTriangle5.display();
+    this.popMatrix();
+
+    // Unit Cube
+
+    this.pushMatrix();
+    this.rotate(this.toRadians(-90), 1, 0, 0);
+    this.translate(0,-0.5, -0.7);
+    this.scale(9, 9, 1);
+    this.setDiffuse(102 / 255, 255 / 255, 255 / 255, 0);
+    if (this.showUnitCube) this.unitCube.display();
     this.popMatrix();
 
 
