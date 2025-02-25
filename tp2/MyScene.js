@@ -35,7 +35,7 @@ export class MyScene extends CGFscene {
     //Objects connected to MyInterface
     this.displayAxis = true;
 
-    this.showTangram= true;
+    this.showTangram= false;
     this.showUnitCube= false;
 
     this.scaleFactor = 1;
@@ -103,17 +103,25 @@ export class MyScene extends CGFscene {
 
     this.multMatrix(sca);
 
-    if (this.showTangram) this.tangram.display(this);
+    //if (this.showTangram) this.tangram.display(this);
 
-    // Unit Cube
-    this.pushMatrix();
-    this.rotate(this.toRadians(-90), 1, 0, 0);
-    this.translate(0,-0.5, -0.7);
-    this.scale(9, 9, 1);
-    this.setDiffuse(102 / 255, 255 / 255, 255 / 255, 0);
-    if (this.showUnitCube) this.unitCube.display();
-    this.popMatrix();
+    
 
+    if (this.showTangram) {
+      this.pushMatrix();
+      this.rotate(this.toRadians(-90), 1, 0, 0);
+      this.translate(0,-0.5, -0.7);
+      this.scale(9, 8, 1);
+      this.setDiffuse(102 / 255, 255 / 255, 255 / 255, 0);
+      if (this.showUnitCube) this.unitCube.display();
+      this.popMatrix();
+      
+      this.pushMatrix();
+      this.rotate(this.toRadians(-90), 1, 0, 0);
+      this.tangram.display(this);
+      this.popMatrix();
+    }
+    
 
     // ---- BEGIN Primitive drawing section
 
