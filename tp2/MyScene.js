@@ -1,10 +1,6 @@
 import { CGFscene, CGFcamera, CGFaxis } from "../lib/CGF.js";
-import { MyDiamond } from "./MyDiamond.js";
-import { MyTriangle } from './MyTriangle.js';
 import { MyUnitCube } from "./MyUnitCube.js";
-import { MyTriangleSmall } from './MyTriangleSmall.js';
-import { MyTriangleBig } from './MyTriangleBig.js';
-import { MyParallelogram} from './MyParallelogram.js';
+import { MyTangram} from './MyTangram.js';
 
 /**
  * MyScene
@@ -33,28 +29,14 @@ export class MyScene extends CGFscene {
 
     // New Objects
 
-    this.tanTriangle1 = new MyTriangleBig(this);
-    this.tanTriangle2 = new MyTriangleBig(this);
-    this.tanTriangle3 = new MyTriangleSmall(this);
-    this.tanTriangle4 = new MyTriangleSmall(this);
-    this.tanTriangle5 = new MyTriangleSmall(this);
-    this.tanDiamond = new MyDiamond(this);
-    this.tanParallelogram = new MyParallelogram(this);
-
+    this.tangram = new MyTangram(this);
     this.unitCube = new MyUnitCube(this);
 
     //Objects connected to MyInterface
     this.displayAxis = true;
 
-    this.showTanTriangle1= true;
-    this.showTanTriangle2= true;
-    this.showTanTriangle3= true;
-    this.showTanTriangle4= true;
-    this.showTanTriangle5= true;
-    this.showTanDiamond= true;
-    this.showTanParallelogram= true;
-
-    this.showUnitCube= true;
+    this.showTangram= true;
+    this.showUnitCube= false;
 
     this.scaleFactor = 1;
   }
@@ -121,72 +103,9 @@ export class MyScene extends CGFscene {
 
     this.multMatrix(sca);
 
-    // Triangle 2
-    this.pushMatrix();
-    this.translate(-1.4, - 1.4, 0);
-    this.rotate(this.toRadians(-135), 0, 0, 1);
-    this.setDiffuse(0 / 255, 169 / 255, 255 / 255, 0);
-    if (this.showTanTriangle2) this.tanTriangle2.display();
-    this.popMatrix();
-
-    // Triangle1
-
-    this.pushMatrix();
-    this.translate(-2, 0, 0);
-    this.rotate(this.toRadians(180), 0, 0, 1);
-    this.setDiffuse(255 / 255, 156 / 255, 0 / 255, 0);
-    if (this.showTanTriangle1) this.tanTriangle1.display();
-    this.popMatrix();
-
-    // Triangle 3
-
-    this.pushMatrix();
-    this.scale(1.4, 1.4, 1);
-    this.translate(0, -1., 0);
-    this.rotate(this.toRadians(-90), 0, 0, 1);
-    this.setDiffuse(255 / 255, 169 / 255, 210 / 255, 0);
-    if (this.showTanTriangle3) this.tanTriangle3.display();
-    this.popMatrix();
-
-    // Triangle 4
-
-    this.pushMatrix();
-    this.translate(1.4, -0.4, 0);
-    this.rotate(this.toRadians(90), 0, 0, 1);
-    this.setDiffuse(255 / 255, 20 / 255, 20 / 255, 0);
-    if (this.showTanTriangle4) this.tanTriangle4.display();
-    this.popMatrix();
-
-    // Diamond
-
-    this.pushMatrix();
-    this.translate(0.4, 0.6, 0);
-    this.setDiffuse(0 / 255, 255 / 255, 0 / 255, 0);
-    if (this.showTanDiamond) this.tanDiamond.display();
-    this.popMatrix();
-
-    // Parallelogram
-
-    this.pushMatrix();
-    this.translate(-0.6, 0.6, 0);
-    this.scale(-1, 1, 0);
-    this.rotate(this.toRadians(90), 0, 0, 1);
-    this.setDiffuse(255 / 255, 255 / 255, 0 / 255, 0);
-    if (this.showTanParallelogram) this.tanParallelogram.display();
-    this.popMatrix();
-
-    // Triangle 5
-
-    this.pushMatrix();
-    
-    this.translate(1.1, 2.9, 0);
-    this.rotate(this.toRadians(135), 0, 0, 1);
-    this.setDiffuse(170 / 255, 79 / 255, 194 / 255, 0);
-    if (this.showTanTriangle5) this.tanTriangle5.display();
-    this.popMatrix();
+    if (this.showTangram) this.tangram.display(this);
 
     // Unit Cube
-
     this.pushMatrix();
     this.rotate(this.toRadians(-90), 1, 0, 0);
     this.translate(0,-0.5, -0.7);
