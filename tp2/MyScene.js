@@ -1,6 +1,8 @@
 import { CGFscene, CGFcamera, CGFaxis } from "../lib/CGF.js";
 import { MyUnitCube } from "./MyUnitCube.js";
 import { MyTangram} from './MyTangram.js';
+import { MyQuad} from './MyQuad.js';
+import { MyUnitCubeQuad } from './MyUnitCubeQuad.js';
 
 /**
  * MyScene
@@ -31,10 +33,11 @@ export class MyScene extends CGFscene {
 
     this.tangram = new MyTangram(this);
     this.unitCube = new MyUnitCube(this);
+    this.unitCubeQuad = new MyUnitCubeQuad(this);
 
     //Objects connected to MyInterface
     this.displayAxis = true;
-
+    this.showUnitCubeQuad = true;
     this.showTangram= false;
     this.showUnitCube= false;
 
@@ -105,8 +108,8 @@ export class MyScene extends CGFscene {
 
     //if (this.showTangram) this.tangram.display(this);
 
-    
 
+    if (this.showUnitCubeQuad) this.unitCubeQuad.display(this);
     if (this.showTangram) {
       this.pushMatrix();
       this.rotate(this.toRadians(-90), 1, 0, 0);
@@ -121,8 +124,9 @@ export class MyScene extends CGFscene {
       this.tangram.display(this);
       this.popMatrix();
     }
+    if (this.showUnitCube) this.unitCube.display();
     
-
+    
     // ---- BEGIN Primitive drawing section
 
 
