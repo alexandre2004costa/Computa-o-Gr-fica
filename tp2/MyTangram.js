@@ -3,8 +3,10 @@ import { MyParallelogram} from './MyParallelogram.js';
 import { MyDiamond } from "./MyDiamond.js";
 import { MyTriangleSmall } from './MyTriangleSmall.js';
 import { MyTriangleBig } from './MyTriangleBig.js';
+
+
 /**
- * MyDiamond
+ * MyTangram
  * @constructor
  * @param scene - Reference to MyScene object
  */
