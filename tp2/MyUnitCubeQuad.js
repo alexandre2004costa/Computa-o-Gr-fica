@@ -51,8 +51,8 @@ export class MyUnitCubeQuad extends CGFobject {
 
         scene.pushMatrix();
         scene.rotate(scene.toRadians(-90), 0 ,0,1)
-        scene.rotate(scene.toRadians(-90), 1 ,0,0)
-        scene.translate(0, -0.5, 0);
+        scene.rotate(scene.toRadians(90), 1 ,0,0)
+        scene.translate(0, 0.5, 0);
         scene.quad4.display();
         scene.popMatrix();
     }
