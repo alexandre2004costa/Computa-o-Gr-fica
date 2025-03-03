@@ -33,7 +33,7 @@ Figure 2: MyTangram
 ![Prism](screenshots/CG-t05-g07-tp3-3.png)
 
 <div align="center">
-Figure 2: MyPrism
+Figure 3: MyPrism
 </div>
 
 <br>
