@@ -2,6 +2,8 @@ import { CGFscene, CGFcamera, CGFaxis, CGFappearance } from "../lib/CGF.js";
 import { MyPyramid } from "./MyPyramid.js";
 import { MyCone } from "./MyCone.js";
 import { MyPlane } from "./MyPlane.js";
+import { MyTangram } from "./MyTangram.js";
+import { MyUnitCube } from "./MyUnitCube.js";
 
 /**
 * MyScene
@@ -30,11 +32,12 @@ export class MyScene extends CGFscene {
         this.plane = new MyPlane(this, 5);
         this.cone = new MyCone(this, 3, 1);
         this.pyramid = new MyPyramid(this, 3, 1);
-        
-        this.objects = [this.plane, this.pyramid, this.cone];
+        this.tangram = new MyTangram(this);
+        this.unitCube = new MyUnitCube(this);
+        this.objects = [this.plane, this.pyramid, this.cone, this.unitCube, this.tangram];
 
         // Labels and ID's for object selection on MyInterface
-        this.objectIDs = { 'Plane': 0 , 'Pyramid': 1, 'Cone': 2};
+        this.objectIDs = { 'Plane': 0 , 'Pyramid': 1, 'Cone': 2, 'UnitCube' : 3, 'Tangram' : 4};
 
         //Other variables connected to MyInterface
         this.selectedObject = 0;
@@ -46,6 +49,9 @@ export class MyScene extends CGFscene {
         this.rgb_power = 0.3
 
     }
+    toRadians(ang){
+        return ang * Math.PI / 180;
+      }
     initLights() {
         
         this.setGlobalAmbientLight(this.rgb_power, this.rgb_power, this.rgb_power, 1);
@@ -125,6 +131,13 @@ export class MyScene extends CGFscene {
         this.material3.setSpecular(1, 0, 0, 1.0);
         this.material3.setShininess(10.0);
 
+        // Wood
+        this.material4 = new CGFappearance(this);
+        this.material4.setAmbient(0.4, 0.2, 0.1, 1.0);;
+        this.material4.setDiffuse(0.6, 0.3, 0.15, 1.0);
+        this.material4.setSpecular(0.1, 0.05, 0.025, 1.0);
+        this.material4.setShininess(5.0); 
+
         // Custom material (can be changed in the interface)
         // initially midrange values on ambient, diffuse and specular, on R, G and B respectively
 
@@ -138,10 +151,10 @@ export class MyScene extends CGFscene {
 
         this.updateCustomMaterial();
 
-        this.materials = [this.material1, this.material2, this.material3, this.customMaterial];
+        this.materials = [this.material1, this.material2, this.material3, this.material4, this.customMaterial];
 
         // Labels and ID's for object selection on MyInterface
-        this.materialIDs = {'Red Ambient': 0, 'Red Diffuse': 1, 'Red Specular': 2, 'Custom': 3 };
+        this.materialIDs = {'Red Ambient': 0, 'Red Diffuse': 1, 'Red Specular': 2, 'Wood' : 3, 'Custom': 4 };
     }
     display() {
         // ---- BEGIN Background, camera and axis setup
@@ -168,9 +181,9 @@ export class MyScene extends CGFscene {
         this.pushMatrix();
         this.scale(this.scaleFactor,this.scaleFactor,this.scaleFactor);
         this.setGlobalAmbientLight(this.rgb_power, this.rgb_power, this.rgb_power, 1);
-        
+
         if (this.displayNormals)
-            this.objects[this.selectedObject].enableNormalViz();
+           this.objects[this.selectedObject].enableNormalViz();
         else
             this.objects[this.selectedObject].disableNormalViz();
         

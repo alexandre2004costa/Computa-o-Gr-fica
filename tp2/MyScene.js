@@ -106,7 +106,7 @@ export class MyScene extends CGFscene {
 
     this.multMatrix(sca);
 
-    //if (this.showTangram) this.tangram.display(this);
+    //if (this.showTangram) this.tangram.display();
 
     
     if (this.showTangram) {
@@ -121,7 +121,7 @@ export class MyScene extends CGFscene {
       
       this.pushMatrix();
       this.rotate(this.toRadians(-90), 1, 0, 0);
-      this.tangram.display(this);
+      this.tangram.display();
       this.popMatrix();
     }
     
