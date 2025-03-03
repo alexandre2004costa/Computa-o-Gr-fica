@@ -37,4 +37,17 @@ Figure 3: MyPrism
 </div>
 
 <br>
+<br>
+
+- In exercise 3, to create the MyCylinder class, we used the code from the MyPrism class. We calculated vertices based on the slice angles, assigned normals perpendicular to the surface to smooth the lighting, and used a map to avoid duplicate vertices.
+
+![Cylinder](screenshots/CG-t05-g07-tp3-4.png)
+
+<div align="center">
+Figure 4: MyCylinder
+</div>
+
+<br>
+<br>
+
 
