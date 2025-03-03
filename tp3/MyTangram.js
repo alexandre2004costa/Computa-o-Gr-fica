@@ -116,7 +116,7 @@ export class MyTangram extends CGFobject {
 
         this.scene.pushMatrix();
         this.scene.translate(-0.6, 0.6, 0);
-        this.scene.scale(-1, 1, 0);
+        this.scene.rotate(Math.PI, 0, 1, 0);
         this.scene.rotate(this.scene.toRadians(90), 0, 0, 1);
         this.yellowMaterial.apply();
         this.tanParallelogram.display();
@@ -141,8 +141,8 @@ export class MyTangram extends CGFobject {
         this.tanTriangle3.enableNormalViz();
         this.tanTriangle4.enableNormalViz();
         this.tanTriangle5.enableNormalViz();
-        this.tanDiamond.enableNormalViz();
         this.tanParallelogram.enableNormalViz();
+        this.tanDiamond.enableNormalViz();
     };
 
     disableNormalViz(){
