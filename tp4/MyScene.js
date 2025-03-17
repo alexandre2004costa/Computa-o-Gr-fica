@@ -1,5 +1,7 @@
 import { CGFscene, CGFcamera, CGFaxis, CGFappearance, CGFtexture } from "../lib/CGF.js";
 import { MyQuad } from "./MyQuad.js";
+import { MyUnitCubeQuad } from "./MyUnitCubeQuad.js";
+import { MyTangram } from "./MyTangram.js";
 
 /**
  * MyScene
@@ -59,7 +61,15 @@ export class MyScene extends CGFscene {
         this.wrappingS = { 'Repeat': 0, 'Clamp to edge': 1, 'Mirrored repeat': 2 };
         this.wrappingT = { 'Repeat': 0, 'Clamp to edge': 1, 'Mirrored repeat': 2 };
 
+        this.myQuad = new MyUnitCubeQuad(this); 
+        this.showMyQuad = true;
+
       }
+
+    toRadians(ang){
+        return ang * Math.PI / 180;
+    }
+
 
     initLights() {
         this.lights[0].setPosition(5, 2, 5, 1);
@@ -109,11 +119,12 @@ export class MyScene extends CGFscene {
         // Draw axis
         if (this.displayAxis)
             this.axis.display();
+        
 
         this.setDefaultAppearance();
-
+        
         this.scale(this.scaleFactor, this.scaleFactor, this.scaleFactor);
-
+        
         // ---- BEGIN Primitive drawing section
 
         this.quadMaterial.apply();
@@ -124,8 +135,8 @@ export class MyScene extends CGFscene {
         
         // this.gl.texParameteri(this.gl.TEXTURE_2D, this.gl.TEXTURE_MAG_FILTER, this.gl.NEAREST);
 
-        this.quad.display();
-
+        //if (this.showMyQuad) this.quad.display();
+        this.myQuad.display(this);
         // ---- END Primitive drawing section
     }
 }
