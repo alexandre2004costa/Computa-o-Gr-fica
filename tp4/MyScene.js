@@ -36,7 +36,6 @@ export class MyScene extends CGFscene {
         this.quadMaterial.setDiffuse(0.9, 0.9, 0.9, 1);
         this.quadMaterial.setSpecular(0.1, 0.1, 0.1, 1);
         this.quadMaterial.setShininess(10.0);
-        this.quadMaterial.loadTexture('images/default.png');
         this.quadMaterial.setTextureWrap('REPEAT', 'REPEAT');
         //------
 
@@ -53,7 +52,7 @@ export class MyScene extends CGFscene {
         this.wrapS = 0;
         this.wrapT = 0;
 
-        this.textures = [this.texture1, this.texture2, this.texture3];
+        this.textures = [this.texture1, this.texture2, this.texture3, this.texture4];
         this.texCoords = [0.0, 1.0, 1.0, 1.0, 0.0, 0.0, 1.0, 0.0];
         this.wrappingMethods = ['REPEAT', 'CLAMP_TO_EDGE', 'MIRRORED_REPEAT'];
 
@@ -61,8 +60,10 @@ export class MyScene extends CGFscene {
         this.wrappingS = { 'Repeat': 0, 'Clamp to edge': 1, 'Mirrored repeat': 2 };
         this.wrappingT = { 'Repeat': 0, 'Clamp to edge': 1, 'Mirrored repeat': 2 };
 
-        this.myQuad = new MyUnitCubeQuad(this); 
+        this.myQuad = new MyQuad(this); 
+        this.MyTangram = new MyTangram(this);
         this.showMyQuad = true;
+        this.showMyTangram = true;
 
       }
 
@@ -136,7 +137,9 @@ export class MyScene extends CGFscene {
         // this.gl.texParameteri(this.gl.TEXTURE_2D, this.gl.TEXTURE_MAG_FILTER, this.gl.NEAREST);
 
         //if (this.showMyQuad) this.quad.display();
-        this.myQuad.display(this);
         // ---- END Primitive drawing section
+
+        if (this.showMyQuad) this.myQuad.display(this);
+        if (this.showMyTangram) this.MyTangram.display(this);
     }
 }

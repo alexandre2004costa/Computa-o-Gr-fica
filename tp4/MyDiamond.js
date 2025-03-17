@@ -9,6 +9,10 @@ export class MyDiamond extends CGFobject {
 		super(scene);
 		this.initBuffers();
 	}
+
+	updateTexCoords() {
+        this.quad.updateTexCoords(this.texCoords);
+    }
 	
 	initBuffers() {
 		this.vertices = [
@@ -26,11 +30,18 @@ export class MyDiamond extends CGFobject {
 			2, 3, 1
 		];
 
-		//The defined indices (and corresponding vertices)
-		//will be read in groups of three to draw triangles
+		this.texCoords = [
+			0, 0.5,
+			0.25, 0.75, 
+			0.25, 0.25,
+			0.5, 0.5,
+		]
+
 		this.primitiveType = this.scene.gl.TRIANGLES;
 
 		this.initGLBuffers();
 	}
+
+	
 }
 

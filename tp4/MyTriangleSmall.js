@@ -7,8 +7,10 @@ import { MyTriangle } from './MyTriangle.js';
  * @constructor
  */
 export class MyTriangleSmall extends MyTriangle {
-    constructor(scene) {
+    constructor(scene, texCoords) {
         super(scene);
+        this.texCoords = texCoords;
+        this.initBuffers();
     }
 
     initBuffers() {

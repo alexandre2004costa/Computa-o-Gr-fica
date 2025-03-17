@@ -16,6 +16,7 @@ export class MyParallelogram extends CGFobject {
 			2, 0, 0,
             1, 1, 0,
             3, 1, 0,
+	
 		];
 
 		//Counter-clockwise reference of vertices
@@ -25,6 +26,13 @@ export class MyParallelogram extends CGFobject {
             1, 2, 3,
             2, 1, 0
 		];
+
+		this.texCoords = [
+			1, 1,    
+			0.5, 1,  
+			0.75, 0.75,  
+			0.25, 0.75 ,
+		]
 
 		//The defined indices (and corresponding vertices)
 		//will be read in groups of three to draw triangles
