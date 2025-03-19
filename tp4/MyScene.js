@@ -43,6 +43,9 @@ export class MyScene extends CGFscene {
         this.texture1 = new CGFtexture(this, 'images/board.jpg');
         this.texture2 = new CGFtexture(this, 'images/floor.png');
         this.texture3 = new CGFtexture(this, 'images/window.jpg');
+        this.textureTop = new CGFtexture(this, 'images/mineTop.png');
+        this.textureSide = new CGFtexture(this, 'images/mineSide.png');
+        this.textureBottom = new CGFtexture(this, 'images/mineBottom.png');
         //-------
 
         //-------Objects connected to MyInterface
@@ -62,8 +65,11 @@ export class MyScene extends CGFscene {
 
         this.myQuad = new MyQuad(this); 
         this.MyTangram = new MyTangram(this);
-        this.showMyQuad = true;
-        this.showMyTangram = true;
+        this.MyUnitCubeQuad = new MyUnitCubeQuad(this, this.textureTop, this.textureSide, this.textureSide, this.textureSide, this.textureSide, this.textureBottom);
+        this.showMyUnitCubeQuad = true;
+        this.showMyQuad = false;
+        this.showMyTangram = false;
+        this.filter = false;
 
       }
 
@@ -130,16 +136,11 @@ export class MyScene extends CGFscene {
 
         this.quadMaterial.apply();
 
-        // Default texture filtering in WebCGF is LINEAR. 
-        // Uncomment next line for NEAREST when magnifying, or 
-        // add a checkbox in the GUI to alternate in real time
-        
-        // this.gl.texParameteri(this.gl.TEXTURE_2D, this.gl.TEXTURE_MAG_FILTER, this.gl.NEAREST);
-
         //if (this.showMyQuad) this.quad.display();
         // ---- END Primitive drawing section
 
         if (this.showMyQuad) this.myQuad.display(this);
         if (this.showMyTangram) this.MyTangram.display(this);
+        if (this.showMyUnitCubeQuad) this.MyUnitCubeQuad.display(this.filter);
     }
 }

@@ -43,6 +43,8 @@ export class MyInterface extends CGFinterface {
         f3.add(this.scene.texCoords, '3', -5.0, 5.0, 0.1).name('T Coord').onChange(this.scene.updateTexCoords.bind(this.scene)).step(0.001);
         this.gui.add(this.scene, 'showMyQuad').name('Quad');
         this.gui.add(this.scene, 'showMyTangram').name('Tangram');
+        this.gui.add(this.scene, 'showMyUnitCubeQuad').name('Cube');
+        this.gui.add(this.scene, 'filter').name('Filter');
 
         return true;
     }
