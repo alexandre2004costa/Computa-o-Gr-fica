@@ -23,7 +23,6 @@ export class MyUnitCubeQuad extends CGFobject {
 
     display(filter){
 
-        console.log(filter)
         // Front
         this.scene.pushMatrix();
         this.scene.translate(0, 0, 0.5);

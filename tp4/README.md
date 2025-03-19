@@ -15,3 +15,25 @@ Figure 1: Tangram with tangram.png texture
 </div>
 <br>
 <br>
+
+- For exercises 4 to 6, we applied minecraft textures to `MyUnitCubeQuad` by passing 6 textures to the classe, one for each side.
+<br>
+
+![Wood Unit Cube](screenshots/CG-t05-g07-tp4-2a.png)
+
+<div align="center">
+Figure 2: Cube with linear filtering
+</div>
+
+<br>
+<br>
+
+- In exercise 7, we applied a texture magnification filter in order to get better detail of the textures.
+
+<br>
+
+![Wood Unit Cube](screenshots/CG-t05-g07-tp4-2b.png)
+
+<div align="center">
+Figure 3: Cube with texture magnification filter
+</div>
