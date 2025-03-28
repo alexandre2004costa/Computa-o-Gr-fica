@@ -29,7 +29,7 @@ Figure 1: Teapot Gray
 
 ![Wave](screenshots/CG-t05-g07-tp5-3.png)
 <div align="center">
-Figure 1: Wave animation
+Figure 3: Wave animation
 </div>
 <br>
 <br>
