@@ -24,3 +24,12 @@ Figure 1: Teapot Gray
 </div>
 <br>
 <br>
+
+- In exercise two, we created two new shaders, and with the water images as textures, we animated the plane in order to have a wave effect.
+
+![Wave](screenshots/CG-t05-g07-tp5-3.png)
+<div align="center">
+Figure 1: Wave animation
+</div>
+<br>
+<br>
