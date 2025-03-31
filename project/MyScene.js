@@ -1,4 +1,4 @@
-import { CGFscene, CGFcamera, CGFaxis } from "../lib/CGF.js";
+import { CGFscene, CGFcamera, CGFaxis , CGFappearance, CGFtexture, CGFshader} from "../lib/CGF.js";
 import { MyPlane } from "./MyPlane.js";
 
 /**
@@ -14,6 +14,16 @@ export class MyScene extends CGFscene {
 
     this.initCameras();
     this.initLights();
+
+    this.appearance = new CGFappearance(this);
+		this.appearance.setAmbient(0.3, 0.3, 0.3, 1);
+		this.appearance.setDiffuse(0.7, 0.7, 0.7, 1);
+		this.appearance.setSpecular(0.0, 0.0, 0.0, 1);
+		this.appearance.setShininess(120);
+
+    this.texture = new CGFtexture(this, "textures/grass.jpg");
+~		this.appearance.setTexture(this.texture);
+		this.appearance.setTextureWrap('REPEAT', 'REPEAT');
 
     //Background color
     this.gl.clearColor(0, 0, 0, 1.0);
@@ -84,14 +94,16 @@ export class MyScene extends CGFscene {
     this.loadIdentity();
     // Apply transformations corresponding to the camera position relative to the origin
     this.applyViewMatrix();
-
+    
     // Draw axis
     this.axis.display();
 
     this.setDefaultAppearance();
+    this.appearance.apply();
 
     this.scale(400, 1, 400);
     this.rotate(-Math.PI / 2, 1, 0, 0);
+    
     this.plane.display();
   }
 }
