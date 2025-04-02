@@ -3,10 +3,11 @@ import { CGFobject } from '../../lib/CGF.js';
 export class MySphere extends CGFobject {
     constructor(scene, options) {
         super(scene);
-        const { radius = 1, slices = 16, stacks = 8 } = options;
+        const { radius = 1, slices = 16, stacks = 8, inside = false } = options;
         this.radius = radius;
         this.slices = slices;
         this.stacks = stacks;
+        this.inside = inside ? -1 : 1;
         this.initBuffers();
     }
 
@@ -24,16 +25,16 @@ export class MySphere extends CGFobject {
     }
 
     generateVertices() {
-        const deltaPhi = Math.PI / this.stacks; 
+        const deltaPhi = Math.PI / this.stacks;  
         const deltaTheta = (2 * Math.PI) / this.slices;  
 
         for (let j = 0; j <= this.stacks; j++) {
-            let phi = j * deltaPhi - Math.PI / 2; // from -π/2 to π/2 
+            let phi = j * deltaPhi - Math.PI / 2; 
             let cosPhi = Math.cos(phi);
             let sinPhi = Math.sin(phi);
             
             for (let i = 0; i <= this.slices; i++) {
-                let theta = i * deltaTheta; // from 0 to 2π
+                let theta = i * deltaTheta; 
                 let x = Math.cos(theta) * cosPhi;
                 let y = sinPhi;
                 let z = Math.sin(theta) * cosPhi;
