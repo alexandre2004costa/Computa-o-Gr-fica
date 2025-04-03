@@ -1,6 +1,7 @@
 import { CGFscene, CGFcamera, CGFaxis , CGFappearance, CGFtexture, CGFshader} from "../lib/CGF.js";
 import { MyPlane } from "./MyPlane.js";
 import { MySphere } from "./MySphere.js";
+import { MyPanoram } from "./MyPanoram.js";
 
 /**
  * MyScene
@@ -26,7 +27,8 @@ export class MyScene extends CGFscene {
 ~		this.appearance.setTexture(this.texture);
 		this.appearance.setTextureWrap('REPEAT', 'REPEAT');
 
-    this.sphere = new MySphere(this, { radius: 5, slices: 20, stacks: 20 });
+    this.panoramaTexture = new CGFtexture(this, "images/panoramic.jpg");
+    this.panoram = new MyPanoram(this, this.panoramaTexture);
 
     //Background color
     this.gl.clearColor(0, 0, 0, 1.0);
@@ -108,6 +110,6 @@ export class MyScene extends CGFscene {
     //this.rotate(-Math.PI / 2, 1, 0, 0);
     
     //this.plane.display();
-    this.sphere.display();
+    this.panoram.display(this);
   }
 }
