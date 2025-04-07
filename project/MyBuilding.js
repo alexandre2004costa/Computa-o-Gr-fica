@@ -153,10 +153,18 @@ export class MyBuilding extends CGFobject {
         this.scene.pushMatrix();
         this.scene.translate(0, totalHeight, 0);
         this.scene.rotate(-Math.PI / 2, 1, 0, 0);
-        this.scene.scale(this.centralWidth/1.5, this.centralWidth/1.5, 1); 
+        this.scene.scale(this.centralWidth/1.5, this.centralWidth/1.5, 1);
+
+        this.scene.gl.enable(this.scene.gl.POLYGON_OFFSET_FILL);
+        this.scene.gl.polygonOffset(-1.0, -1.0); 
+
         this.heliportTexture?.bind(); 
         this.heliportCircle.display();
+
+        this.scene.gl.disable(this.scene.gl.POLYGON_OFFSET_FILL);
+
         this.scene.popMatrix();
+
     }
 
     display() {
