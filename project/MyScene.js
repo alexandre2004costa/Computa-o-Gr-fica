@@ -38,6 +38,7 @@ export class MyScene extends CGFscene {
     this.doorTexture = new CGFtexture(this, "images/door.png");
     this.signTexture = new CGFtexture(this, "images/sign.png");
     this.heliportTexture = new CGFtexture(this, "images/heliport.png");
+    
 
     this.fireStationTexture = new CGFappearance(this, "images/door.jpg");
 
@@ -52,21 +53,7 @@ export class MyScene extends CGFscene {
       this.doorTexture,
       this.heliportTexture
     );
-
-    this.selectedTexture = -1;        
-    this.wrapS = 0;
-    this.wrapT = 0;
-
-    this.textures = [ this.fireStationTexture, this.windowTexture];
-    this.texCoords = [0.0, 1.0, 1.0, 1.0, 0.0, 0.0, 1.0, 0.0];
-    this.wrappingMethods = ['REPEAT', 'CLAMP_TO_EDGE', 'MIRRORED_REPEAT'];
-    this.wrapS = 0;
-    this.wrapT = 0;
-    this.selectedTexture = -1;
     
-    this.textureIds = { 'Default': 0, 'Brick': 1 };
-    this.wrappingS = { 'Repeat': 0, 'Clamp to edge': 1, 'Mirrored repeat': 2 };
-    this.wrappingT = { 'Repeat': 0, 'Clamp to edge': 1, 'Mirrored repeat': 2 };
 
     //Background color
     this.gl.clearColor(0, 0, 0, 1.0);
@@ -117,13 +104,6 @@ export class MyScene extends CGFscene {
       console.log(text);
   }
 
-  updateAppliedTexture() {
-    this.fireStationTexture.setTexture(this.textures[this.selectedTexture]);
-}
-
-  updateTextureWrapping() {
-      this.fireStationTexture.setTextureWrap(this.wrappingMethods[this.wrapS], this.wrappingMethods[this.wrapT]);
-  }
 
   update(t) {
     this.checkKeys();
