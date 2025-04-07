@@ -35,14 +35,22 @@ export class MyScene extends CGFscene {
     // Fire Station
 
     this.windowTexture = new CGFtexture(this, "images/window.png");
+    this.doorTexture = new CGFtexture(this, "images/door.png");
+    this.signTexture = new CGFtexture(this, "images/sign1.png");
+    this.heliportTexture = new CGFtexture(this, "images/heliport.png");
+
     this.fireStation = new MyBuilding(
       this,
-      12, // largura total
-      3,  // nº andares dos módulos laterais
-      2,  // janelas por andar
+      12, 
+      3,  // number of floors
+      2,  // windows per floor
       this.windowTexture,
-      [0.8, 0.8, 0.9] 
+      [0.72, 0.55, 0.30],
+      this.signTexture,
+      this.doorTexture,
+      this.heliportTexture
     );
+
     
 
     //Background color

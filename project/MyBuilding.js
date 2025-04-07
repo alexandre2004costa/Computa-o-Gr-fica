@@ -1,15 +1,21 @@
 import { CGFobject, CGFappearance } from '../lib/CGF.js';
 import { MyQuad } from './MyQuad.js';
 import { MyWindow } from './MyWindow.js';
+import { MyCircle } from './MyCircle.js';
 
 export class MyBuilding extends CGFobject {
-    constructor(scene, totalWidth, numFloors, windowsPerFloor, windowTexture, color) {
+    constructor(scene, totalWidth, numFloors, windowsPerFloor, windowTexture, color, signTexture, doorTexture, heliportTexture) {
         super(scene);
 
         this.scene = scene;
         this.totalWidth = totalWidth;
         this.numFloors = numFloors;
         this.windowsPerFloor = windowsPerFloor;
+        this.signTexture = signTexture;
+        this.doorTexture = doorTexture;
+        this.heliportTexture = heliportTexture;
+        this.heliportCircle = new MyCircle(scene, 40);
+
 
         this.centralFloors = numFloors + 2;
         this.centralWidth = totalWidth / 3;
@@ -31,14 +37,14 @@ export class MyBuilding extends CGFobject {
     displayBox(x, y, z, sx, sy, sz) {
         this.buildingAppearance.apply();
 
-        // Frente
+        // Front
         this.scene.pushMatrix();
         this.scene.translate(x, y, z + sz / 2);
         this.scene.scale(sx, sy, 1);
         this.quad.display();
         this.scene.popMatrix();
 
-        // Trás
+        // Back
         this.scene.pushMatrix();
         this.scene.translate(x, y, z - sz / 2);
         this.scene.rotate(Math.PI, 0, 1, 0);
@@ -46,7 +52,7 @@ export class MyBuilding extends CGFobject {
         this.quad.display();
         this.scene.popMatrix();
 
-        // Lados
+        // Sides
         this.scene.pushMatrix();
         this.scene.translate(x - sx / 2, y, z);
         this.scene.rotate(-Math.PI / 2, 0, 1, 0);
@@ -61,7 +67,7 @@ export class MyBuilding extends CGFobject {
         this.quad.display();
         this.scene.popMatrix();
 
-        // Topo
+        // Top
         this.scene.pushMatrix();
         this.scene.translate(x, y + sy / 2, z);
         this.scene.rotate(-Math.PI / 2, 1, 0, 0);
@@ -69,7 +75,7 @@ export class MyBuilding extends CGFobject {
         this.quad.display();
         this.scene.popMatrix();
 
-        // Base
+        // Bottom
         this.scene.pushMatrix();
         this.scene.translate(x, y - sy / 2, z);
         this.scene.rotate(Math.PI / 2, 1, 0, 0);
@@ -110,19 +116,19 @@ export class MyBuilding extends CGFobject {
 
         this.displayBox(0, totalHeight / 2, 0, this.centralWidth, totalHeight, this.depth);
 
-        // Porta
+        // Door
         this.scene.pushMatrix();
         this.scene.translate(0, 0.75, this.depth / 2 + 0.01);
         this.scene.scale(1, 1.5, 1);
-        this.scene.setDefaultAppearance();
+        this.doorTexture?.bind();
         this.quad.display();
         this.scene.popMatrix();
 
-        // Letreiro (colocado após a última linha de janelas)
+        // Sign
         this.scene.pushMatrix();
         this.scene.translate(0, groundFloorHeight + 0.2, this.depth / 2 + 0.02);
         this.scene.scale(1.5, 0.5, 1);
-        this.scene.setDefaultAppearance();
+        this.signTexture?.bind(); 
         this.quad.display();
         this.scene.popMatrix();
 
@@ -143,12 +149,13 @@ export class MyBuilding extends CGFobject {
             }
         }
 
-        // Heliporto
+        // Heliport
         this.scene.pushMatrix();
         this.scene.translate(0, totalHeight, 0);
         this.scene.rotate(-Math.PI / 2, 1, 0, 0);
-        this.scene.setDefaultAppearance();
-        this.quad.display();
+        this.scene.scale(this.centralWidth/1.5, this.centralWidth/1.5, 1); 
+        this.heliportTexture?.bind(); 
+        this.heliportCircle.display();
         this.scene.popMatrix();
     }
 
