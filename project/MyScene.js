@@ -39,7 +39,7 @@ export class MyScene extends CGFscene {
       this,
       12, // largura total
       3,  // nº andares dos módulos laterais
-      3,  // janelas por andar
+      2,  // janelas por andar
       this.windowTexture,
       [0.8, 0.8, 0.9] 
     );
