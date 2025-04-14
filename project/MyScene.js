@@ -2,6 +2,7 @@ import { CGFscene, CGFcamera, CGFaxis , CGFappearance, CGFtexture, CGFshader} fr
 import { MyPlane } from "./MyPlane.js";
 import { MySphere } from "./MySphere.js";
 import { MyPanoram } from "./MyPanoram.js";
+import { MyBuilding } from "./MyBuilding.js";
 
 /**
  * MyScene
@@ -36,6 +37,29 @@ export class MyScene extends CGFscene {
 
     this.panoramaTexture = new CGFtexture(this, "images/panoramic8.jpg");
     this.panoram = new MyPanoram(this, this.panoramaTexture);
+
+    // Fire Station
+
+    this.windowTexture = new CGFtexture(this, "images/window.png");
+    this.doorTexture = new CGFtexture(this, "images/door.png");
+    this.signTexture = new CGFtexture(this, "images/sign.png");
+    this.heliportTexture = new CGFtexture(this, "images/heliport.png");
+    
+
+    this.fireStationTexture = new CGFappearance(this, "images/door.jpg");
+
+    this.fireStation = new MyBuilding(
+      this,
+      12, 
+      3,  // number of floors
+      2,  // windows per floor
+      this.windowTexture,
+      [0.72, 0.55, 0.30],
+      this.signTexture,
+      this.doorTexture,
+      this.heliportTexture
+    );
+    
 
     //Background color
     this.gl.clearColor(0, 0, 0, 1.0);
@@ -93,6 +117,7 @@ export class MyScene extends CGFscene {
         this.camera.position[1] -= speed; 
     }
   }
+
 
   update(t) {
     this.checkKeys();

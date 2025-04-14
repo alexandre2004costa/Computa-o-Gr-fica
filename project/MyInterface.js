@@ -17,6 +17,9 @@ export class MyInterface extends CGFinterface {
         // https://github.com/dataarts/dat.gui/blob/master/API.md
         this.gui = new dat.GUI();
 
+        var obj = this;
+        
+
         this.initKeys();
 
         return true;
