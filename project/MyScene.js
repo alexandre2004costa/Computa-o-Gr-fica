@@ -18,16 +18,23 @@ export class MyScene extends CGFscene {
     this.initLights();
 
     this.appearance = new CGFappearance(this);
-		this.appearance.setAmbient(0.3, 0.3, 0.3, 1);
-		this.appearance.setDiffuse(0.7, 0.7, 0.7, 1);
-		this.appearance.setSpecular(0.0, 0.0, 0.0, 1);
-		this.appearance.setShininess(120);
-
     this.texture = new CGFtexture(this, "textures/earth.jpg");
-~		this.appearance.setTexture(this.texture);
+		this.appearance.setTexture(this.texture);
 		this.appearance.setTextureWrap('REPEAT', 'REPEAT');
 
-    this.panoramaTexture = new CGFtexture(this, "images/panoramic.jpg");
+    
+    this.appearance2 = new CGFappearance(this);
+		this.appearance2.setAmbient(0.3, 0.3, 0.3, 1);
+		this.appearance2.setDiffuse(0.7, 0.7, 0.7, 1);
+		this.appearance2.setSpecular(0.0, 0.0, 0.0, 1);
+		this.appearance2.setShininess(120);
+
+    this.texture2 = new CGFtexture(this, "textures/grass.jpg");
+		this.appearance2.setTexture(this.texture2);
+		this.appearance2.setTextureWrap('REPEAT', 'REPEAT');
+
+
+    this.panoramaTexture = new CGFtexture(this, "images/panoramic8.jpg");
     this.panoram = new MyPanoram(this, this.panoramaTexture);
 
     //Background color
@@ -54,10 +61,10 @@ export class MyScene extends CGFscene {
   }
   initCameras() {
     this.camera = new CGFcamera(
-      1, //FOV
+      1.3, //FOV
       0.1,
       1000,
-      vec3.fromValues(200, 200, 200),
+      vec3.fromValues(10, 10, 10),
       vec3.fromValues(0, 0, 0)
     );
   }
@@ -65,18 +72,26 @@ export class MyScene extends CGFscene {
     var text = "Keys pressed: ";
     var keysPressed = false;
 
-    // Check for key codes e.g. in https://keycode.info/
-    if (this.gui.isKeyPressed("KeyW")) {
-      text += " W ";
-      keysPressed = true;
-    }
+    const speed = 10.0;
 
-    if (this.gui.isKeyPressed("KeyS")) {
-      text += " S ";
-      keysPressed = true;
+    if (this.gui.isKeyPressed("KeyW")) {
+        this.camera.position[2] -= speed;
     }
-    if (keysPressed)
-      console.log(text);
+    if (this.gui.isKeyPressed("KeyS")) {
+        this.camera.position[2] += speed;
+    }
+    if (this.gui.isKeyPressed("KeyA")) {
+        this.camera.position[0] -= speed;
+    }
+    if (this.gui.isKeyPressed("KeyD")) {
+        this.camera.position[0] += speed;
+    }
+    if (this.gui.isKeyPressed("KeyQ")) {
+        this.camera.position[1] += speed; 
+    }
+    if (this.gui.isKeyPressed("KeyE")) {
+        this.camera.position[1] -= speed; 
+    }
   }
 
   update(t) {
@@ -103,13 +118,19 @@ export class MyScene extends CGFscene {
     // Draw axis
     this.axis.display();
 
-    this.setDefaultAppearance();
-    this.appearance.apply();
-
-    //this.scale(400, 1, 400);
-    //this.rotate(-Math.PI / 2, 1, 0, 0);
-    
-    //this.plane.display();
+    //this.appearance.apply();
     this.panoram.display(this);
+
+    this.pushMatrix();
+    this.translate(0, -20, 0);
+    this.scale(400, 400, 400);
+    this.rotate(-Math.PI / 2, 1, 0, 0);
+
+    this.appearance2.apply();
+
+    this.plane.display();
+    this.popMatrix();
+    
+    
   }
 }
