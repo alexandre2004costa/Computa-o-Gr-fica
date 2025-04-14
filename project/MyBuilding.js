@@ -168,11 +168,14 @@ export class MyBuilding extends CGFobject {
     }
 
     display() {
+        this.scene.pushMatrix();
+        this.scene.scale(2,2,2);
         const halfGap = (this.centralWidth + this.sideWidth) / 2;
 
         this.displayModule(-halfGap, this.numFloors, this.sideWidth, this.sideDepth, true);
         this.displayModule(halfGap, this.numFloors, this.sideWidth, this.sideDepth, false);
 
         this.displayCentralModule();
+        this.scene.popMatrix();
     }
 }

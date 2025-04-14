@@ -30,7 +30,7 @@ export class MyScene extends CGFscene {
 		this.appearance2.setSpecular(0.0, 0.0, 0.0, 1);
 		this.appearance2.setShininess(120);
 
-    this.texture2 = new CGFtexture(this, "textures/grass.jpg");
+    this.texture2 = new CGFtexture(this, "textures/gra2.jpg");
 		this.appearance2.setTexture(this.texture2);
 		this.appearance2.setTextureWrap('REPEAT', 'REPEAT');
 
@@ -59,7 +59,8 @@ export class MyScene extends CGFscene {
       this.doorTexture,
       this.heliportTexture
     );
-    
+    this.showFireStation = true;
+    this.showGrass = true;
 
     //Background color
     this.gl.clearColor(0, 0, 0, 1.0);
@@ -143,18 +144,23 @@ export class MyScene extends CGFscene {
     // Draw axis
     this.axis.display();
 
-    //this.appearance.apply();
+    this.appearance.apply();
     this.panoram.display(this);
 
-    this.pushMatrix();
-    this.translate(0, -20, 0);
-    this.scale(400, 400, 400);
-    this.rotate(-Math.PI / 2, 1, 0, 0);
+    if (this.showGrass) {
+      this.pushMatrix();
+      this.translate(0, 0, 0);
+      this.scale(400, 400, 400);
+      this.rotate(-Math.PI / 2, 1, 0, 0);
 
-    this.appearance2.apply();
+      this.appearance2.apply();
 
-    this.plane.display();
-    this.popMatrix();
+      this.plane.display();
+      this.popMatrix();
+    }
+    
+
+    if (this.showFireStation) this.fireStation.display();
     
     
   }

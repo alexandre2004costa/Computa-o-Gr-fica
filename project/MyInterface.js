@@ -21,6 +21,8 @@ export class MyInterface extends CGFinterface {
         
 
         this.initKeys();
+        this.gui.add(this.scene, 'showFireStation').name('Fire Station');
+        this.gui.add(this.scene, 'showGrass').name('Grass');
 
         return true;
     }
