@@ -41,7 +41,7 @@ export class MySphere extends CGFobject {
 
                 this.vertices.push(this.radius * x, this.radius * y, this.radius * z);
                 this.normals.push(this.inside * x, this.inside * y, this.inside * z);
-                this.texCoords.push(i / this.slices, j / this.stacks);
+                this.texCoords.push(1-i / this.slices, 1-j / this.stacks);
             }
         }
     }
