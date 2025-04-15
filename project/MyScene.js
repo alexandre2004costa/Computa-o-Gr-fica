@@ -66,6 +66,7 @@ export class MyScene extends CGFscene {
         null 
     );
 
+    this.showAxis = true;
     this.showFireStation = true;
     this.showGrass = true;
 
@@ -179,7 +180,9 @@ export class MyScene extends CGFscene {
     this.applyViewMatrix();
     
     // Draw axis
-    this.axis.display();
+    if (this.showAxis) {
+      this.axis.display();
+    }
 
     this.appearance.apply();
     this.panoram.display(this);
@@ -197,8 +200,13 @@ export class MyScene extends CGFscene {
     }
     
 
-    if (this.showFireStation) this.fireStation.display();
-    
+    if (this.showFireStation) {
+        this.pushMatrix();
+        this.translate(10, 0, -20);
+        
+        this.fireStation.display();
+        this.popMatrix();
+    }
     
   }
 }
