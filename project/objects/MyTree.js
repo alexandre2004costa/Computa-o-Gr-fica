@@ -1,6 +1,6 @@
 import { CGFobject, CGFappearance } from '../../lib/CGF.js';
-import { MyCylinder } from '../figures/MyCylinder.js';
-import { MyPyramid } from '../figures/MyPyramid.js';
+import { MyCylinderWithBase } from '../figures/MyCylinderWithBase.js';
+import { MyPyramidWithBase } from '../figures/MyPyramidWithBase.js';
 
 export class MyTree extends CGFobject {
     constructor(scene, trunkRadius, treeHeight, tiltAngle, tiltAxis, foliageColor, trunkTexture, foliageTexture) {
@@ -22,11 +22,11 @@ export class MyTree extends CGFobject {
         this.numPyramids = Math.max(4, Math.floor(this.treeHeight / 1.5));
         
         // Create shapes
-        this.trunk = new MyCylinder(scene, 8, 1);
+        this.trunk = new MyCylinderWithBase(scene, 8, 1);
         this.pyramids = [];
         
         for (let i = 0; i < this.numPyramids; i++) {
-            this.pyramids.push(new MyPyramid(scene, 4, 1));
+            this.pyramids.push(new MyPyramidWithBase(scene, 4, 1));
         }
         
         // Create materials

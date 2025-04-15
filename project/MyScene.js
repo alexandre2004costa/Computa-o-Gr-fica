@@ -228,6 +228,6 @@ export class MyScene extends CGFscene {
     this.translate(10, 0, -10);
     this.tree.display();
     this.popMatrix();
-    
+
   }
 }
