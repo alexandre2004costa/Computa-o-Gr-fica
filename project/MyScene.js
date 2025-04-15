@@ -2,7 +2,7 @@ import { CGFscene, CGFcamera, CGFaxis , CGFappearance, CGFtexture, CGFshader} fr
 import { MyPlane } from "./figures/MyPlane.js";
 import { MyPanoram } from "./objects/MyPanoram.js";
 import { MyBuilding } from "./objects/MyBuilding.js";
-import {MyCylinder} from "./figures/MyCylinder.js";
+import { MyTree } from "./objects/MyTree.js";
 
 /**
  * MyScene
@@ -68,7 +68,19 @@ export class MyScene extends CGFscene {
 
     // Trees
 
-    this.cylinder = new MyCylinder(this, 10, 10);
+    this.trunkTexture = new CGFtexture(this, "images/trunk.jpg"); 
+    this.foliageTexture = new CGFtexture(this, "images/bricks.jpg"); 
+
+    this.tree = new MyTree(
+        this,
+        0.3,           
+        5,             
+        5,             
+        'X',           
+        [0.2, 0.6, 0], 
+        this.trunkTexture,
+        this.foliageTexture
+    );
 
     this.showAxis = true;
     this.showFireStation = true;
@@ -212,7 +224,10 @@ export class MyScene extends CGFscene {
         this.popMatrix();
     }
 
-    this.cylinder.display();
+    this.pushMatrix();
+    this.translate(10, 0, 0);
+    this.tree.display();
+    this.popMatrix();
     
   }
 }

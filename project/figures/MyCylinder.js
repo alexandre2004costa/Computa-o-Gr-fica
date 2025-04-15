@@ -43,7 +43,6 @@ export class MyCylinder extends CGFobject {
                 this.indices.push(b, d, c); 
             }
         }
-        
 
         this.primitiveType = this.scene.gl.TRIANGLES;
         this.initGLBuffers();
