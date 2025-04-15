@@ -1,4 +1,5 @@
 import { CGFobject } from '../../lib/CGF.js';
+import { MyCircle } from './MyCircle.js';
 
 export class MyConeTrunk extends CGFobject {
     
@@ -9,6 +10,14 @@ export class MyConeTrunk extends CGFobject {
         this.topRadius = topRadius;
         this.bottomCap = bottomCap;
         this.topCap = topCap;
+        
+        if (this.bottomCap) {
+            this.bottomCircle = new MyCircle(scene, slices);
+        }
+        
+        if (this.topCap) {
+            this.topCircle = new MyCircle(scene, slices);
+        }
         
         this.initBuffers();
     }
@@ -28,18 +37,15 @@ export class MyConeTrunk extends CGFobject {
             
             this.vertices.push(x * this.bottomRadius, 0, z * this.bottomRadius);
             
-            
             const dx = x * (this.bottomRadius - this.topRadius);
-            const dy = 1;  
+            const dy = 1;
             const dz = z * (this.bottomRadius - this.topRadius);
-            
             const length = Math.sqrt(dx * dx + dy * dy + dz * dz);
             const nx = dx / length;
             const ny = dy / length;
             const nz = dz / length;
             
             this.normals.push(nx, ny, nz);
-            
             this.texCoords.push(i / this.slices, 1);
             
             this.vertices.push(x * this.topRadius, 1, z * this.topRadius);
@@ -49,62 +55,37 @@ export class MyConeTrunk extends CGFobject {
         
         for (let i = 0; i < this.slices; i++) {
             const base = i * 2;
-            
             this.indices.push(base, base + 1, base + 2);
             this.indices.push(base + 2, base + 1, base + 3);
         }
         
+        this.primitiveType = this.scene.gl.TRIANGLES;
+        this.initGLBuffers();
+    }
+    
+    display() {
+        this.scene.pushMatrix();
+        
+        this.scene.pushMatrix();
+        super.display();
+        this.scene.popMatrix();
+        
         if (this.bottomCap) {
-            const centerIndex = this.vertices.length / 3;
-            this.vertices.push(0, 0, 0);  
-            this.normals.push(0, -1, 0);  
-            this.texCoords.push(0.5, 0.5);
-            
-            for (let i = 0; i <= this.slices; i++) {
-                const angle = i * angleStep;
-                const x = Math.cos(angle) * this.bottomRadius;
-                const z = Math.sin(angle) * this.bottomRadius;
-                
-                this.vertices.push(x, 0, z);
-                this.normals.push(0, -1, 0);
-                this.texCoords.push(0.5 + 0.5 * Math.cos(angle), 0.5 + 0.5 * Math.sin(angle));
-                
-                if (i < this.slices) {
-                    this.indices.push(
-                        centerIndex, 
-                        centerIndex + i + 1, 
-                        centerIndex + i + 2
-                    );
-                }
-            }
+            this.scene.pushMatrix();
+            this.scene.scale(this.bottomRadius * 2, 1, this.bottomRadius * 2);
+            this.scene.rotate(-Math.PI / 2, 1, 0, 0); 
+            this.bottomCircle.display();
+            this.scene.popMatrix();
         }
         
         if (this.topCap) {
-            const centerIndex = this.vertices.length / 3;
-            this.vertices.push(0, 1, 0);  
-            this.normals.push(0, 1, 0);   
-            this.texCoords.push(0.5, 0.5);
-            
-            for (let i = 0; i <= this.slices; i++) {
-                const angle = i * angleStep;
-                const x = Math.cos(angle) * this.topRadius;
-                const z = Math.sin(angle) * this.topRadius;
-                
-                this.vertices.push(x, 1, z);
-                this.normals.push(0, 1, 0);
-                this.texCoords.push(0.5 + 0.5 * Math.cos(angle), 0.5 + 0.5 * Math.sin(angle));
-                
-                if (i < this.slices) {
-                    this.indices.push(
-                        centerIndex, 
-                        centerIndex + i + 2, 
-                        centerIndex + i + 1
-                    );
-                }
-            }
+            this.scene.pushMatrix();
+            this.scene.translate(0, 1, 0);
+            this.scene.scale(this.topRadius * 2, 1, this.topRadius * 2);
+            this.topCircle.display();
+            this.scene.popMatrix();
         }
         
-        this.primitiveType = this.scene.gl.TRIANGLES;
-        this.initGLBuffers();
+        this.scene.popMatrix();
     }
 }
