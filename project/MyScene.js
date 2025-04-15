@@ -73,11 +73,11 @@ export class MyScene extends CGFscene {
 
     this.tree = new MyTree(
         this,
-        0.3,           
-        5,             
-        5,             
+        0.4,           
+        6,             
+        0,             
         'X',           
-        [0.2, 0.6, 0], 
+        [0.1, 0.5, 0.1], 
         this.trunkTexture,
         this.foliageTexture
     );
@@ -225,7 +225,7 @@ export class MyScene extends CGFscene {
     }
 
     this.pushMatrix();
-    this.translate(10, 0, 0);
+    this.translate(10, 0, -10);
     this.tree.display();
     this.popMatrix();
     

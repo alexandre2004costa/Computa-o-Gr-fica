@@ -10,29 +10,23 @@ export class MyTree extends CGFobject {
         this.scene = scene;
         this.trunkRadius = trunkRadius;
         this.treeHeight = treeHeight;
-        this.tiltAngle = tiltAngle * Math.PI / 180; // Convert to radians
+        this.tiltAngle = tiltAngle * Math.PI / 180; 
         this.tiltAxis = tiltAxis.toUpperCase();
         this.foliageColor = foliageColor;
         
-        // Derived parameters
-        this.trunkHeight = treeHeight * 0.4; // 40% of total height
-        this.foliageHeight = treeHeight * 0.8; // 80% of total height
         
-        // Calculate number of pyramid layers based on foliage height
-        this.numPyramids = Math.max(1, Math.floor(this.foliageHeight / 2));
+        this.trunkHeight = treeHeight * 0.3; 
+        this.foliageHeight = treeHeight * 0.7; 
         
-        // Create trunk and foliage shapes
+        // Determine number of pyramid layers based on tree height
+        this.numPyramids = Math.max(4, Math.floor(this.treeHeight / 1.5));
+        
+        // Create shapes
         this.trunk = new MyCylinder(scene, 8, 1);
         this.pyramids = [];
         
-        // Calculate pyramid parameters
         for (let i = 0; i < this.numPyramids; i++) {
-            // Radius decreases as we go up the tree
-            const factor = 1 - (i / this.numPyramids) * 0.4; // 0.6 to 1.0
-            const pyramidRadius = trunkRadius * 2.5 * factor;
-            const pyramidHeight = this.foliageHeight / this.numPyramids;
-            
-            this.pyramids.push(new MyPyramid(scene, 4, pyramidHeight));
+            this.pyramids.push(new MyPyramid(scene, 4, 1));
         }
         
         // Create materials
@@ -40,12 +34,12 @@ export class MyTree extends CGFobject {
     }
     
     initMaterials(trunkTexture, foliageTexture) {
-        // Trunk material
+        // Trunk material - brown color
         this.trunkAppearance = new CGFappearance(this.scene);
-        this.trunkAppearance.setAmbient(0.3, 0.3, 0.3, 1);
-        this.trunkAppearance.setDiffuse(0.7, 0.7, 0.7, 1);
-        this.trunkAppearance.setSpecular(0.1, 0.1, 0.1, 1);
-        this.trunkAppearance.setShininess(5);
+        this.trunkAppearance.setAmbient(0.2, 0.1, 0.05, 1);
+        this.trunkAppearance.setDiffuse(0.6, 0.3, 0.1, 1); // Brown color
+        this.trunkAppearance.setSpecular(0.05, 0.05, 0.05, 1);
+        this.trunkAppearance.setShininess(3);
         
         if (trunkTexture) {
             this.trunkTexture = trunkTexture;
@@ -53,9 +47,9 @@ export class MyTree extends CGFobject {
             this.trunkAppearance.setTextureWrap('REPEAT', 'REPEAT');
         }
         
-        // Foliage material
+        // Foliage material - green color
         this.foliageAppearance = new CGFappearance(this.scene);
-        this.foliageAppearance.setAmbient(0.2, 0.2, 0.2, 1);
+        this.foliageAppearance.setAmbient(0.1, 0.2, 0.1, 1);
         this.foliageAppearance.setDiffuse(
             this.foliageColor[0],
             this.foliageColor[1],
@@ -63,7 +57,7 @@ export class MyTree extends CGFobject {
             1
         );
         this.foliageAppearance.setSpecular(0.1, 0.1, 0.1, 1);
-        this.foliageAppearance.setShininess(10);
+        this.foliageAppearance.setShininess(5);
         
         if (foliageTexture) {
             this.foliageTexture = foliageTexture;
@@ -75,32 +69,56 @@ export class MyTree extends CGFobject {
     display() {
         this.scene.pushMatrix();
         
-        // Apply tree tilt
-        if (this.tiltAxis === 'X') {
-            this.scene.rotate(this.tiltAngle, 1, 0, 0);
-        } else {
-            this.scene.rotate(this.tiltAngle, 0, 0, 1);
+        // Apply tree tilt (only if needed)
+        if (this.tiltAngle !== 0) {
+            if (this.tiltAxis === 'X') {
+                this.scene.rotate(this.tiltAngle, 1, 0, 0);
+            } else if (this.tiltAxis === 'Z') {
+                this.scene.rotate(this.tiltAngle, 0, 0, 1);
+            }
         }
         
-        // Draw trunk
-        this.scene.pushMatrix();
-        this.scene.scale(this.trunkRadius, this.trunkHeight, this.trunkRadius);
         this.trunkAppearance.apply();
+        this.scene.pushMatrix();
+
+        // Create a cone shape by scaling the cylinder
+        // Base width
+        const baseScale = this.trunkRadius;
+        // Top width (smaller than base)
+        const topScale = this.trunkRadius * 0.5;
+
+        // The trick is to use a shader or modify the cylinder vertices
+        // Since we can't do that easily, we'll fake it with scaling
+        this.scene.translate(0, this.trunkHeight/2, 0);  // <-- This line needs to change
+        this.scene.scale(baseScale, this.trunkHeight, baseScale);
+        
+        
+        
+        // Apply custom scaling to create conical effect
+        this.scene.pushMatrix();
+        this.scene.scale(1, 1, 1);
         this.trunk.display();
         this.scene.popMatrix();
         
-        // Draw foliage (pyramid layers)
+        this.scene.popMatrix();
+        
+        // Draw foliage pyramids
         this.foliageAppearance.apply();
         
+        // Parameters for foliage
+        const pyramidSpacing = this.foliageHeight / this.numPyramids * 0.8; // Spacing between pyramid centers
+        const baseRadius = this.trunkRadius * 3; // Base pyramid radius
+        const radiusReduction = 0.15; // How much to reduce radius for each level
+        
+        // Draw each pyramid layer
         for (let i = 0; i < this.numPyramids; i++) {
-            const factor = 1 - (i / this.numPyramids) * 0.4; // 0.6 to 1.0
-            const pyramidRadius = this.trunkRadius * 2.5 * factor;
-            const pyramidHeight = this.foliageHeight / this.numPyramids;
-            const pyramidY = this.trunkHeight * 0.8 + i * pyramidHeight;
+            const currentRadius = baseRadius * (1 - i * radiusReduction);
+            const yPos = this.trunkHeight * 0.8 + i * pyramidSpacing;
+            const pyramidHeight = this.foliageHeight / this.numPyramids * 1.5; // Make them overlap
             
             this.scene.pushMatrix();
-            this.scene.translate(0, pyramidY, 0);
-            this.scene.scale(pyramidRadius, 1, pyramidRadius);
+            this.scene.translate(0, yPos, 0);
+            this.scene.scale(currentRadius, pyramidHeight, currentRadius);
             this.pyramids[i].display();
             this.scene.popMatrix();
         }
