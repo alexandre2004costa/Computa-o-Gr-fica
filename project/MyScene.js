@@ -1,8 +1,8 @@
 import { CGFscene, CGFcamera, CGFaxis , CGFappearance, CGFtexture, CGFshader} from "../lib/CGF.js";
-import { MyPlane } from "./MyPlane.js";
-import { MySphere } from "./MySphere.js";
-import { MyPanoram } from "./MyPanoram.js";
-import { MyBuilding } from "./MyBuilding.js";
+import { MyPlane } from "./figures/MyPlane.js";
+import { MyPanoram } from "./objects/MyPanoram.js";
+import { MyBuilding } from "./objects/MyBuilding.js";
+import {MyCylinder} from "./figures/MyCylinder.js";
 
 /**
  * MyScene
@@ -65,6 +65,10 @@ export class MyScene extends CGFscene {
         this.heliportTexture,
         null 
     );
+
+    // Trees
+
+    this.cylinder = new MyCylinder(this, 10, 10);
 
     this.showAxis = true;
     this.showFireStation = true;
@@ -207,6 +211,8 @@ export class MyScene extends CGFscene {
         this.fireStation.display();
         this.popMatrix();
     }
+
+    this.cylinder.display();
     
   }
 }

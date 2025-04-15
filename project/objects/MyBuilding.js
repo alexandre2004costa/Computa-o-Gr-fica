@@ -1,7 +1,7 @@
-import { CGFobject, CGFappearance } from '../lib/CGF.js';
-import { MyQuad } from './MyQuad.js';
+import { CGFobject, CGFappearance } from '../../lib/CGF.js';
+import { MyQuad } from '../figures/MyQuad.js';
 import { MyWindow } from './MyWindow.js';
-import { MyCircle } from './MyCircle.js';
+import { MyCircle } from '../figures/MyCircle.js';
 
 export class MyBuilding extends CGFobject {
     constructor(scene, totalWidth, numFloors, windowsPerFloor, windowTexture, color, signTexture, doorTexture, heliportTexture, buildingTexture) {

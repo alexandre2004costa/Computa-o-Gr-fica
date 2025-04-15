@@ -1,5 +1,5 @@
-import { CGFappearance, CGFobject } from '../lib/CGF.js';
-import { MySphere } from './MySphere.js';
+import { CGFappearance, CGFobject } from '../../lib/CGF.js';
+import { MySphere } from '../figures/MySphere.js';
 
 export class MyPanoram extends CGFobject {
     constructor(scene, texture) {
