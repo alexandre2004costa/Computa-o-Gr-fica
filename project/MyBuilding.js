@@ -4,7 +4,7 @@ import { MyWindow } from './MyWindow.js';
 import { MyCircle } from './MyCircle.js';
 
 export class MyBuilding extends CGFobject {
-    constructor(scene, totalWidth, numFloors, windowsPerFloor, windowTexture, color, signTexture, doorTexture, heliportTexture) {
+    constructor(scene, totalWidth, numFloors, windowsPerFloor, windowTexture, color, signTexture, doorTexture, heliportTexture, buildingTexture) {
         super(scene);
 
         this.scene = scene;
@@ -14,8 +14,8 @@ export class MyBuilding extends CGFobject {
         this.signTexture = signTexture;
         this.doorTexture = doorTexture;
         this.heliportTexture = heliportTexture;
+        this.buildingTexture = buildingTexture; 
         this.heliportCircle = new MyCircle(scene, 40);
-
 
         this.centralFloors = numFloors + 2;
         this.centralWidth = totalWidth / 3;
@@ -32,6 +32,11 @@ export class MyBuilding extends CGFobject {
         this.buildingAppearance.setDiffuse(...color, 1);
         this.buildingAppearance.setSpecular(0.1, 0.1, 0.1, 1);
         this.buildingAppearance.setShininess(10.0);
+        
+        if (this.buildingTexture) {
+            this.buildingAppearance.setTexture(this.buildingTexture);
+            this.buildingAppearance.setTextureWrap('REPEAT', 'REPEAT');
+        }
     }
 
     displayBox(x, y, z, sx, sy, sz) {
@@ -132,7 +137,7 @@ export class MyBuilding extends CGFobject {
         this.quad.display();
         this.scene.popMatrix();
 
-        // Janelas (3 linhas fixas, 2 colunas)
+        // Windows
         const numWindowRows = 3;
         for (let i = 0; i < numWindowRows; i++) {
             for (let j = 0; j < this.windowsPerFloor; j++) {

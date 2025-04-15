@@ -44,21 +44,29 @@ export class MyScene extends CGFscene {
     this.doorTexture = new CGFtexture(this, "images/door.png");
     this.signTexture = new CGFtexture(this, "images/sign.png");
     this.heliportTexture = new CGFtexture(this, "images/heliport.png");
-    
+    this.buildingStyle = 'Copper'; 
+    this.buildingColors = {
+      'Copper': [0.72, 0.55, 0.30],
+      'Salmon Pink': [0.93, 0.24, 0.24]  
+    };
+    this.buildingTexture = new CGFtexture(this, "images/bricks.jpg"); 
 
     this.fireStationTexture = new CGFappearance(this, "images/door.jpg");
 
     this.fireStation = new MyBuilding(
-      this,
-      12, 
-      3,  // number of floors
-      2,  // windows per floor
-      this.windowTexture,
-      [0.72, 0.55, 0.30],
-      this.signTexture,
-      this.doorTexture,
-      this.heliportTexture
+        this,
+        12, 
+        3,  // number of floors
+        2,  // windows per floor
+        this.windowTexture,
+        this.buildingColors['Copper'], 
+        this.signTexture,
+        this.doorTexture,
+        this.heliportTexture,
+        null 
     );
+
+    this.showAxis = true;
     this.showFireStation = true;
     this.showGrass = true;
 
@@ -124,6 +132,36 @@ export class MyScene extends CGFscene {
     this.checkKeys();
   }
 
+  updateBuildingStyle() {
+      if (this.buildingStyle === 'Bricks') {
+          this.fireStation = new MyBuilding(
+              this,
+              12, 
+              3,
+              2,
+              this.windowTexture,
+              [1, 1, 1], 
+              this.signTexture,
+              this.doorTexture,
+              this.heliportTexture,
+              this.buildingTexture
+          );
+      } else {
+          this.fireStation = new MyBuilding(
+              this,
+              12, 
+              3,
+              2,
+              this.windowTexture,
+              this.buildingColors[this.buildingStyle], 
+              this.signTexture,
+              this.doorTexture,
+              this.heliportTexture,
+              null 
+          );
+      }
+  }
+
   setDefaultAppearance() {
     this.setAmbient(0.5, 0.5, 0.5, 1.0);
     this.setDiffuse(0.5, 0.5, 0.5, 1.0);
@@ -142,7 +180,9 @@ export class MyScene extends CGFscene {
     this.applyViewMatrix();
     
     // Draw axis
-    this.axis.display();
+    if (this.showAxis) {
+      this.axis.display();
+    }
 
     this.appearance.apply();
     this.panoram.display(this);
@@ -160,8 +200,13 @@ export class MyScene extends CGFscene {
     }
     
 
-    if (this.showFireStation) this.fireStation.display();
-    
+    if (this.showFireStation) {
+        this.pushMatrix();
+        this.translate(10, 0, -20);
+        
+        this.fireStation.display();
+        this.popMatrix();
+    }
     
   }
 }
