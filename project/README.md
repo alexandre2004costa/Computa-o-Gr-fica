@@ -20,4 +20,10 @@ Figure 2: Panorama- Second perspective
 Figure 3: Building with brick texture
 </div>
 
+### 4. Forest
+![Panorama](screenshots/project-t05g07-3.png)
+<div align="center">
+Figure 4: Forest surrounding the fire station
+</div>
+
 
