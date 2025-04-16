@@ -2,7 +2,7 @@ import { CGFscene, CGFcamera, CGFaxis , CGFappearance, CGFtexture, CGFshader} fr
 import { MyPlane } from "./figures/MyPlane.js";
 import { MyPanoram } from "./objects/MyPanoram.js";
 import { MyBuilding } from "./objects/MyBuilding.js";
-import { MyTree } from "./objects/MyTree.js";
+import { MyForest } from "./objects/MyForest.js";
 
 /**
  * MyScene
@@ -66,20 +66,17 @@ export class MyScene extends CGFscene {
         null 
     );
 
-    // Trees
-
-    this.tree = new MyTree(
+    // Forest
+    this.forest = new MyForest(
         this,
-        0.4,           
-        6,             
-        0,             
-        'X',           
-        [0.1, 0.5, 0.1], 
+        5,    // num of lines
+        4     // num of columns
     );
 
     this.showAxis = true;
     this.showFireStation = true;
     this.showGrass = true;
+    this.showForest = true;
 
     //Background color
     this.gl.clearColor(0, 0, 0, 1.0);
@@ -219,11 +216,13 @@ export class MyScene extends CGFscene {
         this.popMatrix();
     }
 
-    this.pushMatrix();
-    this.translate(10, 0, -5);
-    this.scale(2, 2, 2);
-    this.tree.display();
-    this.popMatrix();
-
+    // Forest
+    if (this.showForest) {
+        this.pushMatrix();
+        this.scale(2, 2, 2);
+        this.translate(-20, 0, 20); 
+        this.forest.display();
+        this.popMatrix();
+    }
   }
 }
