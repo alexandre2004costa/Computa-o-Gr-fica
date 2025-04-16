@@ -1,7 +1,7 @@
 import { CGFobject } from '../../lib/CGF.js';
 import { MyCircle } from './MyCircle.js';
 
-export class MyConeTrunk extends CGFobject {
+export class MyCone extends CGFobject {
     
     constructor(scene, slices = 8, bottomRadius = 1, topRadius = 0.5, bottomCap = true, topCap = true) {
         super(scene);
