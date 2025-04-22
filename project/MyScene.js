@@ -1,8 +1,8 @@
 import { CGFscene, CGFcamera, CGFaxis , CGFappearance, CGFtexture, CGFshader} from "../lib/CGF.js";
-import { MyPlane } from "./MyPlane.js";
-import { MySphere } from "./MySphere.js";
-import { MyPanoram } from "./MyPanoram.js";
-import { MyBuilding } from "./MyBuilding.js";
+import { MyPlane } from "./figures/MyPlane.js";
+import { MyPanoram } from "./objects/MyPanoram.js";
+import { MyBuilding } from "./objects/MyBuilding.js";
+import { MyForest } from "./objects/MyForest.js";
 
 /**
  * MyScene
@@ -30,12 +30,12 @@ export class MyScene extends CGFscene {
 		this.appearance2.setSpecular(0.0, 0.0, 0.0, 1);
 		this.appearance2.setShininess(120);
 
-    this.texture2 = new CGFtexture(this, "textures/gra2.jpg");
+    this.texture2 = new CGFtexture(this, "textures/gra.jpg");
 		this.appearance2.setTexture(this.texture2);
 		this.appearance2.setTextureWrap('REPEAT', 'REPEAT');
 
 
-    this.panoramaTexture = new CGFtexture(this, "images/panoramic8.jpg");
+    this.panoramaTexture = new CGFtexture(this, "images/panoramic1.jpg");
     this.panoram = new MyPanoram(this, this.panoramaTexture);
 
     // Fire Station
@@ -66,9 +66,17 @@ export class MyScene extends CGFscene {
         null 
     );
 
+    // Forest
+    this.forest = new MyForest(
+        this,
+        5,    // num of lines
+        4     // num of columns
+    );
+
     this.showAxis = true;
     this.showFireStation = true;
     this.showGrass = true;
+    this.showForest = true;
 
     //Background color
     this.gl.clearColor(0, 0, 0, 1.0);
@@ -207,6 +215,14 @@ export class MyScene extends CGFscene {
         this.fireStation.display();
         this.popMatrix();
     }
-    
+
+    // Forest
+    if (this.showForest) {
+        this.pushMatrix();
+        this.scale(2, 2, 2);
+        this.translate(20, 0, -5); 
+        this.forest.display();
+        this.popMatrix();
+    }
   }
 }
