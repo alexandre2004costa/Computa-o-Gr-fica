@@ -1,0 +1,55 @@
+// MyLandingGear.js
+import { CGFobject, CGFappearance } from '../../lib/CGF.js';
+import { MyCone } from '../figures/MyCone.js';
+
+export class MyLandingGear extends CGFobject {
+    constructor(scene, width) {
+        super(scene);
+        
+        this.width = width;
+        
+        this.leg = new MyCone(scene, 8, width * 0.05, width * 0.05, true, true);
+        
+
+        this.material = new CGFappearance(scene);
+        this.material.setAmbient(0.2, 0.2, 0.2, 1);
+        this.material.setDiffuse(0.7, 0.7, 0.7, 1);
+        this.material.setSpecular(0.5, 0.5, 0.5, 1);
+        this.material.setShininess(50);
+    }
+
+    display() {
+        this.material.apply();
+
+        for (let x of [-1, 1]) {
+            for (let z of [-1, 1]) {
+                this.scene.pushMatrix();
+                this.scene.translate(x * this.width * 0.8, 0, z * this.width * 0.5);
+                this.scene.scale(1, this.width * 0.8, 1);
+                this.leg.display();
+                this.scene.popMatrix();
+            }
+        }
+
+        for (let z of [-1, 1]) {
+            this.scene.pushMatrix();
+            this.scene.translate(this.width, 0, z * this.width * 0.5);
+            this.scene.rotate(Math.PI/2, 0, 0, 1);
+            this.scene.scale(1, this.width * 2, 1);
+            this.leg.display();
+            this.scene.popMatrix();
+        }
+
+        for (let z of [-1, 1]) {
+            this.scene.pushMatrix();
+            this.scene.translate(this.width * 1.5, this.width/2, z * this.width * 0.5);
+            this.scene.rotate(Math.PI/2 + Math.PI/4, 0, 0, 1);
+            this.scene.scale(1, this.width/1.3, 1);
+            
+            this.leg.display();
+            this.scene.popMatrix();
+        }
+        
+        
+    }
+}

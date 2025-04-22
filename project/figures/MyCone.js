@@ -80,8 +80,9 @@ export class MyCone extends CGFobject {
         
         if (this.topCap) {
             this.scene.pushMatrix();
-            this.scene.translate(0, 1, 0);
             this.scene.scale(this.topRadius * 2, 1, this.topRadius * 2);
+            this.scene.translate(0, 1, 0);
+            this.scene.rotate(-Math.PI / 2, 1, 0, 0); 
             this.topCircle.display();
             this.scene.popMatrix();
         }

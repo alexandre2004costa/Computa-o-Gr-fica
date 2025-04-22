@@ -3,6 +3,7 @@ import { MyPlane } from "./figures/MyPlane.js";
 import { MyPanoram } from "./objects/MyPanoram.js";
 import { MyBuilding } from "./objects/MyBuilding.js";
 import { MyForest } from "./objects/MyForest.js";
+import { MyHeli } from "./objects/MyHeli.js";
 
 /**
  * MyScene
@@ -65,7 +66,7 @@ export class MyScene extends CGFscene {
         this.heliportTexture,
         null 
     );
-
+    /*
     // Forest
     this.forest = new MyForest(
         this,
@@ -73,12 +74,14 @@ export class MyScene extends CGFscene {
         4     // num of columns
     );
 
-    this.showAxis = true;
-    this.showFireStation = true;
-    this.showGrass = true;
-    this.showForest = true;
+    
+    
+    this.showForest = true;*/
 
     //Background color
+    this.showGrass = false;
+    this.showAxis = false;
+    this.showFireStation = true;
     this.gl.clearColor(0, 0, 0, 1.0);
 
     this.gl.clearDepth(100.0);
@@ -93,6 +96,8 @@ export class MyScene extends CGFscene {
     //Initialize scene objects
     this.axis = new CGFaxis(this, 20, 1);
     this.plane = new MyPlane(this, 64);
+
+    this.heli = new MyHeli(this);
   }
   initLights() {
     this.lights[0].setPosition(200, 200, 200, 1);
@@ -138,6 +143,7 @@ export class MyScene extends CGFscene {
 
   update(t) {
     this.checkKeys();
+    this.heli.update();
   }
 
   updateBuildingStyle() {
@@ -215,7 +221,7 @@ export class MyScene extends CGFscene {
         this.fireStation.display();
         this.popMatrix();
     }
-
+    /*
     // Forest
     if (this.showForest) {
         this.pushMatrix();
@@ -223,6 +229,8 @@ export class MyScene extends CGFscene {
         this.translate(20, 0, -5); 
         this.forest.display();
         this.popMatrix();
-    }
+    }*/
+   this.heli.display();
+   
   }
 }
