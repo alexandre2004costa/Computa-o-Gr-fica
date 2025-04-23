@@ -1,10 +1,10 @@
 import { CGFappearance, CGFobject, CGFtexture } from '../../lib/CGF.js';
 import { MyCone } from '../figures/MyCone.js';
-import { MyQuad } from '../figures/MyQuad.js';
 import { MySphere } from '../figures/MySphere.js';
-import { MyCircle } from '../figures/MyCircle.js';
 import { MyRotor } from './MyRotor.js';
 import { MyLandingGear } from './MyLandingGear.js';
+import { MyUnitCubeQuad } from '../figures/MyUnitCubeQuad.js';
+
 
 export class MyHeli extends CGFobject {
     constructor(scene) {
@@ -27,6 +27,7 @@ export class MyHeli extends CGFobject {
         });
 
         this.tail = new MyCone(scene, 16, this.width * 0.1, this.width * 0.05, true, true);
+        //this.topQuad = new MyUnitCubeQuad(scene, this.bodyMaterial, this.bodyMaterial, this.bodyMaterial, this.bodyMaterial, this.bodyMaterial, this.bodyMaterial);
         
         this.mainRotor = new MyRotor(scene, this.length/2, 5);
         this.tailRotor = new MyRotor(scene, this.width * 0.5, 2);
@@ -113,6 +114,7 @@ export class MyHeli extends CGFobject {
         this.scene.pushMatrix();
         this.scene.translate(0, this.height * 0.6 + this.rotorConnectorHeight, 0);
         this.mainRotor.display();
+        //this.topQuad.display();
         this.scene.popMatrix();
 
 
