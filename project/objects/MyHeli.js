@@ -20,13 +20,16 @@ export class MyHeli extends CGFobject {
             stacks: 32
         });
 
-        this.cabin = new MySphere(scene, {
-            radius: this.width * 0.8,
-            slices: 32,
-            stacks: 32
+        this.cabin = new MyUnitCubeQuad(scene, null, null, null, null, null, 'images/helicopter_cabin.jpg');
+
+        this.backWings1 = new MySphere(scene, {
+            radius: this.width,
+            slices: 16,
+            stacks: 16
         });
 
-        this.tail = new MyCone(scene, 16, this.width * 0.1, this.width * 0.05, true, true);
+
+        this.tail = new MyCone(scene, 16, this.width * 0.1, this.width * 0.02, true, true);
 
         this.mainRotor = new MyRotor(scene, this.length/2, 5);
         this.tailRotor = new MyRotor(scene, this.width * 0.5, 2);
@@ -58,7 +61,9 @@ export class MyHeli extends CGFobject {
         this.rotorMaterial.setSpecular(0.3, 0.3, 0.3, 1);
         this.rotorMaterial.setShininess(30);
 
-        
+        this.helpCone = new MyCone(scene, 16, this.width * 0.09, this.width * 0.03, true, true);
+
+        this.frontCone = new MyCone(scene, 16, this.width * 0.03, this.width * 0.08, true, true);
 
         this.mainRotorAngle = 0;
         this.tailRotorAngle = 0;
@@ -67,24 +72,72 @@ export class MyHeli extends CGFobject {
     display() {
         this.scene.pushMatrix();
         this.bodyMaterial.apply();
-        this.scene.scale(1.3, 1, 1); 
+        this.scene.scale(1.5, 1, 0.7); 
         this.mainBody.display();
         this.scene.popMatrix();
 
+        this.scene.pushMatrix();
+        this.scene.translate(0, this.width/1.6, 0);
+        this.scene.rotate(Math.PI/2 + Math.PI/15, 0, 0, 1);
+        this.scene.scale(6, 6, 10);
+        this.helpCone.display();
+        this.scene.popMatrix();
+
+
+
+
         // Cabin
         this.scene.pushMatrix();
-        this.glassMaterial.apply();
-        this.scene.translate(this.width * 0.6, 0, 0);
-        this.scene.scale(1.0, 1.0, 1);
+        this.bodyMaterial.apply();
+        this.scene.translate(this.width/1.3, this.width/1.7, 0);
+        this.scene.scale(5, 2, 3.5);
+        this.scene.rotate(-Math.PI/16, 0, 0, 1);
         this.cabin.display();
         this.scene.popMatrix();
+
+        this.scene.pushMatrix();
+        this.bodyMaterial.apply();
+        this.scene.translate(this.width/0.7, this.width/2.5, 0);
+        this.scene.scale(5, 2, 3.5);
+        this.scene.rotate(-Math.PI/3, 0, 0, 1);
+        this.cabin.display();
+        this.scene.popMatrix();
+
+        this.scene.pushMatrix();
+        this.bodyMaterial.apply();
+        this.scene.translate(this.width/0.6 ,0, 0);
+        this.scene.scale(5, 2, 3.5);
+        this.cabin.display();
+        this.scene.popMatrix();
+
+        this.scene.pushMatrix();
+        this.bodyMaterial.apply();
+        this.scene.translate(this.width/0.6 ,-this.width/3, 0);
+        this.scene.rotate(Math.PI/16, 0, 0, 1);
+        this.scene.scale(5, 1, 3.5);
+        this.cabin.display();
+        this.scene.popMatrix();
+
+        this.scene.pushMatrix();
+        this.bodyMaterial.apply();
+        this.scene.translate(this.width*2.8, -this.width/8, 0);
+        this.scene.rotate(Math.PI/2 - Math.PI/30, 0, 0, 1);
+        this.scene.scale(4, 1, 7.5);
+        this.frontCone.display();
+        this.scene.scale(0.03, 0.05, 0.03);
+        this.bodyMaterial.apply();
+        this.backWings1.display();
+        this.scene.popMatrix();
+
+
+
 
         // tail 
         this.scene.pushMatrix();
         this.bodyMaterial.apply();
-        this.scene.translate(-this.width + this.width/3, this.width/3, 0);
+        this.scene.translate(-this.width, this.width/6, 0);
         this.scene.rotate(Math.PI/2, 0, 0, 1);
-        this.scene.scale(5, 7, 3);
+        this.scene.scale(5, 5, 5);
         this.tail.display();
         
         this.scene.pushMatrix();
@@ -92,12 +145,20 @@ export class MyHeli extends CGFobject {
         
         // Rotor tail
         this.scene.pushMatrix();
-        this.scene.translate(0, 0, this.width * 0.34);
+        this.scene.translate(0, 0, this.width * 0.3);
         this.scene.rotate(Math.PI/2, 1, 0, 0);
-        this.scene.scale(0.2, 0.2, 0.2);
-        this.tailRotor.display();
+        this.scene.scale(0.015, 0.05, 0.1);
+        this.backWings1.display();
         this.scene.popMatrix();
         
+        this.scene.pushMatrix();
+        this.scene.translate(0, 0, this.width * 0.3);
+        this.scene.rotate(Math.PI/2, 0, 1, 0);
+        this.scene.rotate(Math.PI/2, 0, 0, 1);
+        this.scene.scale(0.015, 0.05, 0.1);
+        this.backWings1.display();
+        this.scene.popMatrix();
+
         this.scene.popMatrix();
         this.scene.popMatrix();
 
