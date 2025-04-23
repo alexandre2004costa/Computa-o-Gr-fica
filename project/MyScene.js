@@ -143,7 +143,7 @@ export class MyScene extends CGFscene {
 
   update(t) {
     this.checkKeys();
-    this.heli.update();
+    //this.heli.update();
   }
 
   updateBuildingStyle() {

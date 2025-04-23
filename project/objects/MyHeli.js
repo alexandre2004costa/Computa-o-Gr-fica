@@ -27,8 +27,7 @@ export class MyHeli extends CGFobject {
         });
 
         this.tail = new MyCone(scene, 16, this.width * 0.1, this.width * 0.05, true, true);
-        //this.topQuad = new MyUnitCubeQuad(scene, this.bodyMaterial, this.bodyMaterial, this.bodyMaterial, this.bodyMaterial, this.bodyMaterial, this.bodyMaterial);
-        
+
         this.mainRotor = new MyRotor(scene, this.length/2, 5);
         this.tailRotor = new MyRotor(scene, this.width * 0.5, 2);
         
@@ -36,8 +35,9 @@ export class MyHeli extends CGFobject {
         
         this.bucket = new MyCone(scene, 16, this.width * 0.3, this.width * 0.2, true, true);
 
-        this.rotorConnectorHeight = this.height * 0.4; 
-        this.rotorConnector = new MyCone(scene, 16, this.width * 0.1, this.width * 0.05, true, true);
+        this.rotorConnectorHeight = this.height * 0.25; 
+        this.rotorConnector = new MyCone(scene, 16, this.width * 0.02, this.width * 0.02, true, true);
+        this.topCone = new MyCone(scene, 16, this.width * 0.1, this.width * 0.1, true, true);
         
         this.bodyMaterial = new CGFappearance(scene);
         this.bodyMaterial.setAmbient(0.2, 0.2, 0.2, 1);
@@ -58,6 +58,7 @@ export class MyHeli extends CGFobject {
         this.rotorMaterial.setSpecular(0.3, 0.3, 0.3, 1);
         this.rotorMaterial.setShininess(30);
 
+        
 
         this.mainRotorAngle = 0;
         this.tailRotorAngle = 0;
@@ -81,8 +82,6 @@ export class MyHeli extends CGFobject {
         // tail 
         this.scene.pushMatrix();
         this.bodyMaterial.apply();
-        
-        //
         this.scene.translate(-this.width + this.width/3, this.width/3, 0);
         this.scene.rotate(Math.PI/2, 0, 0, 1);
         this.scene.scale(5, 7, 3);
@@ -102,7 +101,7 @@ export class MyHeli extends CGFobject {
         this.scene.popMatrix();
         this.scene.popMatrix();
 
-        // back rotor connector
+        // top connector
         this.scene.pushMatrix();
         this.bodyMaterial.apply();
         this.scene.translate(0, this.height * 0.6, 0);
@@ -114,9 +113,14 @@ export class MyHeli extends CGFobject {
         this.scene.pushMatrix();
         this.scene.translate(0, this.height * 0.6 + this.rotorConnectorHeight, 0);
         this.mainRotor.display();
-        //this.topQuad.display();
         this.scene.popMatrix();
 
+        // Top Cone/cylinder
+        this.scene.pushMatrix();
+        this.scene.translate(0, this.height * 0.35 + this.rotorConnectorHeight, 0);
+        this.scene.scale(1.5, this.rotorConnectorHeight * 0.3, 1.5);
+        this.topCone.display();
+        this.scene.popMatrix();
 
         // water
         this.scene.pushMatrix();

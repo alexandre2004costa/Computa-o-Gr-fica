@@ -1,4 +1,3 @@
-// MyLandingGear.js
 import { CGFobject, CGFappearance } from '../../lib/CGF.js';
 import { MyCone } from '../figures/MyCone.js';
 
