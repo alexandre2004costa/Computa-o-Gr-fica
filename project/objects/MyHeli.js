@@ -7,13 +7,36 @@ import { MyUnitCubeQuad } from '../figures/MyUnitCubeQuad.js';
 import { MyCabin } from './MyCabin.js';
 
 export class MyHeli extends CGFobject {
-    constructor(scene) {
+    constructor(scene, x_pos, y_pos, z_pos, orientation, x_vel, z_vel) {
         super(scene);
         
         // Base dimensions
         this.length = 10;
         this.width = this.length * 0.3;
         this.height = this.length * 0.5;
+
+        // Position and movement properties
+        this.position = { x: x_pos, y: y_pos, z: z_pos }; 
+        this.orientation = orientation;
+        this.velocity = { x: x_vel, z: z_vel};
+        this.speed = 0;
+        this.maxSpeed = 0.5;
+        this.turnSpeed = 0.05;
+        this.cruisingAltitude = 30;
+        this.isFlying = false;
+        this.rotorsActive = false;
+        this.tiltAngle = 0;
+        this.maxTiltAngle = Math.PI/12;
+
+        // Animation states
+        this.states = {
+            LANDED: 'landed',
+            TAKING_OFF: 'taking_off',
+            CRUISING: 'cruising',
+            LANDING: 'landing',
+            WATER_LOADING: 'water_loading'
+        };
+        this.currentState = this.states.LANDED;
 
         // Component constants
         this.MAIN_BODY = {
@@ -128,7 +151,7 @@ export class MyHeli extends CGFobject {
         this.bodyMaterial.setDiffuse(0.8, 0.8, 0.8, 1);
         this.bodyMaterial.setSpecular(0.4, 0.4, 0.4, 1);
         this.bodyMaterial.setShininess(10);
-        this.bodyMaterial.loadTexture('images/sign.png');
+        this.bodyMaterial.loadTexture('images/red.jpg');
 
         this.glassMaterial = new CGFappearance(scene);
         this.glassMaterial.setAmbient(0.1, 0.1, 0.1, 1);
@@ -144,9 +167,17 @@ export class MyHeli extends CGFobject {
     }
 
     display() {
-        // Main body
         this.scene.pushMatrix();
-        //this.bodyMaterial.apply();
+        
+        // Position in scene
+        this.scene.translate(this.position.x, this.position.y, this.position.z);
+        this.scene.rotate(this.orientation, 0, 1, 0);
+        this.scene.rotate(this.tiltAngle, 0, 0, 1);
+
+        // Main body
+        this.bodyMaterial.apply();
+
+        this.scene.pushMatrix();
         this.scene.scale(this.MAIN_BODY.scale.x, this.MAIN_BODY.scale.y, this.MAIN_BODY.scale.z); 
         this.texture?.bind();
         this.mainBody.display();
@@ -157,7 +188,6 @@ export class MyHeli extends CGFobject {
         this.scene.translate(0, this.width/1.6, 0);
         this.scene.rotate(Math.PI/2 + Math.PI/15, 0, 0, 1);
         this.scene.scale(6, 6, 10);
-        this.texture?.bind();
         this.topConnectBack.display();
         this.scene.popMatrix();
 
@@ -175,11 +205,9 @@ export class MyHeli extends CGFobject {
         // Tail 
         this.scene.pushMatrix();
         {
-            this.bodyMaterial.apply();
             this.scene.translate(-this.width, this.TAIL.height, 0);
             this.scene.rotate(Math.PI/2, 0, 0, 1);
             this.scene.scale(this.TAIL.scale, this.TAIL.scale, this.TAIL.scale);
-            this.texture?.bind();
             this.tail.display();
 
             // Back rotor
@@ -224,17 +252,14 @@ export class MyHeli extends CGFobject {
 
         // Top connector
         this.scene.pushMatrix();
-        this.bodyMaterial.apply();
         this.scene.translate(0, this.height * 0.6, 0);
         this.scene.scale(1, this.ROTOR.connector.height, 1);
-        this.texture?.bind();
         this.rotorConnector.display();
         this.scene.popMatrix();
 
         // Top rotor
         this.scene.pushMatrix();
         this.scene.translate(0, this.height * 0.6 + this.ROTOR.connector.height, 0);
-        this.texture?.bind();
         this.helice.display();
         this.scene.popMatrix();
 
@@ -242,26 +267,103 @@ export class MyHeli extends CGFobject {
         this.scene.pushMatrix();
         this.scene.translate(0, this.height * 0.35 + this.ROTOR.connector.height, 0);
         this.scene.scale(1.5, this.ROTOR.connector.height * 0.3, 1.5);
-        this.texture?.bind();
         this.topCylinder.display();
         this.scene.popMatrix();
 
-        // water
-        this.scene.pushMatrix();
-        this.scene.translate(0, -this.height * 2, 0);
-        this.scene.rotate(Math.PI, 1, 0, 0);
-        this.bucket.display();
-        this.scene.popMatrix();
+        if (this.isFlying){
+            // water bucket
+            this.scene.pushMatrix();
+            this.scene.translate(0, -this.height * 2, 0);
+            this.scene.rotate(Math.PI, 1, 0, 0);
+            this.bucket.display();
+            this.scene.popMatrix();
+        }
+        
 
         // landing base
         this.scene.pushMatrix();
         this.scene.translate(0, -this.height * 0.7, 0);
         this.landingBase.display();
         this.scene.popMatrix();
+
+        this.scene.popMatrix();
     }
 
     update(t) {
-        this.helice.update();
-        this.backWingsAngle += 0.4;
+        // Update rotors
+        if (this.rotorsActive) {
+            this.helice.update();
+            this.backWingsAngle += 0.4;
+        }
+
+        // Update position based on velocity
+        if (this.currentState !== this.states.LANDED) {
+            this.position.x += this.velocity.x;
+            this.position.z += this.velocity.z;
+        }
+
+        // Handle states
+        switch (this.currentState) {
+            case this.states.TAKING_OFF:
+                if (this.position.y < this.cruisingAltitude) {
+                    this.position.y += 0.5;
+                } else {
+                    this.currentState = this.states.CRUISING;
+                }
+                break;
+            case this.states.LANDING:
+                if (this.position.y > 0) {
+                    this.position.y -= 0.5;
+                } else {
+                    this.position.y = 0;
+                    this.currentState = this.states.LANDED;
+                    this.rotorsActive = false;
+                }
+                break;
+        }
+    }
+
+    // Movement controls
+    accelerate(v) {
+        this.speed = Math.max(-this.maxSpeed, Math.min(this.maxSpeed, this.speed + v));
+        this.updateVelocity();
+        this.tiltAngle = -this.speed * this.maxTiltAngle / this.maxSpeed;
+    }
+
+    turn(v) {
+        this.orientation += v * this.turnSpeed;
+        this.updateVelocity();
+    }
+
+    updateVelocity() {
+        this.velocity.x = Math.sin(this.orientation) * this.speed;
+        this.velocity.z = Math.cos(this.orientation) * this.speed;
+    }
+
+    takeOff() {
+        if (this.currentState === this.states.LANDED) {
+            this.rotorsActive = true;
+            this.currentState = this.states.TAKING_OFF;
+            this.isFlying = true;
+        }
+    }
+
+    land() {
+        if (this.currentState === this.states.CRUISING) {
+            this.currentState = this.states.LANDING;
+            this.isFlying = false;
+        }
+        
+    }
+
+    reset() {
+        this.position = this.scene.heliPortPosition;
+        this.orientation = 0;
+        this.velocity = { x: 0, z: 0 };
+        this.speed = 0;
+        this.currentState = this.states.LANDED;
+        this.rotorsActive = false;
+        this.isFlying = false;
+        this.tiltAngle = 0;
     }
 }

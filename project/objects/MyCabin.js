@@ -27,17 +27,16 @@ export class MyCabin extends CGFobject {
 
     setTexture(texture) {
         this.texture = texture;
+        this.bodyMaterial.setTexture(texture);
     }
 
     display() {
 
-
+        
         // Top
         this.scene.pushMatrix();
-        this.bodyMaterial.apply();
         this.scene.scale(5, 2, 3.5);
         this.scene.rotate(-Math.PI/16, 0, 0, 1);
-        this.texture?.bind();
         this.cabin.display();
         this.scene.popMatrix();
 
@@ -46,26 +45,21 @@ export class MyCabin extends CGFobject {
         this.scene.translate(this.width/1.6, -this.width/5, 0);
         this.scene.scale(5, 2, 3.5);
         this.scene.rotate(-Math.PI/3, 0, 0, 1);
-        this.texture?.bind();
         this.cabin.display();
         this.scene.popMatrix();
 
         // 2bottom 
         this.scene.pushMatrix();
-        this.bodyMaterial.apply();
         this.scene.translate(this.width/1.15, -this.width/1.6, 0);
         this.scene.scale(5, 2, 3.5);
-        this.texture?.bind();
         this.cabin.display();
         this.scene.popMatrix();
 
         // Bottom 
         this.scene.pushMatrix();
-        this.bodyMaterial.apply();
         this.scene.translate(this.width/1.1, -this.width/1.05, 0);
         this.scene.rotate(Math.PI/16, 0, 0, 1);
         this.scene.scale(5, 1, 3.5);
-        this.texture?.bind();
         this.cabin.display();
         this.scene.popMatrix();
 

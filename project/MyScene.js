@@ -97,7 +97,9 @@ export class MyScene extends CGFscene {
     this.axis = new CGFaxis(this, 20, 1);
     this.plane = new MyPlane(this, 64);
 
-    this.heli = new MyHeli(this);
+    this.heliPortPosition = {x: 33, y: 38.2, z: -66};
+    this.heli = new MyHeli(this, this.heliPortPosition.x, this.heliPortPosition.y, this.heliPortPosition.z, 0, 0, 0, 1, 1, 1);
+    this.speedFactor = 1.0;
   }
   initLights() {
     this.lights[0].setPosition(200, 200, 200, 1);
@@ -114,29 +116,28 @@ export class MyScene extends CGFscene {
       vec3.fromValues(0, 0, 0)
     );
   }
+
   checkKeys() {
-    var text = "Keys pressed: ";
-    var keysPressed = false;
-
-    const speed = 10.0;
-
     if (this.gui.isKeyPressed("KeyW")) {
-        this.camera.position[2] -= speed;
+      this.heli.accelerate(0.01 * this.speedFactor);
     }
     if (this.gui.isKeyPressed("KeyS")) {
-        this.camera.position[2] += speed;
+        this.heli.accelerate(-0.01 * this.speedFactor);
     }
     if (this.gui.isKeyPressed("KeyA")) {
-        this.camera.position[0] -= speed;
+        this.heli.turn(1 * this.speedFactor);
     }
     if (this.gui.isKeyPressed("KeyD")) {
-        this.camera.position[0] += speed;
+        this.heli.turn(-1 * this.speedFactor);
     }
-    if (this.gui.isKeyPressed("KeyQ")) {
-        this.camera.position[1] += speed; 
+    if (this.gui.isKeyPressed("KeyR")) {
+        this.heli.reset();
     }
-    if (this.gui.isKeyPressed("KeyE")) {
-        this.camera.position[1] -= speed; 
+    if (this.gui.isKeyPressed("KeyP")) {
+        this.heli.takeOff();
+    }
+    if (this.gui.isKeyPressed("KeyL")) {
+        this.heli.land();
     }
   }
 
@@ -230,7 +231,12 @@ export class MyScene extends CGFscene {
         this.forest.display();
         this.popMatrix();
     }*/
-   this.heli.display();
+
+    // Draw the helicopter
+    this.pushMatrix();
+    this.scale(0.3,0.3,0.3);
+    this.heli.display();
+    this.popMatrix();
    
   }
 }

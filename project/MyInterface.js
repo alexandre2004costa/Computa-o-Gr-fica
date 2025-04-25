@@ -26,7 +26,7 @@ export class MyInterface extends CGFinterface {
         this.gui.add(this.scene, 'showAxis').name('Axis');
 
         this.gui.add(this.scene, 'buildingStyle', ['Copper', 'Salmon Pink', 'Bricks']).name('Building Style').onChange(this.scene.updateBuildingStyle.bind(this.scene));
-
+        this.gui.add(this.scene, 'speedFactor', 0.1, 3).name('Speed Factor');
         return true;
     }
 
