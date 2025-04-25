@@ -1,7 +1,7 @@
 import { CGFobject, CGFappearance } from '../../lib/CGF.js';
 import { MyCone } from '../figures/MyCone.js';
 
-export class MyLandingGear extends CGFobject {
+export class MyLandingBase extends CGFobject {
     constructor(scene, width) {
         super(scene);
         
