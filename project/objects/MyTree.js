@@ -68,7 +68,7 @@ export class MyTree extends CGFobject {
     
     display() {
         this.scene.pushMatrix();
-        
+    
         if (this.tiltAngle !== 0) {
             if (this.tiltAxis === 'X') {
                 this.scene.rotate(this.tiltAngle, 1, 0, 0);
@@ -76,36 +76,45 @@ export class MyTree extends CGFobject {
                 this.scene.rotate(this.tiltAngle, 0, 0, 1);
             }
         }
-        
-        // Draw trunk with texture
+    
+        // Draw trunk
         this.trunkAppearance.apply();
         this.scene.pushMatrix();
         this.scene.translate(0, this.trunkHeight/2, 0);
         this.scene.scale(1, this.trunkHeight, 1);
         this.trunk.display();
         this.scene.popMatrix();
-        
-        // Draw foliage with texture
+    
+        // Draw foliage
         this.foliageAppearance.apply();
-        
-        // Foliage parameters
-        const pyramidSpacing = this.foliageHeight / this.numPyramids * 0.8;
+    
+        const pyramidSpacing = this.foliageHeight / this.numPyramids; // mais justo
         const baseRadius = this.trunkRadius * 3;
         const radiusReduction = 0.15;
-        
-        // Each pyramid layer
+    
+        let accumulatedHeight = this.trunkHeight; // Começar acima do tronco
+    
         for (let i = 0; i < this.numPyramids; i++) {
             const currentRadius = baseRadius * (1 - i * radiusReduction);
-            const yPos = this.trunkHeight * 0.8 + i * pyramidSpacing;
-            const pyramidHeight = this.foliageHeight / this.numPyramids * 1.5;
-            
+            const nextRadius = baseRadius * (1 - (i + 1) * radiusReduction);
+    
+            // Altura da pirâmide: distância entre bases (em Y)
+            const pyramidHeight = pyramidSpacing * 1.5; // Mais achatada
+    
+            const visibleHeight = pyramidSpacing; // só a parte visível
+    
             this.scene.pushMatrix();
-            this.scene.translate(0, yPos, 0);
-            this.scene.scale(currentRadius, pyramidHeight, currentRadius);
+            // Subir até onde começa esta camada
+            this.scene.translate(0, accumulatedHeight, 0);
+            this.scene.scale(currentRadius, visibleHeight, currentRadius);
             this.pyramids[i].display();
             this.scene.popMatrix();
+    
+            // Atualizar altura acumulada
+            accumulatedHeight += visibleHeight * 0.9; // 0.9 para criar um pequeno overlap visual
         }
-        
+    
         this.scene.popMatrix();
     }
+    
 }

@@ -24,15 +24,16 @@ export class MyPyramid extends CGFobject {
             const x2 = Math.cos(nextAng);
             const z2 = Math.sin(nextAng);
 
-            this.vertices.push(0, 1, 0); 
-            this.vertices.push(x1, 0, z1); 
-            this.vertices.push(x2, 0, z2);
+            this.vertices.push(0, 1, 0); // Vértice do topo (apex)
+            this.vertices.push(x1, 0, z1); // Vértice base 1
+            this.vertices.push(x2, 0, z2); // Vértice base 2
 
             const v1 = [x1, 0, z1];
             const v2 = [x2, 0, z2];
             const apex = [0, 1, 0];
 
-            const normal = this.computeNormal(v1, v2, apex);
+            const normal = this.computeNormal(apex, v2, v1); 
+            // Atenção: na normal, ordem apex -> v2 -> v1 para ficar coerente com a nova ordem dos índices.
 
             this.normals.push(...normal);
             this.normals.push(...normal);
@@ -43,7 +44,7 @@ export class MyPyramid extends CGFobject {
             this.texCoords.push((x2 + 1) / 2, (z2 + 1) / 2); 
 
             const baseIndex = i * 3;
-            this.indices.push(baseIndex, baseIndex + 1, baseIndex + 2);
+            this.indices.push(baseIndex, baseIndex + 2, baseIndex + 1); // <--- Corrigido
 
             ang = nextAng;
         }
@@ -52,14 +53,22 @@ export class MyPyramid extends CGFobject {
         this.initGLBuffers();
     }
 
-    computeNormal(v1, v2, apex) {
-        const u = [v2[0] - v1[0], v2[1] - v1[1], v2[2] - v1[2]];
-        const v = [apex[0] - v1[0], apex[1] - v1[1], apex[2] - v1[2]];
+    computeNormal(v1, v2, v3) {
+        const u = [
+            v2[0] - v1[0],
+            v2[1] - v1[1],
+            v2[2] - v1[2]
+        ];
+        const v = [
+            v3[0] - v1[0],
+            v3[1] - v1[1],
+            v3[2] - v1[2]
+        ];
 
         const normal = [
             u[1] * v[2] - u[2] * v[1],
             u[2] * v[0] - u[0] * v[2],
-            u[0] * v[1] - u[1] * v[0],
+            u[0] * v[1] - u[1] * v[0]
         ];
 
         const length = Math.sqrt(normal[0] ** 2 + normal[1] ** 2 + normal[2] ** 2);

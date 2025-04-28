@@ -19,7 +19,7 @@ export class MyPyramidWithBase extends CGFobject {
 
         this.scene.pushMatrix();
         this.scene.rotate(-Math.PI / 2, 1, 0, 0);
-        this.scene.scale(2, 2, 1); 
+        //this.scene.scale(2, 2, 1); 
         this.base.display();
         this.scene.popMatrix();
     }
