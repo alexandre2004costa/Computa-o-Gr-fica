@@ -66,7 +66,7 @@ export class MyScene extends CGFscene {
         this.heliportTexture,
         null 
     );
-    /*
+    
     // Forest
     this.forest = new MyForest(
         this,
@@ -76,7 +76,7 @@ export class MyScene extends CGFscene {
 
     
     
-    this.showForest = true;*/
+    this.showForest = true;
 
     //Background color
     this.showGrass = false;
@@ -222,7 +222,7 @@ export class MyScene extends CGFscene {
         this.fireStation.display();
         this.popMatrix();
     }
-    /*
+    
     // Forest
     if (this.showForest) {
         this.pushMatrix();
@@ -230,7 +230,7 @@ export class MyScene extends CGFscene {
         this.translate(20, 0, -5); 
         this.forest.display();
         this.popMatrix();
-    }*/
+    }
 
     // Draw the helicopter
     this.pushMatrix();
