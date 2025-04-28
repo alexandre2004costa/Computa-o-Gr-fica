@@ -1,6 +1,6 @@
 import { CGFobject } from '../../lib/CGF.js';
 import { MyPyramid } from './MyPyramid.js';
-import { MyCircle } from './MyCircle.js';
+import { MyHexagon } from './MyHexagon.js';
 
 export class MyPyramidWithBase extends CGFobject {
     constructor(scene, slices, stacks) {
@@ -9,7 +9,7 @@ export class MyPyramidWithBase extends CGFobject {
         this.stacks = stacks;
 
         this.pyramid = new MyPyramid(scene, slices, stacks);
-        this.base = new MyCircle(scene, slices);
+        this.base = new MyHexagon(scene); 
     }
 
     display() {
