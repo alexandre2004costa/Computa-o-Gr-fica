@@ -1,3 +1,5 @@
+
+
 import { CGFobject } from '../../lib/CGF.js';
 
 export class MyPyramid extends CGFobject {
@@ -24,16 +26,15 @@ export class MyPyramid extends CGFobject {
             const x2 = Math.cos(nextAng);
             const z2 = Math.sin(nextAng);
 
-            this.vertices.push(0, 1, 0); // Vértice do topo (apex)
-            this.vertices.push(x1, 0, z1); // Vértice base 1
-            this.vertices.push(x2, 0, z2); // Vértice base 2
+            this.vertices.push(0, 1, 0); 
+            this.vertices.push(x1, 0, z1); 
+            this.vertices.push(x2, 0, z2); 
 
             const v1 = [x1, 0, z1];
             const v2 = [x2, 0, z2];
             const apex = [0, 1, 0];
 
             const normal = this.computeNormal(apex, v2, v1); 
-            // Atenção: na normal, ordem apex -> v2 -> v1 para ficar coerente com a nova ordem dos índices.
 
             this.normals.push(...normal);
             this.normals.push(...normal);
@@ -44,7 +45,7 @@ export class MyPyramid extends CGFobject {
             this.texCoords.push((x2 + 1) / 2, (z2 + 1) / 2); 
 
             const baseIndex = i * 3;
-            this.indices.push(baseIndex, baseIndex + 2, baseIndex + 1); // <--- Corrigido
+            this.indices.push(baseIndex, baseIndex + 2, baseIndex + 1); 
 
             ang = nextAng;
         }
