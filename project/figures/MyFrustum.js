@@ -51,8 +51,17 @@ export class MyFrustum extends CGFobject {
                 [x2b, 0, z2b]
             );
 
-            for (let j = 0; j < 6; j++) this.normals.push(...normal);
-            for (let j = 0; j < 6; j++) this.texCoords.push(0, 0); 
+            for (let j = 0; j < 6; j++) {
+                this.normals.push(...normal);
+            }
+
+            this.texCoords.push(i / this.slices, 1);          
+            this.texCoords.push(i / this.slices, 0);          
+            this.texCoords.push((i + 1) / this.slices, 1);    
+            
+            this.texCoords.push(i / this.slices, 0);          
+            this.texCoords.push((i + 1) / this.slices, 0);   
+            this.texCoords.push((i + 1) / this.slices, 1);    
 
             this.indices.push(baseIndex, baseIndex + 1, baseIndex + 2);
             this.indices.push(baseIndex + 3, baseIndex + 4, baseIndex + 5);
@@ -76,9 +85,8 @@ export class MyFrustum extends CGFobject {
         // LATERAL FACES
         super.display();
 
-        // INFERIOR BASE
+        // BOTTOM BASE
         this.scene.pushMatrix();
-        
         this.scene.rotate(-Math.PI / 2, 1, 0, 0); 
         this.scene.scale(this.bottomRadius, this.bottomRadius, 1); 
         this.base.display();

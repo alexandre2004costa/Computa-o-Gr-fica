@@ -74,9 +74,6 @@ export class MyScene extends CGFscene {
         5,    // num of lines
         4     // num of columns
     );
-
-    this.myFrustum = new MyFrustum(this, 6, 1, 1.2, 0.6);
-    
     
     this.showForest = true;
 
@@ -240,10 +237,6 @@ export class MyScene extends CGFscene {
     this.heli.display();
     this.popMatrix();
 
-
-    // Test
-
-    this.myFrustum.display();
    
   }
 }

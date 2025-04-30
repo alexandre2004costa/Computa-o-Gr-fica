@@ -1,6 +1,7 @@
 import { CGFobject, CGFappearance, CGFtexture } from '../../lib/CGF.js';
 import { MyPyramidWithBase } from '../figures/MyPyramidWithBase.js';
 import { MyCone } from '../figures/MyCone.js';
+import { MyFrustum } from '../figures/MyFrustum.js';
 
 export class MyTree extends CGFobject {
     constructor(scene, trunkRadius, treeHeight, tiltAngle, tiltAxis, foliageColor) {
@@ -11,38 +12,40 @@ export class MyTree extends CGFobject {
         this.tiltAngle = tiltAngle * Math.PI / 180;
         this.tiltAxis = tiltAxis.toUpperCase();
         this.foliageColor = foliageColor;
-        
+
         this.trunkHeight = treeHeight * 0.2;
         this.foliageHeight = treeHeight * 0.8;
-        this.numPyramids = Math.max(4, Math.floor(this.treeHeight / 1.5));
-        
+
+        this.numLevels = Math.max(4, Math.floor(this.treeHeight / 1.5));
+
         const topRadius = this.trunkRadius * 0.6;
         this.trunk = new MyCone(scene, 8, this.trunkRadius, topRadius, true, true);
-        
-        this.pyramids = [];
-        for (let i = 0; i < this.numPyramids; i++) {
-            this.pyramids.push(new MyPyramidWithBase(scene, 4, 1));
+
+        this.topPyramid = new MyPyramidWithBase(scene, 4, 1); 
+
+        this.frustums = [];
+        for (let i = 0; i < this.numLevels - 1; i++) {
+            this.frustums.push(new MyFrustum(scene, 6, 1, 1, 0.6)); 
         }
-        
+
         this.initTextures();
         this.initMaterials();
     }
-    
+
     initTextures() {
         this.trunkTexture = new CGFtexture(this.scene, "images/trunk1.jpg");
-        
+
         const foliageTextures = [
             "images/foliage1.jpg",
             "images/foliage2.jpg",
             "images/foliage3.jpg"
         ];
-        
+
         const textureIndex = Math.floor(Math.random() * foliageTextures.length);
         this.foliageTexture = new CGFtexture(this.scene, foliageTextures[textureIndex]);
     }
-    
+
     initMaterials() {
-        // Trunk material with texture
         this.trunkAppearance = new CGFappearance(this.scene);
         this.trunkAppearance.setAmbient(0.3, 0.2, 0.1, 1);
         this.trunkAppearance.setDiffuse(0.6, 0.4, 0.2, 1);
@@ -50,8 +53,7 @@ export class MyTree extends CGFobject {
         this.trunkAppearance.setShininess(3);
         this.trunkAppearance.setTexture(this.trunkTexture);
         this.trunkAppearance.setTextureWrap('REPEAT', 'REPEAT');
-        
-        // Foliage material with texture and color
+
         this.foliageAppearance = new CGFappearance(this.scene);
         this.foliageAppearance.setAmbient(0.1, 0.2, 0.1, 1);
         this.foliageAppearance.setDiffuse(
@@ -65,10 +67,10 @@ export class MyTree extends CGFobject {
         this.foliageAppearance.setTexture(this.foliageTexture);
         this.foliageAppearance.setTextureWrap('REPEAT', 'REPEAT');
     }
-    
+
     display() {
         this.scene.pushMatrix();
-    
+
         if (this.tiltAngle !== 0) {
             if (this.tiltAxis === 'X') {
                 this.scene.rotate(this.tiltAngle, 1, 0, 0);
@@ -76,46 +78,46 @@ export class MyTree extends CGFobject {
                 this.scene.rotate(this.tiltAngle, 0, 0, 1);
             }
         }
-    
-        // Draw trunk
+
+        // Trunk
         this.trunkAppearance.apply();
         this.scene.pushMatrix();
         this.scene.translate(0, this.trunkHeight / 2, 0);
-
-        const trunkClipRatio = 0.9; 
-        this.scene.scale(1, this.trunkHeight * trunkClipRatio, 1);
-        this.scene.translate(0, (1 - trunkClipRatio) / 2, 0);
+        this.scene.scale(1, this.trunkHeight, 1);
         this.trunk.display();
         this.scene.popMatrix();
 
-    
-        // Draw foliage
+        // Foliage
         this.foliageAppearance.apply();
-    
-        const pyramidSpacing = this.foliageHeight / this.numPyramids; 
-        const baseRadius = this.trunkRadius * 3;
+
+        const levelSpacing = this.foliageHeight / this.numLevels;
+        const trunkTopRadius = this.trunkRadius * 0.6;
+        const baseRadius = Math.max(trunkTopRadius * 1.5, this.trunkRadius * 3);
         const radiusReduction = 0.15;
-    
-        let accumulatedHeight = this.trunkHeight;
-    
-        for (let i = 0; i < this.numPyramids; i++) {
-            const currentRadius = baseRadius * (1 - i * radiusReduction);
-            const pyramidHeight = pyramidSpacing * 1.5; 
-            const visibleHeight = pyramidSpacing; 
-            const buriedRatio = 0.55; 
-        
-            const clipRatio = visibleHeight / pyramidHeight;
-        
+
+        let currentHeight = this.trunkHeight;
+
+        for (let i = 0; i < this.numLevels - 1; i++) {
+            const bottomRadius = baseRadius * (1 - i * radiusReduction);
+
             this.scene.pushMatrix();
-            this.scene.translate(0, accumulatedHeight, 0);
-            this.scene.scale(currentRadius, pyramidHeight * clipRatio, currentRadius);
-            this.scene.translate(0, (1 - clipRatio), 0);
-            this.pyramids[i].display();
+            this.scene.translate(0, currentHeight + levelSpacing / 2, 0);
+            this.scene.scale(bottomRadius, levelSpacing, bottomRadius);
+            this.frustums[i].display();
             this.scene.popMatrix();
-        
-            accumulatedHeight += visibleHeight * (1 - buriedRatio); 
+
+            currentHeight += levelSpacing;
         }
+
+        const topPyramidRadius = baseRadius * (1 - (this.numLevels - 1) * radiusReduction);
+        const topPyramidHeight = levelSpacing;
+
+        this.scene.pushMatrix();
+        this.scene.translate(0, currentHeight + topPyramidHeight / 2, 0);
+        this.scene.scale(topPyramidRadius, topPyramidHeight, topPyramidRadius);
+        this.topPyramid.display();
+        this.scene.popMatrix();
+
         this.scene.popMatrix();
     }
-    
 }

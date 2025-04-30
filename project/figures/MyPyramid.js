@@ -1,5 +1,3 @@
-
-
 import { CGFobject } from '../../lib/CGF.js';
 
 export class MyPyramid extends CGFobject {
@@ -41,8 +39,8 @@ export class MyPyramid extends CGFobject {
             this.normals.push(...normal);
 
             this.texCoords.push(0.5, 0); 
-            this.texCoords.push((x1 + 1) / 2, (z1 + 1) / 2); 
-            this.texCoords.push((x2 + 1) / 2, (z2 + 1) / 2); 
+            this.texCoords.push(0.5 + x1 * 0.5, 0.5 - z1 * 0.5); 
+            this.texCoords.push(0.5 + x2 * 0.5, 0.5 - z2 * 0.5); 
 
             const baseIndex = i * 3;
             this.indices.push(baseIndex, baseIndex + 2, baseIndex + 1); 
