@@ -4,6 +4,7 @@ import { MyPanoram } from "./objects/MyPanoram.js";
 import { MyBuilding } from "./objects/MyBuilding.js";
 import { MyForest } from "./objects/MyForest.js";
 import { MyHeli } from "./objects/MyHeli.js";
+import { MyFrustum } from "./figures/MyFrustum.js";
 
 /**
  * MyScene
@@ -74,6 +75,7 @@ export class MyScene extends CGFscene {
         4     // num of columns
     );
 
+    this.myFrustum = new MyFrustum(this, 6, 1, 1.2, 0.6);
     
     
     this.showForest = true;
@@ -237,6 +239,11 @@ export class MyScene extends CGFscene {
     this.scale(0.3,0.3,0.3);
     this.heli.display();
     this.popMatrix();
+
+
+    // Test
+
+    this.myFrustum.display();
    
   }
 }
