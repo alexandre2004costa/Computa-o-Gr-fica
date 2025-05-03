@@ -19,7 +19,7 @@ export class MyTree extends CGFobject {
         this.numLevels = Math.max(4, Math.floor(this.treeHeight / 1.5));
 
         const topRadius = this.trunkRadius * 0.6;
-        this.trunk = new MyCone(scene, 8, this.trunkRadius, topRadius, true, true);
+        this.trunk = new MyCone(scene, 8, this.trunkRadius, topRadius, true, false);
 
         this.topPyramid = new MyPyramidWithBase(scene, 4, 1); 
 
@@ -57,9 +57,9 @@ export class MyTree extends CGFobject {
         this.foliageAppearance = new CGFappearance(this.scene);
         this.foliageAppearance.setAmbient(0.1, 0.2, 0.1, 1);
         this.foliageAppearance.setDiffuse(
-            this.foliageColor[0],
-            this.foliageColor[1],
-            this.foliageColor[2],
+            0.8,
+            1,
+            0.8,
             1
         );
         this.foliageAppearance.setSpecular(0.1, 0.1, 0.1, 1);

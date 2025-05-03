@@ -36,7 +36,7 @@ export class MyForest extends CGFobject {
             for (let col = 0; col < this.numCols; col++) {
                 // Random tree parameters
                 const trunkRadius = this.randomInRange(0.2, 0.5);
-                const treeHeight = this.randomInRange(5, 8);
+                const treeHeight = this.randomInRange(3, 6);
                 const tiltAngle = this.randomInRange(0, 5);
                 const tiltAxis = Math.random() > 0.5 ? 'X' : 'Z';
                 

@@ -201,18 +201,19 @@ export class MyScene extends CGFscene {
     this.appearance.apply();
     this.panoram.display(this);
 
-    if (this.showGrass) {
-      this.pushMatrix();
-      this.translate(0, 0, 0);
-      this.scale(400, 400, 400);
-      this.rotate(-Math.PI / 2, 1, 0, 0);
+    // Draw grass
 
-      this.appearance2.apply();
+    this.pushMatrix();
+    this.translate(0, 0, 0);
+    this.scale(400, 400, 400);
+    this.rotate(-Math.PI / 2, 1, 0, 0);
 
-      this.plane.display();
-      this.popMatrix();
-    }
+    this.appearance2.apply();
+
+    this.plane.display();
+    this.popMatrix();
     
+    // Draw the fire station
 
     if (this.showFireStation) {
         this.pushMatrix();
@@ -236,6 +237,7 @@ export class MyScene extends CGFscene {
     this.scale(0.3,0.3,0.3);
     this.heli.display();
     this.popMatrix();
+
 
    
   }

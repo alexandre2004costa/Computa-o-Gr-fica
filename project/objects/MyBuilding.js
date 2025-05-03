@@ -39,63 +39,75 @@ export class MyBuilding extends CGFobject {
         }
     }
 
-    displayBox(x, y, z, sx, sy, sz) {
+    displayBox(x, y, z, sx, sy, sz, omitFaces = {}) {
         this.buildingAppearance.apply();
 
         // Front
-        this.scene.pushMatrix();
-        this.scene.translate(x, y, z + sz / 2);
-        this.scene.scale(sx, sy, 1);
-        this.quad.display();
-        this.scene.popMatrix();
+        if (!omitFaces.front) {
+            this.scene.pushMatrix();
+            this.scene.translate(x, y, z + sz / 2);
+            this.scene.scale(sx, sy, 1);
+            this.quad.display();
+            this.scene.popMatrix();
+        }
 
         // Back
-        this.scene.pushMatrix();
-        this.scene.translate(x, y, z - sz / 2);
-        this.scene.rotate(Math.PI, 0, 1, 0);
-        this.scene.scale(sx, sy, 1);
-        this.quad.display();
-        this.scene.popMatrix();
+        if (!omitFaces.back) {
+            this.scene.pushMatrix();
+            this.scene.translate(x, y, z - sz / 2);
+            this.scene.rotate(Math.PI, 0, 1, 0);
+            this.scene.scale(sx, sy, 1);
+            this.quad.display();
+            this.scene.popMatrix();
+        }
 
         // Left
-        this.scene.pushMatrix();
-        this.scene.translate(x - sx / 2, y, z);
-        this.scene.rotate(-Math.PI / 2, 0, 1, 0);
-        this.scene.scale(sz, sy, 1);
-        this.quad.display();
-        this.scene.popMatrix();
+        if (!omitFaces.left) {
+            this.scene.pushMatrix();
+            this.scene.translate(x - sx / 2, y, z);
+            this.scene.rotate(-Math.PI / 2, 0, 1, 0);
+            this.scene.scale(sz, sy, 1);
+            this.quad.display();
+            this.scene.popMatrix();
+        }
 
         // Right
-        this.scene.pushMatrix();
-        this.scene.translate(x + sx / 2, y, z);
-        this.scene.rotate(Math.PI / 2, 0, 1, 0);
-        this.scene.scale(sz, sy, 1);
-        this.quad.display();
-        this.scene.popMatrix();
+        if (!omitFaces.right) {
+            this.scene.pushMatrix();
+            this.scene.translate(x + sx / 2, y, z);
+            this.scene.rotate(Math.PI / 2, 0, 1, 0);
+            this.scene.scale(sz, sy, 1);
+            this.quad.display();
+            this.scene.popMatrix();
+        }
 
         // Top
-        this.scene.pushMatrix();
-        this.scene.translate(x, y + sy / 2, z);
-        this.scene.rotate(-Math.PI / 2, 1, 0, 0);
-        this.scene.scale(sx, sz, 1);
-        this.quad.display();
-        this.scene.popMatrix();
+        if (!omitFaces.top) {
+            this.scene.pushMatrix();
+            this.scene.translate(x, y + sy / 2, z);
+            this.scene.rotate(-Math.PI / 2, 1, 0, 0);
+            this.scene.scale(sx, sz, 1);
+            this.quad.display();
+            this.scene.popMatrix();
+        }
 
         // Bottom
-        this.scene.pushMatrix();
-        this.scene.translate(x, y - sy / 2, z);
-        this.scene.rotate(Math.PI / 2, 1, 0, 0);
-        this.scene.scale(sx, sz, 1);
-        this.quad.display();
-        this.scene.popMatrix();
+        if (!omitFaces.bottom) {
+            this.scene.pushMatrix();
+            this.scene.translate(x, y - sy / 2, z);
+            this.scene.rotate(Math.PI / 2, 1, 0, 0);
+            this.scene.scale(sx, sz, 1);
+            this.quad.display();
+            this.scene.popMatrix();
+        }
     }
 
-    displayModule(x, floors, width, depth) {
+    displayModule(x, floors, width, depth, omitFaces = {}) {
         const height = floors * this.floorHeight;
         const depthDiff = this.depth - depth;
         const zOffset = -depthDiff / 2;
 
-        this.displayBox(x, height / 2, zOffset, width, height, depth);
+        this.displayBox(x, height / 2, zOffset, width, height, depth, omitFaces);
 
         for (let i = 0; i < floors; i++) {
             const y = i * this.floorHeight + 0.5;
@@ -113,7 +125,7 @@ export class MyBuilding extends CGFobject {
     }
 
     displayCentralModule() {
-        const centralHeight = this.groundFloorHeight + this.numFloors * this.floorHeight;
+        const centralHeight = this.groundFloorHeight + 0.3 + this.numFloors * this.floorHeight;
         const centerY = centralHeight / 2;
 
         this.displayBox(0, centerY, 0, this.centralWidth, centralHeight, this.depth);
@@ -128,7 +140,7 @@ export class MyBuilding extends CGFobject {
 
         // Sign
         this.scene.pushMatrix();
-        this.scene.translate(0, this.groundFloorHeight - 0.2, this.depth / 2 + 0.02);
+        this.scene.translate(0, this.groundFloorHeight + 0.1, this.depth / 2 + 0.02);
         this.scene.scale(1.5, 0.5, 1);
         this.signTexture?.bind();
         this.quad.display();
@@ -136,7 +148,7 @@ export class MyBuilding extends CGFobject {
 
         // Windows 
         for (let i = 0; i < this.numFloors; i++) {
-            const y = this.groundFloorHeight + i * this.floorHeight + 0.5;
+            const y = this.groundFloorHeight + 0.3 + i * this.floorHeight + 0.5;
 
             for (let j = 0; j < this.windowsPerFloor; j++) {
                 const xOffset = ((j + 0.5) - this.windowsPerFloor / 2) * (this.centralWidth / this.windowsPerFloor);
@@ -168,8 +180,13 @@ export class MyBuilding extends CGFobject {
 
         const halfGap = (this.centralWidth + this.sideWidth) / 2;
 
-        this.displayModule(-halfGap, this.numFloors, this.sideWidth, this.sideDepth); // left
-        this.displayModule(+halfGap, this.numFloors, this.sideWidth, this.sideDepth); // right
+        // Left module 
+        this.displayModule(-halfGap, this.numFloors, this.sideWidth, this.sideDepth, { right: true });
+
+        // Right module 
+        this.displayModule(+halfGap, this.numFloors, this.sideWidth, this.sideDepth, { left: true });
+
+        // Central module
         this.displayCentralModule();
 
         this.scene.popMatrix();
