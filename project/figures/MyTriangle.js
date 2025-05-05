@@ -1,4 +1,4 @@
-import { CGFobject } from '../lib/CGF.js';
+import { CGFobject } from '../../lib/CGF.js';
 
 /**
  * MyTriangle
@@ -6,25 +6,27 @@ import { CGFobject } from '../lib/CGF.js';
  * @constructor
  */
 export class MyTriangle extends CGFobject {
-	constructor(scene) {
-		super(scene);
+    constructor(scene, base = 1, height = 1) {
+        super(scene);
+        this.base = base;
+        this.height = height;
 
-		this.initBuffers();
-	}
+        this.initBuffers();
+    }
 
-	initBuffers() {
-		this.vertices = [
-				-1, 1, 0,
-				-1, -1, 0,
-				1, -1, 0,
-				];
+    initBuffers() {
+        this.vertices = [
+            -this.base / 2, 0, 0, // Bottom-left
+            this.base / 2, 0, 0,  // Bottom-right
+            0, this.height, 0    
+        ];
 
-		this.indices = [
-				0, 1, 2,
-				2, 1, 0,
-			];
-			
-		this.primitiveType=this.scene.gl.TRIANGLES;
-		this.initGLBuffers();
-	}
+        this.indices = [
+            0, 1, 2,
+            2, 1, 0
+        ];
+            
+        this.primitiveType = this.scene.gl.TRIANGLES;
+        this.initGLBuffers();
+    }
 }

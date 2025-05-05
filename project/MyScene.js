@@ -4,7 +4,7 @@ import { MyPanoram } from "./objects/MyPanoram.js";
 import { MyBuilding } from "./objects/MyBuilding.js";
 import { MyForest } from "./objects/MyForest.js";
 import { MyHeli } from "./objects/MyHeli.js";
-import { MyFrustum } from "./figures/MyFrustum.js";
+import { MyFire } from "./objects/MyFire.js";
 
 /**
  * MyScene
@@ -77,6 +77,10 @@ export class MyScene extends CGFscene {
     
     this.showForest = true;
 
+    // Fire
+
+    this.fire = new MyFire(this, 25, 0, -5); 
+
     //Background color
     this.showGrass = false;
     this.showAxis = false;
@@ -144,6 +148,7 @@ export class MyScene extends CGFscene {
   update(t) {
     this.checkKeys();
     this.heli.update();
+    this.fire.update(t);
   }
 
   updateBuildingStyle() {
@@ -227,7 +232,7 @@ export class MyScene extends CGFscene {
     if (this.showForest) {
         this.pushMatrix();
         this.scale(2, 2, 2);
-        this.translate(20, 0, -5); 
+        this.translate(20, -0.5, -5); 
         this.forest.display();
         this.popMatrix();
     }
@@ -238,7 +243,8 @@ export class MyScene extends CGFscene {
     this.heli.display();
     this.popMatrix();
 
-
+    // Draw the fire
+    this.fire.display();
    
   }
 }
