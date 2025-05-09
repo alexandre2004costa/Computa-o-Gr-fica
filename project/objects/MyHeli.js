@@ -25,8 +25,6 @@ export class MyHeli extends CGFobject {
         this.cruisingAltitude = 30;
         this.isFlying = false;
         this.rotorsActive = false;
-        this.tiltAngle = 0;
-        this.maxTiltAngle = Math.PI/12;
 
         // Animation states
         this.states = {
@@ -172,7 +170,6 @@ export class MyHeli extends CGFobject {
         // Position in scene
         this.scene.translate(this.position.x, this.position.y, this.position.z);
         this.scene.rotate(this.orientation, 0, 1, 0);
-        this.scene.rotate(this.tiltAngle, 0, 0, 1);
 
         // Main body
         this.bodyMaterial.apply();
@@ -327,7 +324,6 @@ export class MyHeli extends CGFobject {
     accelerate(v) {
         this.speed = Math.max(-this.maxSpeed, Math.min(this.maxSpeed, this.speed + v));
         this.updateVelocity();
-        this.tiltAngle = -this.speed * this.maxTiltAngle / this.maxSpeed;
     }
 
     turn(v) {
@@ -336,8 +332,8 @@ export class MyHeli extends CGFobject {
     }
 
     updateVelocity() {
-        this.velocity.x = Math.sin(this.orientation) * this.speed;
-        this.velocity.z = Math.cos(this.orientation) * this.speed;
+        this.velocity.z = -Math.sin(this.orientation) * this.speed;
+        this.velocity.x = Math.cos(this.orientation) * this.speed;
     }
 
     takeOff() {
@@ -364,6 +360,5 @@ export class MyHeli extends CGFobject {
         this.currentState = this.states.LANDED;
         this.rotorsActive = false;
         this.isFlying = false;
-        this.tiltAngle = 0;
     }
 }

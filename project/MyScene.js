@@ -67,12 +67,12 @@ export class MyScene extends CGFscene {
         null 
     );
     
-    // Forest
+    /*// Forest
     this.forest = new MyForest(
         this,
         5,    // num of lines
         4     // num of columns
-    );
+    );*/
 
     
     
@@ -228,7 +228,7 @@ export class MyScene extends CGFscene {
         this.pushMatrix();
         this.scale(2, 2, 2);
         this.translate(20, 0, -5); 
-        this.forest.display();
+        //this.forest.display();
         this.popMatrix();
     }
 
