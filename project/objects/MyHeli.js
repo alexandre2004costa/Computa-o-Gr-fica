@@ -20,11 +20,13 @@ export class MyHeli extends CGFobject {
         this.orientation = orientation;
         this.velocity = { x: x_vel, z: z_vel};
         this.speed = 0;
-        this.maxSpeed = 0.5;
+        this.maxSpeed = 0.01;
         this.turnSpeed = 0.05;
-        this.cruisingAltitude = 30;
+        this.cruisingAltitude = 60;
         this.isFlying = false;
         this.rotorsActive = false;
+        this.emptyBucket = true;
+        this.Lpressed = false;
 
         // Animation states
         this.states = {
@@ -287,6 +289,7 @@ export class MyHeli extends CGFobject {
     }
 
     update(t) {
+        console.log(this.currentState);
         // Update rotors
         if (this.rotorsActive) {
             this.helice.update();
@@ -294,9 +297,10 @@ export class MyHeli extends CGFobject {
         }
 
         // Update position based on velocity
-        if (this.currentState !== this.states.LANDED) {
-            this.position.x += this.velocity.x;
-            this.position.z += this.velocity.z;
+        if (this.currentState !== this.states.LANDED && this.currentState !== this.states.LANDING 
+            && this.currentState !== this.states.WATER_LOADING && this.currentState !== this.states.TAKING_OFF) {
+            this.position.x += this.velocity.x * t;
+            this.position.z += this.velocity.z * t;
         }
 
         // Handle states
@@ -309,13 +313,7 @@ export class MyHeli extends CGFobject {
                 }
                 break;
             case this.states.LANDING:
-                if (this.position.y > 0) {
-                    this.position.y -= 0.5;
-                } else {
-                    this.position.y = 0;
-                    this.currentState = this.states.LANDED;
-                    this.rotorsActive = false;
-                }
+                this.land();
                 break;
         }
     }
@@ -345,11 +343,62 @@ export class MyHeli extends CGFobject {
     }
 
     land() {
-        if (this.currentState === this.states.CRUISING) {
+        this.currentState = this.states.LANDING;
+        const distanceToLake = Math.sqrt(
+            Math.pow(this.position.x - this.scene.lakePosition.x, 2) +
+            Math.pow(this.position.z - this.scene.lakePosition.z, 2)
+        );
+
+        // Verifica se está sobre o lago
+        if (distanceToLake <= this.scene.lakeRadius && this.emptyBucket) {
+            // Desce sobre o lago
             this.currentState = this.states.LANDING;
             this.isFlying = false;
+            this.descendOverLake();
+        } else {
+            // Move-se automaticamente para o heliporto
+            this.currentState = this.states.LANDING;
+            this.isFlying = false;
+            this.moveToHeliport();
         }
-        
+    }
+
+    // Método para descer sobre o lago
+    descendOverLake() {
+        console.log("Descending over the lake...");
+        if (this.position.y > 0) {
+            this.position.y -= 0.5; // Desce gradualmente
+        } else {
+            this.position.y = 0; // Toca na água
+            this.currentState = this.states.LANDED;
+            this.rotorsActive = false;
+        }
+    }
+
+    // Método para mover-se automaticamente para o heliporto
+    moveToHeliport() {
+        console.log("Moving to heliport...");
+        const target = this.scene.heliPortPosition;
+
+        // Interpolação para mover-se ao heliporto
+        const dx = target.x - this.position.x;
+        const dz = target.z - this.position.z;
+        const distance = Math.sqrt(dx * dx + dz * dz);
+
+        if (distance > 0.5) {
+            // Move-se gradualmente para o heliporto
+            this.position.x += (dx / distance) * 0.5;
+            this.position.z += (dz / distance) * 0.5;
+        } else {
+            // Chegou ao heliporto, inicia descida
+            if (this.position.y > this.scene.heliPortPosition.y) { 
+                this.position.y -= 0.5; // Desce gradualmente
+            } else {
+                this.position.y = this.scene.heliPortPosition.y; // Pousa no heliporto
+                this.currentState = this.states.LANDED;
+                this.rotorsActive = false;
+            }
+        }
     }
 
     reset() {

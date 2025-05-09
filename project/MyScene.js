@@ -18,6 +18,7 @@ export class MyScene extends CGFscene {
 
     this.initCameras();
     this.initLights();
+    this.lastTime = 0;
 
     this.appearance = new CGFappearance(this);
     this.texture = new CGFtexture(this, "textures/earth.jpg");
@@ -98,6 +99,8 @@ export class MyScene extends CGFscene {
     this.plane = new MyPlane(this, 64);
 
     this.heliPortPosition = {x: 33, y: 38.2, z: -66};
+    this.lakePosition = { x: 50, y: 0, z: 50 };  
+    this.lakeRadius = 10;    
     this.heli = new MyHeli(this, this.heliPortPosition.x, this.heliPortPosition.y, this.heliPortPosition.z, 0, 0, 0, 1, 1, 1);
     this.speedFactor = 1.0;
   }
@@ -144,7 +147,8 @@ export class MyScene extends CGFscene {
 
   update(t) {
     this.checkKeys();
-    this.heli.update();
+    this.heli.update(t - this.lastTime);
+    this.lastTime = t;
   }
 
   updateBuildingStyle() {
