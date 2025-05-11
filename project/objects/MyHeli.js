@@ -320,7 +320,7 @@ export class MyHeli extends CGFobject {
 
     // Movement controls
     accelerate(v) {
-        this.speed = Math.max(-this.maxSpeed, Math.min(this.maxSpeed, this.speed + v));
+        this.speed = Math.max(0, Math.min(this.maxSpeed, this.speed + v));
         this.updateVelocity();
     }
 
@@ -349,52 +349,44 @@ export class MyHeli extends CGFobject {
             Math.pow(this.position.z - this.scene.lakePosition.z, 2)
         );
 
-        // Verifica se está sobre o lago
         if (distanceToLake <= this.scene.lakeRadius && this.emptyBucket) {
-            // Desce sobre o lago
             this.currentState = this.states.LANDING;
             this.isFlying = false;
             this.descendOverLake();
         } else {
-            // Move-se automaticamente para o heliporto
             this.currentState = this.states.LANDING;
             this.isFlying = false;
             this.moveToHeliport();
         }
     }
 
-    // Método para descer sobre o lago
     descendOverLake() {
         console.log("Descending over the lake...");
-        if (this.position.y > 0) {
-            this.position.y -= 0.5; // Desce gradualmente
+        if (this.position.y > this.scene.lakePosition.y + 10) {
+            this.position.y -= 0.5; 
         } else {
-            this.position.y = 0; // Toca na água
+            this.position.y = this.scene.lakePosition.y + 10; 
             this.currentState = this.states.LANDED;
             this.rotorsActive = false;
         }
     }
 
-    // Método para mover-se automaticamente para o heliporto
     moveToHeliport() {
         console.log("Moving to heliport...");
         const target = this.scene.heliPortPosition;
 
-        // Interpolação para mover-se ao heliporto
         const dx = target.x - this.position.x;
         const dz = target.z - this.position.z;
         const distance = Math.sqrt(dx * dx + dz * dz);
 
         if (distance > 0.5) {
-            // Move-se gradualmente para o heliporto
             this.position.x += (dx / distance) * 0.5;
             this.position.z += (dz / distance) * 0.5;
         } else {
-            // Chegou ao heliporto, inicia descida
             if (this.position.y > this.scene.heliPortPosition.y) { 
-                this.position.y -= 0.5; // Desce gradualmente
+                this.position.y -= 0.5; 
             } else {
-                this.position.y = this.scene.heliPortPosition.y; // Pousa no heliporto
+                this.position.y = this.scene.heliPortPosition.y; 
                 this.currentState = this.states.LANDED;
                 this.rotorsActive = false;
             }

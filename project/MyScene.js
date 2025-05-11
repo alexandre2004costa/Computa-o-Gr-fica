@@ -4,6 +4,7 @@ import { MyPanoram } from "./objects/MyPanoram.js";
 import { MyBuilding } from "./objects/MyBuilding.js";
 import { MyForest } from "./objects/MyForest.js";
 import { MyHeli } from "./objects/MyHeli.js";
+import { MyLake } from "./objects/MyLake.js";
 
 /**
  * MyScene
@@ -68,8 +69,8 @@ export class MyScene extends CGFscene {
         null 
     );
     
-    /*// Forest
-    this.forest = new MyForest(
+    // Forest
+    /*this.forest = new MyForest(
         this,
         5,    // num of lines
         4     // num of columns
@@ -80,7 +81,7 @@ export class MyScene extends CGFscene {
     this.showForest = true;
 
     //Background color
-    this.showGrass = false;
+    this.showGrass = true;
     this.showAxis = false;
     this.showFireStation = true;
     this.gl.clearColor(0, 0, 0, 1.0);
@@ -99,10 +100,13 @@ export class MyScene extends CGFscene {
     this.plane = new MyPlane(this, 64);
 
     this.heliPortPosition = {x: 33, y: 38.2, z: -66};
-    this.lakePosition = { x: 50, y: 0, z: 50 };  
-    this.lakeRadius = 10;    
+    this.lakePosition = { x: 0, y: 0.1, z: 0 };  
+    this.lakeRadius = 20;    
     this.heli = new MyHeli(this, this.heliPortPosition.x, this.heliPortPosition.y, this.heliPortPosition.z, 0, 0, 0, 1, 1, 1);
     this.speedFactor = 1.0;
+
+    this.lake = new MyLake(this, this.lakeRadius, this.lakePosition.x, this.lakePosition.y, this.lakePosition.z, 'textures/water.jpg');
+    this.showLake = true;
   }
   initLights() {
     this.lights[0].setPosition(200, 200, 200, 1);
@@ -228,12 +232,16 @@ export class MyScene extends CGFscene {
     }
     
     // Forest
-    if (this.showForest) {
+    /*if (this.showForest) {
         this.pushMatrix();
         this.scale(2, 2, 2);
         this.translate(20, 0, -5); 
-        //this.forest.display();
+        this.forest.display();
         this.popMatrix();
+    }*/
+
+    if (this.showLake) {
+        this.lake.display();
     }
 
     // Draw the helicopter
