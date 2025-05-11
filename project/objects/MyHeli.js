@@ -442,29 +442,39 @@ export class MyHeli extends CGFobject {
     }
 
     throwWater() {
-        if (!this.emptyBucket && !this.isReleasingWater) {
-            console.log("Releasing water...");
-            this.isReleasingWater = true;
+    if (!this.emptyBucket && !this.isReleasingWater) {
+        this.isReleasingWater = true;
 
-            const rotationStep = Math.PI / 180; 
-            const interval = 10; 
-            const totalSteps = 180 / (rotationStep * (1000 / interval)); 
+        const rotationStep = Math.PI / 180; 
+        const interval = 10;
+        const totalSteps = 180 / (rotationStep * (1000 / interval)); 
 
-            let steps = 0;
-            const rotateBucket = setInterval(() => {
-                if (steps < totalSteps) {
-                    this.bucketRotation += rotationStep;
-                    steps++;
-                } else {
-                    clearInterval(rotateBucket);
-                    this.bucketRotation = 0; 
-                    this.emptyBucket = true;
-                    this.isReleasingWater = false; 
-                    console.log("Water released!");
-                }
-            }, interval);
-        } else {
-            console.log("Bucket is empty or already releasing water.");
-        }
+        let steps = 0;
+
+
+        const rotateBucketForward = setInterval(() => {
+            if (steps < totalSteps) {
+                this.bucketRotation += rotationStep;
+                steps++;
+            } else {
+                clearInterval(rotateBucketForward);
+                this.emptyBucket = true; 
+
+                steps = 0;
+                const rotateBucketBackward = setInterval(() => {
+                    if (steps < totalSteps) {
+                        this.bucketRotation -= rotationStep;
+                        steps++;
+                    } else {
+                        clearInterval(rotateBucketBackward);
+                        this.bucketRotation = 0; 
+                        this.isReleasingWater = false; 
+                    }
+                }, interval);
+            }
+        }, interval);
+    } else {
+        console.log("Bucket is empty or already releasing water.");
     }
+}
 }
