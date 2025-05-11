@@ -28,6 +28,8 @@ export class MyHeli extends CGFobject {
         this.emptyBucket = true;
         this.Lpressed = false;
 
+        this.bucketHeight = this.height * 2;
+
         // Animation states
         this.states = {
             LANDED: 'landed',
@@ -164,6 +166,18 @@ export class MyHeli extends CGFobject {
         this.rotorMaterial.setDiffuse(0.2, 0.2, 0.2, 1);
         this.rotorMaterial.setSpecular(0.3, 0.3, 0.3, 1);
         this.rotorMaterial.setShininess(30);
+
+        this.bucketEmptyMaterial = new CGFappearance(scene);
+        this.bucketEmptyMaterial.setAmbient(0.2, 0.2, 0.2, 1);
+        this.bucketEmptyMaterial.setDiffuse(0.8, 0.8, 0.8, 1); 
+        this.bucketEmptyMaterial.setSpecular(0.4, 0.4, 0.4, 1);
+        this.bucketEmptyMaterial.setShininess(10);
+
+        this.bucketFullMaterial = new CGFappearance(scene);
+        this.bucketFullMaterial.setAmbient(0.2, 0.2, 0.4, 1); 
+        this.bucketFullMaterial.setDiffuse(0.2, 0.4, 0.8, 1);
+        this.bucketFullMaterial.setSpecular(0.3, 0.3, 0.5, 1); 
+        this.bucketFullMaterial.setShininess(20);
     }
 
     display() {
@@ -269,11 +283,16 @@ export class MyHeli extends CGFobject {
         this.topCylinder.display();
         this.scene.popMatrix();
 
-        if (this.isFlying){
+        if (this.isFlying || this.currentState === this.states.WATER_LOADING) {
             // water bucket
             this.scene.pushMatrix();
-            this.scene.translate(0, -this.height * 2, 0);
+            this.scene.translate(0, -this.bucketHeight, 0);
             this.scene.rotate(Math.PI, 1, 0, 0);
+            if (this.emptyBucket) {
+                this.bucketEmptyMaterial.apply();
+            } else {
+                this.bucketFullMaterial.apply();
+            }
             this.bucket.display();
             this.scene.popMatrix();
         }
@@ -289,7 +308,6 @@ export class MyHeli extends CGFobject {
     }
 
     update(t) {
-        console.log(this.currentState);
         // Update rotors
         if (this.rotorsActive) {
             this.helice.update();
@@ -351,21 +369,22 @@ export class MyHeli extends CGFobject {
 
         if (distanceToLake <= this.scene.lakeRadius && this.emptyBucket) {
             this.currentState = this.states.LANDING;
-            this.isFlying = false;
             this.descendOverLake();
         } else {
             this.currentState = this.states.LANDING;
-            this.isFlying = false;
             this.moveToHeliport();
         }
     }
 
     descendOverLake() {
         console.log("Descending over the lake...");
-        if (this.position.y > this.scene.lakePosition.y + 10) {
+        if (this.position.y > this.scene.lakePosition.y + this.bucketHeight) {
             this.position.y -= 0.5; 
         } else {
-            this.position.y = this.scene.lakePosition.y + 10; 
+            this.currentState = this.states.WATER_LOADING;
+            this.emptyBucket = false;
+            this.isFlying = false;
+            this.position.y = this.scene.lakePosition.y + this.bucketHeight; 
             this.currentState = this.states.LANDED;
             this.rotorsActive = false;
         }
@@ -386,6 +405,7 @@ export class MyHeli extends CGFobject {
             if (this.position.y > this.scene.heliPortPosition.y) { 
                 this.position.y -= 0.5; 
             } else {
+                this.isFlying = false;
                 this.position.y = this.scene.heliPortPosition.y; 
                 this.currentState = this.states.LANDED;
                 this.rotorsActive = false;
