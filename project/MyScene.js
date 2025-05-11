@@ -70,16 +70,13 @@ export class MyScene extends CGFscene {
     
     // Forest
     this.forest = new MyForest(
-        this,
-        5,    // num of lines
-        4     // num of columns
-    );
+      this,
+      5,    // num of lines
+      4,    // num of columns
+      0.5   
+  );
     
     this.showForest = true;
-
-    // Fire
-
-    this.fire = new MyFire(this, 25, 0, -5); 
 
     //Background color
     this.showGrass = false;
@@ -148,7 +145,7 @@ export class MyScene extends CGFscene {
   update(t) {
     this.checkKeys();
     this.heli.update();
-    this.fire.update(t);
+    this.forest.update(t);
   }
 
   updateBuildingStyle() {
@@ -243,8 +240,6 @@ export class MyScene extends CGFscene {
     this.heli.display();
     this.popMatrix();
 
-    // Draw the fire
-    this.fire.display();
    
   }
 }
