@@ -20,13 +20,15 @@ export class MyHeli extends CGFobject {
         this.orientation = orientation;
         this.velocity = { x: x_vel, z: z_vel};
         this.speed = 0;
-        this.maxSpeed = 0.01;
+        this.maxSpeed = 0.03;
         this.turnSpeed = 0.05;
         this.cruisingAltitude = 60;
         this.isFlying = false;
         this.rotorsActive = false;
         this.emptyBucket = true;
         this.Lpressed = false;
+        this.bucketRotation = 0; 
+        this.isReleasingWater = false; 
 
         this.bucketHeight = this.height * 2;
 
@@ -143,8 +145,8 @@ export class MyHeli extends CGFobject {
 
         // Initialize materials
         this.initMaterials(scene);
-
         this.backWingsAngle = 0;
+        this.bucketConnector = new MyCone(scene, 20, this.width * 0.03, this.width * 0.03, true, true);
     }
 
     initMaterials(scene) {
@@ -284,10 +286,30 @@ export class MyHeli extends CGFobject {
         this.scene.popMatrix();
 
         if (this.isFlying || this.currentState === this.states.WATER_LOADING) {
+            
+            // Conector 1
+            this.scene.pushMatrix();
+            this.scene.translate(-this.width * 0.15, -this.bucketHeight / 4, 0);
+            this.scene.rotate(Math.PI, 1, 0, 0);
+            this.scene.scale(1, this.bucketHeight / 1.2, 1);
+            this.bucketEmptyMaterial.apply(); 
+            this.bucketConnector.display();
+            this.scene.popMatrix();
+
+            // Conector 2
+            this.scene.pushMatrix();
+            this.scene.translate(this.width * 0.15, -this.bucketHeight / 4, 0);
+            this.scene.rotate(Math.PI, 1, 0, 0);
+            this.scene.scale(1, this.bucketHeight / 1.2, 1);
+            this.bucketEmptyMaterial.apply();
+            this.bucketConnector.display();
+            this.scene.popMatrix();
+
             // water bucket
             this.scene.pushMatrix();
             this.scene.translate(0, -this.bucketHeight, 0);
             this.scene.rotate(Math.PI, 1, 0, 0);
+            this.scene.rotate(this.bucketRotation, 1, 0, 0); 
             if (this.emptyBucket) {
                 this.bucketEmptyMaterial.apply();
             } else {
@@ -353,7 +375,7 @@ export class MyHeli extends CGFobject {
     }
 
     takeOff() {
-        if (this.currentState === this.states.LANDED) {
+        if (this.currentState === this.states.LANDED || this.currentState === this.states.WATER_LOADING) {
             this.rotorsActive = true;
             this.currentState = this.states.TAKING_OFF;
             this.isFlying = true;
@@ -368,10 +390,8 @@ export class MyHeli extends CGFobject {
         );
 
         if (distanceToLake <= this.scene.lakeRadius && this.emptyBucket) {
-            this.currentState = this.states.LANDING;
             this.descendOverLake();
         } else {
-            this.currentState = this.states.LANDING;
             this.moveToHeliport();
         }
     }
@@ -385,7 +405,6 @@ export class MyHeli extends CGFobject {
             this.emptyBucket = false;
             this.isFlying = false;
             this.position.y = this.scene.lakePosition.y + this.bucketHeight; 
-            this.currentState = this.states.LANDED;
             this.rotorsActive = false;
         }
     }
@@ -405,7 +424,6 @@ export class MyHeli extends CGFobject {
             if (this.position.y > this.scene.heliPortPosition.y) { 
                 this.position.y -= 0.5; 
             } else {
-                this.isFlying = false;
                 this.position.y = this.scene.heliPortPosition.y; 
                 this.currentState = this.states.LANDED;
                 this.rotorsActive = false;
@@ -421,5 +439,32 @@ export class MyHeli extends CGFobject {
         this.currentState = this.states.LANDED;
         this.rotorsActive = false;
         this.isFlying = false;
+    }
+
+    throwWater() {
+        if (!this.emptyBucket && !this.isReleasingWater) {
+            console.log("Releasing water...");
+            this.isReleasingWater = true;
+
+            const rotationStep = Math.PI / 180; 
+            const interval = 10; 
+            const totalSteps = 180 / (rotationStep * (1000 / interval)); 
+
+            let steps = 0;
+            const rotateBucket = setInterval(() => {
+                if (steps < totalSteps) {
+                    this.bucketRotation += rotationStep;
+                    steps++;
+                } else {
+                    clearInterval(rotateBucket);
+                    this.bucketRotation = 0; 
+                    this.emptyBucket = true;
+                    this.isReleasingWater = false; 
+                    console.log("Water released!");
+                }
+            }, interval);
+        } else {
+            console.log("Bucket is empty or already releasing water.");
+        }
     }
 }

@@ -129,7 +129,7 @@ export class MyScene extends CGFscene {
       this.heli.accelerate(0.01 * this.speedFactor);
     }
     if (this.gui.isKeyPressed("KeyS")) {
-        this.heli.accelerate(-0.01 * this.speedFactor);
+        this.heli.accelerate(-0.002 * this.speedFactor);
     }
     if (this.gui.isKeyPressed("KeyA")) {
         this.heli.turn(1 * this.speedFactor);
@@ -145,6 +145,9 @@ export class MyScene extends CGFscene {
     }
     if (this.gui.isKeyPressed("KeyL")) {
         this.heli.land();
+    }
+    if (this.gui.isKeyPressed("KeyT")) {
+        this.heli.throwWater();
     }
   }
 
