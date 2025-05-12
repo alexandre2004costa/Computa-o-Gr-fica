@@ -5,6 +5,7 @@ import { MyBuilding } from "./objects/MyBuilding.js";
 import { MyForest } from "./objects/MyForest.js";
 import { MyHeli } from "./objects/MyHeli.js";
 import { MyFire } from "./objects/MyFire.js";
+import { MyLake } from "./objects/MyLake.js";
 
 /**
  * MyScene
@@ -19,6 +20,7 @@ export class MyScene extends CGFscene {
 
     this.initCameras();
     this.initLights();
+    this.lastTime = 0;
 
     this.appearance = new CGFappearance(this);
     this.texture = new CGFtexture(this, "textures/earth.jpg");
@@ -79,7 +81,7 @@ export class MyScene extends CGFscene {
     this.showForest = true;
 
     //Background color
-    this.showGrass = false;
+    this.showGrass = true;
     this.showAxis = false;
     this.showFireStation = true;
     this.gl.clearColor(0, 0, 0, 1.0);
@@ -98,8 +100,14 @@ export class MyScene extends CGFscene {
     this.plane = new MyPlane(this, 64);
 
     this.heliPortPosition = {x: 33, y: 38.2, z: -66};
+    this.lakePosition = { x: 0, y: 0.1, z: 0 };  
+    this.lakeRadius = 20;    
     this.heli = new MyHeli(this, this.heliPortPosition.x, this.heliPortPosition.y, this.heliPortPosition.z, 0, 0, 0, 1, 1, 1);
     this.speedFactor = 1.0;
+
+    this.lake = new MyLake(this, this.lakeRadius, this.lakePosition.x, this.lakePosition.y, this.lakePosition.z, 'textures/water.jpg');
+    this.showLake = true;
+    this.showHeli = true;
   }
   initLights() {
     this.lights[0].setPosition(200, 200, 200, 1);
@@ -122,7 +130,7 @@ export class MyScene extends CGFscene {
       this.heli.accelerate(0.01 * this.speedFactor);
     }
     if (this.gui.isKeyPressed("KeyS")) {
-        this.heli.accelerate(-0.01 * this.speedFactor);
+        this.heli.accelerate(-0.002 * this.speedFactor);
     }
     if (this.gui.isKeyPressed("KeyA")) {
         this.heli.turn(1 * this.speedFactor);
@@ -139,13 +147,19 @@ export class MyScene extends CGFscene {
     if (this.gui.isKeyPressed("KeyL")) {
         this.heli.land();
     }
+    if (this.gui.isKeyPressed("KeyT")) {
+        this.heli.throwWater();
+    }
   }
 
 
   update(t) {
     this.checkKeys();
     this.heli.update();
-    this.forest.update(t);
+    this.forest.update(t - this.lastTime);
+    this.heli.update(t - this.lastTime);
+    console.log( t-this.lastTime);
+    this.lastTime = t;
   }
 
   updateBuildingStyle() {
@@ -240,6 +254,17 @@ export class MyScene extends CGFscene {
     this.heli.display();
     this.popMatrix();
 
+    if (this.showLake) {
+        this.lake.display();
+    }
+
+    if (this.showHeli){
+      this.pushMatrix();
+      this.scale(0.3,0.3,0.3);
+      this.heli.display();
+      this.popMatrix();  
+    }
+    
    
   }
 }
