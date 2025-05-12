@@ -22,7 +22,7 @@ export class MyInterface extends CGFinterface {
 
         this.initKeys();
         this.gui.add(this.scene, 'showFireStation').name('Fire Station');
-        this.gui.add(this.scene, 'showGrass').name('Grass');
+        
         this.gui.add(this.scene, 'showAxis').name('Axis');
         this.gui.add(this.scene, 'showLake').name('Lake');
         this.gui.add(this.scene, 'showHeli').name('Heli');

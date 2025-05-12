@@ -1,83 +1,76 @@
-import {CGFobject} from '../../lib/CGF.js';
+import { CGFobject } from '../../lib/CGF.js';
 
 export class MyPyramid extends CGFobject {
-    constructor(scene, slices, stacks) {
+    constructor(scene) {
         super(scene);
-        this.slices = slices;
-        this.stacks = stacks;
+        this.slices = 6; 
         this.initBuffers();
     }
-    
+
     initBuffers() {
         this.vertices = [];
         this.indices = [];
         this.normals = [];
-        this.texCoords = []; 
-        
-        var ang = 0;
-        var alphaAng = 2*Math.PI/this.slices;
-        
-        for(var i = 0; i < this.slices; i++){
-            // All vertices have to be declared for a given face
-            // even if they are shared with others, as the normals
-            // in each face will be different
-            var sa = Math.sin(ang);
-            var saa = Math.sin(ang+alphaAng);
-            var ca = Math.cos(ang);
-            var caa = Math.cos(ang+alphaAng);
-            
-            this.vertices.push(0, 1, 0);
-            this.vertices.push(ca, 0, -sa);
-            this.vertices.push(caa, 0, -saa);
-            
-            // triangle normal computed by cross product of two edges
-            var normal = [
-                saa-sa,
-                ca*saa-sa*caa,
-                caa-ca
-            ];
-            
-            // normalization
-            var nsize = Math.sqrt(
-                normal[0]*normal[0]+
-                normal[1]*normal[1]+
-                normal[2]*normal[2]
-            );
-            
-            normal[0]/=nsize;
-            normal[1]/=nsize;
-            normal[2]/=nsize;
-            
-            // push normal once for each vertex of this triangle
+        this.texCoords = [];
+
+        const alphaAng = (2 * Math.PI) / this.slices; 
+        let ang = 0;
+
+        for (let i = 0; i < this.slices; i++) {
+            const nextAng = ang + alphaAng;
+
+            const x1 = Math.cos(ang);
+            const z1 = Math.sin(ang);
+            const x2 = Math.cos(nextAng);
+            const z2 = Math.sin(nextAng);
+
+            this.vertices.push(0, 1, 0); 
+            this.vertices.push(x1, 0, z1); 
+            this.vertices.push(x2, 0, z2); 
+
+            const v1 = [x1, 0, z1];
+            const v2 = [x2, 0, z2];
+            const apex = [0, 1, 0];
+
+            const normal = this.computeNormal(apex, v2, v1); 
+
             this.normals.push(...normal);
             this.normals.push(...normal);
             this.normals.push(...normal);
-            
-            // Add texture coordinates for each triangle
-            // Apex of pyramid
-            this.texCoords.push(0.5, 0);
-            // Base vertices
-            this.texCoords.push(i/this.slices, 1);
-            this.texCoords.push((i+1)/this.slices, 1);
-            
-            this.indices.push(3*i, (3*i+1), (3*i+2));
-            
-            ang+=alphaAng;
+
+            this.texCoords.push(0.5, 0); 
+            this.texCoords.push(0.5 + x1 * 0.5, 0.5 - z1 * 0.5); 
+            this.texCoords.push(0.5 + x2 * 0.5, 0.5 - z2 * 0.5); 
+
+            const baseIndex = i * 3;
+            this.indices.push(baseIndex, baseIndex + 2, baseIndex + 1); 
+
+            ang = nextAng;
         }
-        
+
         this.primitiveType = this.scene.gl.TRIANGLES;
         this.initGLBuffers();
     }
-    
-    /**
-     * Called when user interacts with GUI to change object's complexity.
-     * @param {integer} complexity - changes number of slices
-     */
-    updateBuffers(complexity){
-        this.slices = 3 + Math.round(9 * complexity); //complexity varies 0-1, so slices varies 3-12
-        
-        // reinitialize buffers
-        this.initBuffers();
-        this.initNormalVizBuffers();
+
+    computeNormal(v1, v2, v3) {
+        const u = [
+            v2[0] - v1[0],
+            v2[1] - v1[1],
+            v2[2] - v1[2]
+        ];
+        const v = [
+            v3[0] - v1[0],
+            v3[1] - v1[1],
+            v3[2] - v1[2]
+        ];
+
+        const normal = [
+            u[1] * v[2] - u[2] * v[1],
+            u[2] * v[0] - u[0] * v[2],
+            u[0] * v[1] - u[1] * v[0]
+        ];
+
+        const length = Math.sqrt(normal[0] ** 2 + normal[1] ** 2 + normal[2] ** 2);
+        return [normal[0] / length, normal[1] / length, normal[2] / length];
     }
 }
