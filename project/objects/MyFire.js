@@ -17,7 +17,7 @@ export class MyFire extends CGFobject {
 
     initFlames() {
         this.flames = [];
-        const numFlames = 40; 
+        const numFlames = 5; 
         
         for (let i = 0; i < numFlames; i++) {
             const triangle = new MyTriangle(this.scene);
@@ -102,9 +102,8 @@ export class MyFire extends CGFobject {
     
  
     update(t) {
-        const currentTime = (Date.now() / 1000) - this.startTime;
         this.shader.setUniformsValues({ 
-            timeFactor: currentTime 
+            timeFactor: t 
         });
     }
     

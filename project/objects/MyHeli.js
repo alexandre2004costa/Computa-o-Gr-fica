@@ -131,7 +131,7 @@ export class MyHeli extends CGFobject {
         this.rotorConnector = new MyCone(scene, 16,
             this.ROTOR.connector.radius,
             this.ROTOR.connector.radius,
-            true, true);
+            false, false);
 
         this.topCylinder = new MyCone(scene, 16,
             this.ROTOR.topCylinder.radius,
@@ -141,12 +141,12 @@ export class MyHeli extends CGFobject {
         this.topConnectBack = new MyCone(scene, 16,
             this.TAIL.connector.bottom,
             this.TAIL.connector.top,
-            true, true);
+            true, false);
 
         // Initialize materials
         this.initMaterials(scene);
         this.backWingsAngle = 0;
-        this.bucketConnector = new MyCone(scene, 20, this.width * 0.03, this.width * 0.03, true, true);
+        this.bucketConnector = new MyCone(scene, 20, this.width * 0.03, this.width * 0.03, false, false);
     }
 
     initMaterials(scene) {
@@ -360,7 +360,7 @@ export class MyHeli extends CGFobject {
 
     // Movement controls
     accelerate(v) {
-        this.speed = Math.max(0, Math.min(this.maxSpeed, this.speed + v));
+        this.speed = Math.max(-this.maxSpeed, Math.min(this.maxSpeed, this.speed + v));
         this.updateVelocity();
     }
 

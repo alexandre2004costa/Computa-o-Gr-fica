@@ -71,12 +71,12 @@ export class MyScene extends CGFscene {
     );
     
     // Forest
-    this.forest = new MyForest(
+    /*this.forest = new MyForest(
       this,
       5,    // num of lines
       4,    // num of columns
-      0.5   
-  );
+      0 
+   );*/
     
     this.showForest = true;
 
@@ -155,10 +155,8 @@ export class MyScene extends CGFscene {
 
   update(t) {
     this.checkKeys();
-    this.heli.update();
-    this.forest.update(t - this.lastTime);
+    //this.forest.update(t - this.lastTime);
     this.heli.update(t - this.lastTime);
-    console.log( t-this.lastTime);
     this.lastTime = t;
   }
 
@@ -244,15 +242,9 @@ export class MyScene extends CGFscene {
         this.pushMatrix();
         this.scale(2, 2, 2);
         this.translate(20, -0.5, -5); 
-        this.forest.display();
+        //this.forest.display();
         this.popMatrix();
     }
-
-    // Draw the helicopter
-    this.pushMatrix();
-    this.scale(0.3,0.3,0.3);
-    this.heli.display();
-    this.popMatrix();
 
     if (this.showLake) {
         this.lake.display();
@@ -260,7 +252,8 @@ export class MyScene extends CGFscene {
 
     if (this.showHeli){
       this.pushMatrix();
-      this.scale(0.3,0.3,0.3);
+      this.scale(1.3,1.3,1.3);
+      this.translate(-30, -30, 70);
       this.heli.display();
       this.popMatrix();  
     }
