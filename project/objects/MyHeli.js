@@ -1,0 +1,480 @@
+import { CGFappearance, CGFobject, CGFtexture } from '../../lib/CGF.js';
+import { MyCone } from '../figures/MyCone.js';
+import { MySphere } from '../figures/MySphere.js';
+import { MyRotor } from './MyRotor.js';
+import { MyLandingBase } from './MyLandingBase.js';
+import { MyUnitCubeQuad } from '../figures/MyUnitCubeQuad.js';
+import { MyCabin } from './MyCabin.js';
+
+export class MyHeli extends CGFobject {
+    constructor(scene, x_pos, y_pos, z_pos, orientation, x_vel, z_vel) {
+        super(scene);
+        
+        // Base dimensions
+        this.length = 10;
+        this.width = this.length * 0.3;
+        this.height = this.length * 0.5;
+
+        // Position and movement properties
+        this.position = { x: x_pos, y: y_pos, z: z_pos }; 
+        this.orientation = orientation;
+        this.velocity = { x: x_vel, z: z_vel};
+        this.speed = 0;
+        this.maxSpeed = 0.03;
+        this.turnSpeed = 0.05;
+        this.cruisingAltitude = 60;
+        this.isFlying = false;
+        this.rotorsActive = false;
+        this.emptyBucket = true;
+        this.Lpressed = false;
+        this.bucketRotation = 0; 
+        this.isReleasingWater = false; 
+
+        this.bucketHeight = this.height * 2;
+
+        // Animation states
+        this.states = {
+            LANDED: 'landed',
+            TAKING_OFF: 'taking_off',
+            CRUISING: 'cruising',
+            LANDING: 'landing',
+            WATER_LOADING: 'water_loading'
+        };
+        this.currentState = this.states.LANDED;
+
+        // Component constants
+        this.MAIN_BODY = {
+            radius: this.width,
+            slices: 32,
+            stacks: 32,
+            scale: {
+                x: 1.5,
+                y: 1.0,
+                z: 0.7
+            }
+        };
+
+        this.ROTOR = {
+            mainSize: this.length/2,
+            bladeCount: 5,
+            connector: {
+                height: this.height * 0.25,
+                radius: this.width * 0.02
+            },
+            topCylinder: {
+                radius: this.width * 0.1
+            }
+        };
+
+        this.CABIN_OFFSET = {
+            x: this.width,
+            y: this.width/1.6,
+            z: 0
+        };
+
+        this.TAIL = {
+            scale: 5,
+            height: this.width/6,
+            radius: {
+                bottom: this.width * 0.1,
+                top: this.width * 0.02
+            },
+            connector: {
+                bottom: this.width * 0.09,
+                top: this.width * 0.03
+            },
+            rotor: {
+                offset: this.width * 0.3,
+                scale: {
+                    x: 0.015,
+                    y: 0.05,
+                    z: 0.1
+                }
+            }
+        };
+
+        this.initComponents(this.scene);
+    }
+
+    initComponents(scene) {
+
+        this.mainBody = new MySphere(scene, {
+            radius: this.MAIN_BODY.radius,
+            slices: this.MAIN_BODY.slices,
+            stacks: this.MAIN_BODY.stacks
+        });
+
+        this.cabin = new MyCabin(scene, this.width);
+        
+        this.backWings = new MySphere(scene, {
+            radius: this.width,
+            slices: 16,
+            stacks: 16
+        });
+
+        this.tail = new MyCone(scene, 16, 
+            this.TAIL.radius.bottom, 
+            this.TAIL.radius.top, 
+            true, true);
+
+        this.helice = new MyRotor(scene, 
+            this.ROTOR.mainSize, 
+            this.ROTOR.bladeCount);
+
+        this.landingBase = new MyLandingBase(scene, this.width * 0.7);
+        
+        this.bucket = new MyCone(scene, 16, 
+            this.width * 0.3, 
+            this.width * 0.2, 
+            true, true);
+
+        this.rotorConnector = new MyCone(scene, 16,
+            this.ROTOR.connector.radius,
+            this.ROTOR.connector.radius,
+            true, true);
+
+        this.topCylinder = new MyCone(scene, 16,
+            this.ROTOR.topCylinder.radius,
+            this.ROTOR.topCylinder.radius,
+            true, true);
+
+        this.topConnectBack = new MyCone(scene, 16,
+            this.TAIL.connector.bottom,
+            this.TAIL.connector.top,
+            true, true);
+
+        // Initialize materials
+        this.initMaterials(scene);
+        this.backWingsAngle = 0;
+        this.bucketConnector = new MyCone(scene, 20, this.width * 0.03, this.width * 0.03, true, true);
+    }
+
+    initMaterials(scene) {
+        this.bodyMaterial = new CGFappearance(scene);
+        this.bodyMaterial.setAmbient(0.2, 0.2, 0.2, 1);
+        this.bodyMaterial.setDiffuse(0.8, 0.8, 0.8, 1);
+        this.bodyMaterial.setSpecular(0.4, 0.4, 0.4, 1);
+        this.bodyMaterial.setShininess(10);
+        this.bodyMaterial.loadTexture('images/red.jpg');
+
+        this.glassMaterial = new CGFappearance(scene);
+        this.glassMaterial.setAmbient(0.1, 0.1, 0.1, 1);
+        this.glassMaterial.setDiffuse(0.4, 0.4, 0.4, 0.7);
+        this.glassMaterial.setSpecular(0.9, 0.9, 0.9, 1);
+        this.glassMaterial.setShininess(100);
+
+        this.rotorMaterial = new CGFappearance(scene);
+        this.rotorMaterial.setAmbient(0.1, 0.1, 0.1, 1);
+        this.rotorMaterial.setDiffuse(0.2, 0.2, 0.2, 1);
+        this.rotorMaterial.setSpecular(0.3, 0.3, 0.3, 1);
+        this.rotorMaterial.setShininess(30);
+
+        this.bucketEmptyMaterial = new CGFappearance(scene);
+        this.bucketEmptyMaterial.setAmbient(0.2, 0.2, 0.2, 1);
+        this.bucketEmptyMaterial.setDiffuse(0.8, 0.8, 0.8, 1); 
+        this.bucketEmptyMaterial.setSpecular(0.4, 0.4, 0.4, 1);
+        this.bucketEmptyMaterial.setShininess(10);
+
+        this.bucketFullMaterial = new CGFappearance(scene);
+        this.bucketFullMaterial.setAmbient(0.2, 0.2, 0.4, 1); 
+        this.bucketFullMaterial.setDiffuse(0.2, 0.4, 0.8, 1);
+        this.bucketFullMaterial.setSpecular(0.3, 0.3, 0.5, 1); 
+        this.bucketFullMaterial.setShininess(20);
+    }
+
+    display() {
+        this.scene.pushMatrix();
+        
+        // Position in scene
+        this.scene.translate(this.position.x, this.position.y, this.position.z);
+        this.scene.rotate(this.orientation, 0, 1, 0);
+
+        // Main body
+        this.bodyMaterial.apply();
+
+        this.scene.pushMatrix();
+        this.scene.scale(this.MAIN_BODY.scale.x, this.MAIN_BODY.scale.y, this.MAIN_BODY.scale.z); 
+        this.texture?.bind();
+        this.mainBody.display();
+        this.scene.popMatrix();
+
+        // TopConnBack
+        this.scene.pushMatrix();
+        this.scene.translate(0, this.width/1.6, 0);
+        this.scene.rotate(Math.PI/2 + Math.PI/15, 0, 0, 1);
+        this.scene.scale(6, 6, 10);
+        this.topConnectBack.display();
+        this.scene.popMatrix();
+
+
+        // Cabin
+        this.scene.pushMatrix();
+        this.scene.translate(
+            this.CABIN_OFFSET.x,
+            this.CABIN_OFFSET.y,
+            this.CABIN_OFFSET.z
+        );
+        this.cabin.display();
+        this.scene.popMatrix();
+
+        // Tail 
+        this.scene.pushMatrix();
+        {
+            this.scene.translate(-this.width, this.TAIL.height, 0);
+            this.scene.rotate(Math.PI/2, 0, 0, 1);
+            this.scene.scale(this.TAIL.scale, this.TAIL.scale, this.TAIL.scale);
+            this.tail.display();
+
+            // Back rotor
+            this.scene.pushMatrix();
+            {
+                this.scene.rotate(-Math.PI/2, 1, 0, 0);
+                
+                // First wings
+                this.scene.pushMatrix();
+                {
+                    this.scene.translate(0, 0, this.TAIL.rotor.offset);
+                    this.scene.rotate(this.backWingsAngle, 0, 0, 1);
+                    this.scene.rotate(Math.PI/2, 1, 0, 0);
+                    this.scene.scale(
+                        this.TAIL.rotor.scale.x,
+                        this.TAIL.rotor.scale.y,
+                        this.TAIL.rotor.scale.z
+                    );
+                    this.backWings.display();
+                }
+                this.scene.popMatrix();
+
+                // Second wings
+                this.scene.pushMatrix();
+                {
+                    this.scene.translate(0, 0, this.TAIL.rotor.offset);
+                    this.scene.rotate(Math.PI/2, 0, 1, 0);
+                    this.scene.rotate(Math.PI/2, 0, 0, 1);
+                    this.scene.rotate(this.backWingsAngle, 0, 1, 0);
+                    this.scene.scale(
+                        this.TAIL.rotor.scale.x,
+                        this.TAIL.rotor.scale.y,
+                        this.TAIL.rotor.scale.z
+                    );
+                    this.backWings.display();
+                }
+                this.scene.popMatrix();
+            }
+            this.scene.popMatrix();
+        }
+        this.scene.popMatrix();
+
+        // Top connector
+        this.scene.pushMatrix();
+        this.scene.translate(0, this.height * 0.6, 0);
+        this.scene.scale(1, this.ROTOR.connector.height, 1);
+        this.rotorConnector.display();
+        this.scene.popMatrix();
+
+        // Top rotor
+        this.scene.pushMatrix();
+        this.scene.translate(0, this.height * 0.6 + this.ROTOR.connector.height, 0);
+        this.helice.display();
+        this.scene.popMatrix();
+
+        // Top Cone/cylinder
+        this.scene.pushMatrix();
+        this.scene.translate(0, this.height * 0.35 + this.ROTOR.connector.height, 0);
+        this.scene.scale(1.5, this.ROTOR.connector.height * 0.3, 1.5);
+        this.topCylinder.display();
+        this.scene.popMatrix();
+
+        if (this.isFlying || this.currentState === this.states.WATER_LOADING) {
+            
+            // Conector 1
+            this.scene.pushMatrix();
+            this.scene.translate(-this.width * 0.15, -this.bucketHeight / 4, 0);
+            this.scene.rotate(Math.PI, 1, 0, 0);
+            this.scene.scale(1, this.bucketHeight / 1.2, 1);
+            this.bucketEmptyMaterial.apply(); 
+            this.bucketConnector.display();
+            this.scene.popMatrix();
+
+            // Conector 2
+            this.scene.pushMatrix();
+            this.scene.translate(this.width * 0.15, -this.bucketHeight / 4, 0);
+            this.scene.rotate(Math.PI, 1, 0, 0);
+            this.scene.scale(1, this.bucketHeight / 1.2, 1);
+            this.bucketEmptyMaterial.apply();
+            this.bucketConnector.display();
+            this.scene.popMatrix();
+
+            // water bucket
+            this.scene.pushMatrix();
+            this.scene.translate(0, -this.bucketHeight, 0);
+            this.scene.rotate(Math.PI, 1, 0, 0);
+            this.scene.rotate(this.bucketRotation, 1, 0, 0); 
+            if (this.emptyBucket) {
+                this.bucketEmptyMaterial.apply();
+            } else {
+                this.bucketFullMaterial.apply();
+            }
+            this.bucket.display();
+            this.scene.popMatrix();
+        }
+        
+
+        // landing base
+        this.scene.pushMatrix();
+        this.scene.translate(0, -this.height * 0.7, 0);
+        this.landingBase.display();
+        this.scene.popMatrix();
+
+        this.scene.popMatrix();
+    }
+
+    update(t) {
+        // Update rotors
+        if (this.rotorsActive) {
+            this.helice.update();
+            this.backWingsAngle += 0.4;
+        }
+
+        // Update position based on velocity
+        if (this.currentState !== this.states.LANDED && this.currentState !== this.states.LANDING 
+            && this.currentState !== this.states.WATER_LOADING && this.currentState !== this.states.TAKING_OFF) {
+            this.position.x += this.velocity.x * t;
+            this.position.z += this.velocity.z * t;
+        }
+
+        // Handle states
+        switch (this.currentState) {
+            case this.states.TAKING_OFF:
+                if (this.position.y < this.cruisingAltitude) {
+                    this.position.y += 0.5;
+                } else {
+                    this.currentState = this.states.CRUISING;
+                }
+                break;
+            case this.states.LANDING:
+                this.land();
+                break;
+        }
+    }
+
+    // Movement controls
+    accelerate(v) {
+        this.speed = Math.max(0, Math.min(this.maxSpeed, this.speed + v));
+        this.updateVelocity();
+    }
+
+    turn(v) {
+        this.orientation += v * this.turnSpeed;
+        this.updateVelocity();
+    }
+
+    updateVelocity() {
+        this.velocity.z = -Math.sin(this.orientation) * this.speed;
+        this.velocity.x = Math.cos(this.orientation) * this.speed;
+    }
+
+    takeOff() {
+        if (this.currentState === this.states.LANDED || this.currentState === this.states.WATER_LOADING) {
+            this.rotorsActive = true;
+            this.currentState = this.states.TAKING_OFF;
+            this.isFlying = true;
+        }
+    }
+
+    land() {
+        this.currentState = this.states.LANDING;
+        const distanceToLake = Math.sqrt(
+            Math.pow(this.position.x - this.scene.lakePosition.x, 2) +
+            Math.pow(this.position.z - this.scene.lakePosition.z, 2)
+        );
+
+        if (distanceToLake <= this.scene.lakeRadius && this.emptyBucket) {
+            this.descendOverLake();
+        } else {
+            this.moveToHeliport();
+        }
+    }
+
+    descendOverLake() {
+        console.log("Descending over the lake...");
+        if (this.position.y > this.scene.lakePosition.y + this.bucketHeight) {
+            this.position.y -= 0.5; 
+        } else {
+            this.currentState = this.states.WATER_LOADING;
+            this.emptyBucket = false;
+            this.isFlying = false;
+            this.position.y = this.scene.lakePosition.y + this.bucketHeight; 
+            this.rotorsActive = false;
+        }
+    }
+
+    moveToHeliport() {
+        console.log("Moving to heliport...");
+        const target = this.scene.heliPortPosition;
+
+        const dx = target.x - this.position.x;
+        const dz = target.z - this.position.z;
+        const distance = Math.sqrt(dx * dx + dz * dz);
+
+        if (distance > 0.5) {
+            this.position.x += (dx / distance) * 0.5;
+            this.position.z += (dz / distance) * 0.5;
+        } else {
+            if (this.position.y > this.scene.heliPortPosition.y) { 
+                this.position.y -= 0.5; 
+            } else {
+                this.position.y = this.scene.heliPortPosition.y; 
+                this.currentState = this.states.LANDED;
+                this.rotorsActive = false;
+            }
+        }
+    }
+
+    reset() {
+        this.position = this.scene.heliPortPosition;
+        this.orientation = 0;
+        this.velocity = { x: 0, z: 0 };
+        this.speed = 0;
+        this.currentState = this.states.LANDED;
+        this.rotorsActive = false;
+        this.isFlying = false;
+    }
+
+    throwWater() {
+    if (!this.emptyBucket && !this.isReleasingWater) {
+        this.isReleasingWater = true;
+
+        const rotationStep = Math.PI / 180; 
+        const interval = 10;
+        const totalSteps = 180 / (rotationStep * (1000 / interval)); 
+
+        let steps = 0;
+
+
+        const rotateBucketForward = setInterval(() => {
+            if (steps < totalSteps) {
+                this.bucketRotation += rotationStep;
+                steps++;
+            } else {
+                clearInterval(rotateBucketForward);
+                this.emptyBucket = true; 
+
+                steps = 0;
+                const rotateBucketBackward = setInterval(() => {
+                    if (steps < totalSteps) {
+                        this.bucketRotation -= rotationStep;
+                        steps++;
+                    } else {
+                        clearInterval(rotateBucketBackward);
+                        this.bucketRotation = 0; 
+                        this.isReleasingWater = false; 
+                    }
+                }, interval);
+            }
+        }, interval);
+    } else {
+        console.log("Bucket is empty or already releasing water.");
+    }
+}
+}

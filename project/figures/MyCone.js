@@ -3,13 +3,14 @@ import { MyCircle } from './MyCircle.js';
 
 export class MyCone extends CGFobject {
     
-    constructor(scene, slices = 8, bottomRadius = 1, topRadius = 0.5, bottomCap = true, topCap = true) {
+    constructor(scene, slices = 8, bottomRadius = 1, topRadius = 0.5, bottomCap = true, topCap = true, height = 1) {
         super(scene);
         this.slices = slices;
         this.bottomRadius = bottomRadius;
         this.topRadius = topRadius;
         this.bottomCap = bottomCap;
         this.topCap = topCap;
+        this.height = height;
         
         if (this.bottomCap) {
             this.bottomCircle = new MyCircle(scene, slices);
@@ -80,8 +81,9 @@ export class MyCone extends CGFobject {
         
         if (this.topCap) {
             this.scene.pushMatrix();
-            this.scene.translate(0, 1, 0);
             this.scene.scale(this.topRadius * 2, 1, this.topRadius * 2);
+            this.scene.translate(0, 1, 0);
+            this.scene.rotate(-Math.PI / 2, 1, 0, 0); 
             this.topCircle.display();
             this.scene.popMatrix();
         }

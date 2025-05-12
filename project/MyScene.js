@@ -3,6 +3,8 @@ import { MyPlane } from "./figures/MyPlane.js";
 import { MyPanoram } from "./objects/MyPanoram.js";
 import { MyBuilding } from "./objects/MyBuilding.js";
 import { MyForest } from "./objects/MyForest.js";
+import { MyHeli } from "./objects/MyHeli.js";
+import { MyLake } from "./objects/MyLake.js";
 
 /**
  * MyScene
@@ -17,6 +19,7 @@ export class MyScene extends CGFscene {
 
     this.initCameras();
     this.initLights();
+    this.lastTime = 0;
 
     this.appearance = new CGFappearance(this);
     this.texture = new CGFtexture(this, "textures/earth.jpg");
@@ -65,20 +68,22 @@ export class MyScene extends CGFscene {
         this.heliportTexture,
         null 
     );
-
+    
     // Forest
-    this.forest = new MyForest(
+    /*this.forest = new MyForest(
         this,
         5,    // num of lines
         4     // num of columns
-    );
+    );*/
 
-    this.showAxis = true;
-    this.showFireStation = true;
-    this.showGrass = true;
+    
+    
     this.showForest = true;
 
     //Background color
+    this.showGrass = true;
+    this.showAxis = false;
+    this.showFireStation = true;
     this.gl.clearColor(0, 0, 0, 1.0);
 
     this.gl.clearDepth(100.0);
@@ -93,6 +98,15 @@ export class MyScene extends CGFscene {
     //Initialize scene objects
     this.axis = new CGFaxis(this, 20, 1);
     this.plane = new MyPlane(this, 64);
+
+    this.heliPortPosition = {x: 33, y: 38.2, z: -66};
+    this.lakePosition = { x: 0, y: 0.1, z: 0 };  
+    this.lakeRadius = 20;    
+    this.heli = new MyHeli(this, this.heliPortPosition.x, this.heliPortPosition.y, this.heliPortPosition.z, 0, 0, 0, 1, 1, 1);
+    this.speedFactor = 1.0;
+
+    this.lake = new MyLake(this, this.lakeRadius, this.lakePosition.x, this.lakePosition.y, this.lakePosition.z, 'textures/water.jpg');
+    this.showLake = true;
   }
   initLights() {
     this.lights[0].setPosition(200, 200, 200, 1);
@@ -109,35 +123,39 @@ export class MyScene extends CGFscene {
       vec3.fromValues(0, 0, 0)
     );
   }
+
   checkKeys() {
-    var text = "Keys pressed: ";
-    var keysPressed = false;
-
-    const speed = 10.0;
-
     if (this.gui.isKeyPressed("KeyW")) {
-        this.camera.position[2] -= speed;
+      this.heli.accelerate(0.01 * this.speedFactor);
     }
     if (this.gui.isKeyPressed("KeyS")) {
-        this.camera.position[2] += speed;
+        this.heli.accelerate(-0.002 * this.speedFactor);
     }
     if (this.gui.isKeyPressed("KeyA")) {
-        this.camera.position[0] -= speed;
+        this.heli.turn(1 * this.speedFactor);
     }
     if (this.gui.isKeyPressed("KeyD")) {
-        this.camera.position[0] += speed;
+        this.heli.turn(-1 * this.speedFactor);
     }
-    if (this.gui.isKeyPressed("KeyQ")) {
-        this.camera.position[1] += speed; 
+    if (this.gui.isKeyPressed("KeyR")) {
+        this.heli.reset();
     }
-    if (this.gui.isKeyPressed("KeyE")) {
-        this.camera.position[1] -= speed; 
+    if (this.gui.isKeyPressed("KeyP")) {
+        this.heli.takeOff();
+    }
+    if (this.gui.isKeyPressed("KeyL")) {
+        this.heli.land();
+    }
+    if (this.gui.isKeyPressed("KeyT")) {
+        this.heli.throwWater();
     }
   }
 
 
   update(t) {
     this.checkKeys();
+    this.heli.update(t - this.lastTime);
+    this.lastTime = t;
   }
 
   updateBuildingStyle() {
@@ -215,14 +233,25 @@ export class MyScene extends CGFscene {
         this.fireStation.display();
         this.popMatrix();
     }
-
+    
     // Forest
-    if (this.showForest) {
+    /*if (this.showForest) {
         this.pushMatrix();
         this.scale(2, 2, 2);
         this.translate(20, 0, -5); 
         this.forest.display();
         this.popMatrix();
+    }*/
+
+    if (this.showLake) {
+        this.lake.display();
     }
+
+    // Draw the helicopter
+    this.pushMatrix();
+    this.scale(0.3,0.3,0.3);
+    this.heli.display();
+    this.popMatrix();
+   
   }
 }
