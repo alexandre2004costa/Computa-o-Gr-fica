@@ -18,7 +18,7 @@ export class MyRotor extends CGFobject {
         });
         
         //this.baseCube = new MyUnitCubeQuad(scene, null, null, null, null, null, null);
-        this.baseCone = new MyCone(scene, 16, size * 0.1, size * 0.1, true, true);
+        this.baseCone = new MyCone(scene, 16, size * 0.1, size * 0.1, true, false);
         this.blade = new MyUnitCubeQuad(scene, null, null, null, null, null, null);
         
         this.material = new CGFappearance(scene);
