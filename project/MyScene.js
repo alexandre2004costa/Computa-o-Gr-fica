@@ -70,11 +70,11 @@ export class MyScene extends CGFscene {
     );
     
     // Forest
-    /*this.forest = new MyForest(
+    this.forest = new MyForest(
         this,
         5,    // num of lines
         4     // num of columns
-    );*/
+    );
 
     
     
@@ -107,6 +107,7 @@ export class MyScene extends CGFscene {
 
     this.lake = new MyLake(this, this.lakeRadius, this.lakePosition.x, this.lakePosition.y, this.lakePosition.z, 'textures/water.jpg');
     this.showLake = true;
+    this.showHeli = true;
   }
   initLights() {
     this.lights[0].setPosition(200, 200, 200, 1);
@@ -235,23 +236,25 @@ export class MyScene extends CGFscene {
     }
     
     // Forest
-    /*if (this.showForest) {
+    if (this.showForest) {
         this.pushMatrix();
         this.scale(2, 2, 2);
         this.translate(20, 0, -5); 
         this.forest.display();
         this.popMatrix();
-    }*/
+    }
 
     if (this.showLake) {
         this.lake.display();
     }
 
-    // Draw the helicopter
-    this.pushMatrix();
-    this.scale(0.3,0.3,0.3);
-    this.heli.display();
-    this.popMatrix();
+    if (this.showHeli){
+      this.pushMatrix();
+      this.scale(0.3,0.3,0.3);
+      this.heli.display();
+      this.popMatrix();  
+    }
+    
    
   }
 }
