@@ -238,7 +238,7 @@ export class MyScene extends CGFscene {
         this.pushMatrix();
         this.translate(10, 0, -20);
         
-        this.fireStation.display(this.heli.currentState);
+        this.fireStation.display(this.lastTime, this.heli.currentState);
         this.popMatrix();
     }
     
