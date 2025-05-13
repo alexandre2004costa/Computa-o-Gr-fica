@@ -47,7 +47,10 @@ export class MyScene extends CGFscene {
     this.windowTexture = new CGFtexture(this, "images/window.png");
     this.doorTexture = new CGFtexture(this, "images/door.png");
     this.signTexture = new CGFtexture(this, "images/sign.png");
-    this.heliportTexture = new CGFtexture(this, "images/heliport.png");
+    this.heliportTexture = new CGFtexture(this, "images/heliportH.png");
+    this.heliportUPTexture = new CGFtexture(this, "images/heliportUP.png");
+    this.heliportDownTexture = new CGFtexture(this, "images/heliportDown.png");
+
     this.buildingStyle = 'Copper'; 
     this.buildingColors = {
       'Copper': [0.72, 0.55, 0.30],
@@ -67,6 +70,8 @@ export class MyScene extends CGFscene {
         this.signTexture,
         this.doorTexture,
         this.heliportTexture,
+        this.heliportUPTexture,
+        this.heliportDownTexture,
         null 
     );
     
@@ -147,7 +152,7 @@ export class MyScene extends CGFscene {
     if (this.gui.isKeyPressed("KeyL")) {
         this.heli.land();
     }
-    if (this.gui.isKeyPressed("KeyT")) {
+    if (this.gui.isKeyPressed("KeyO")) {
         this.heli.throwWater();
     }
   }
@@ -233,7 +238,7 @@ export class MyScene extends CGFscene {
         this.pushMatrix();
         this.translate(10, 0, -20);
         
-        this.fireStation.display();
+        this.fireStation.display(this.heli.currentState);
         this.popMatrix();
     }
     

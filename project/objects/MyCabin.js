@@ -8,6 +8,8 @@ export class MyCabin extends CGFobject {
         this.width = width;
 
         // Cabin using cubes
+
+        // Left, Right, Top, back, front,  Bottom
         this.cabin1 = new MyUnitCubeQuad(scene, null, null, null, null, null, null,
             true, true, true, true, true, false);
 
@@ -20,7 +22,7 @@ export class MyCabin extends CGFobject {
         this.cabin4 = new MyUnitCubeQuad(scene, null, null, null, null, null, null,
             true, true, false, true, false ,true);
 
-            // Left, Right, Top, back, front,  Bottom
+            
         this.front = new MySphere(scene, {
             radius: this.width/3,   
             slices: 16,
@@ -46,7 +48,7 @@ export class MyCabin extends CGFobject {
         
         // Top
         this.scene.pushMatrix();
-        this.scene.scale(5, 2, 3.5);
+        this.scene.scale(5, 2, 3.51);
         this.scene.rotate(-Math.PI/16, 0, 0, 1);
         this.cabin1.display();
         this.scene.popMatrix();
@@ -54,7 +56,7 @@ export class MyCabin extends CGFobject {
         // 2top
         this.scene.pushMatrix();
         this.scene.translate(this.width/1.6, -this.width/5, 0);
-        this.scene.scale(5, 2, 3.5);
+        this.scene.scale(5, 2, 3.52);
         this.scene.rotate(-Math.PI/3, 0, 0, 1);
         this.cabin2.display();
         this.scene.popMatrix();
@@ -62,7 +64,7 @@ export class MyCabin extends CGFobject {
         // 2bottom 
         this.scene.pushMatrix();
         this.scene.translate(this.width/1.15, -this.width/1.6, 0);
-        this.scene.scale(5, 2, 3.5);
+        this.scene.scale(5, 2, 3.53);
         this.cabin3.display();
         this.scene.popMatrix();
 

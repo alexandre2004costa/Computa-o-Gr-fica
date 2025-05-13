@@ -4,7 +4,7 @@ import { MyWindow } from './MyWindow.js';
 import { MyCircle } from '../figures/MyCircle.js';
 
 export class MyBuilding extends CGFobject {
-    constructor(scene, totalWidth, numFloors, windowsPerFloor, windowTexture, color, signTexture, doorTexture, heliportTexture, buildingTexture) {
+    constructor(scene, totalWidth, numFloors, windowsPerFloor, windowTexture, color, signTexture, doorTexture, heliportTexture, heliportTextureUP, heliportTextureDown, buildingTexture) {
         super(scene);
 
         this.scene = scene;
@@ -14,6 +14,8 @@ export class MyBuilding extends CGFobject {
         this.signTexture = signTexture;
         this.doorTexture = doorTexture;
         this.heliportTexture = heliportTexture;
+        this.heliportTextureUP = heliportTextureUP;
+        this.heliportTextureDown = heliportTextureDown;
         this.buildingTexture = buildingTexture;
 
         this.heliportCircle = new MyCircle(scene, 40);
@@ -124,7 +126,7 @@ export class MyBuilding extends CGFobject {
         }
     }
 
-    displayCentralModule() {
+    displayCentralModule(heliState) {
         const centralHeight = this.groundFloorHeight + 0.3 + this.numFloors * this.floorHeight;
         const centerY = centralHeight / 2;
 
@@ -168,13 +170,23 @@ export class MyBuilding extends CGFobject {
         this.scene.scale(this.centralWidth / 1.5, this.centralWidth / 1.5, 1);
         this.scene.gl.enable(this.scene.gl.POLYGON_OFFSET_FILL);
         this.scene.gl.polygonOffset(-1.0, -1.0);
-        this.heliportTexture?.bind();
+
+        if (heliState == 'taking_off'){
+            this.heliportTextureUP?.bind();
+        }
+        else if (heliState == 'landing'){
+            this.heliportTextureDown?.bind();
+        }
+        else {
+            this.heliportTexture?.bind();
+        }
+
         this.heliportCircle.display();
         this.scene.gl.disable(this.scene.gl.POLYGON_OFFSET_FILL);
         this.scene.popMatrix();
     }
 
-    display() {
+    display(heliState) {
         this.scene.pushMatrix();
         this.scene.scale(2, 2, 2);
 
@@ -187,7 +199,7 @@ export class MyBuilding extends CGFobject {
         this.displayModule(+halfGap, this.numFloors, this.sideWidth, this.sideDepth, { left: true });
 
         // Central module
-        this.displayCentralModule();
+        this.displayCentralModule(heliState);
 
         this.scene.popMatrix();
     }
