@@ -143,10 +143,18 @@ export class MyHeli extends CGFobject {
             this.TAIL.connector.top,
             true, false);
 
+        this.lightPositions = [
+            { x: -this.width*1.2 ,z: -this.width*0.4 },
+            { x:this.width*2.7 , z: -this.width*0.5  },
+            { x: -this.width*1.2 ,z:this.width*0.4  },
+            { x:this.width*2.7 , z:this.width*0.5 }
+        ];
+
         // Initialize materials
         this.initMaterials(scene);
         this.backWingsAngle = 0;
         this.bucketConnector = new MyCone(scene, 20, this.width * 0.03, this.width * 0.03, false, false);
+        this.light = new MySphere(scene, { radius: 0.3, slices: 16, stacks: 16 });
     }
 
     initMaterials(scene) {
@@ -180,9 +188,15 @@ export class MyHeli extends CGFobject {
         this.bucketFullMaterial.setDiffuse(0.2, 0.4, 0.8, 1);
         this.bucketFullMaterial.setSpecular(0.3, 0.3, 0.5, 1); 
         this.bucketFullMaterial.setShininess(20);
+
+        this.lightMaterial = new CGFappearance(scene);
+        this.lightMaterial.setAmbient(0.1, 0.1, 0.1, 1);
+        this.lightMaterial.setDiffuse(0.2, 0.2, 0.2, 1);
+        this.lightMaterial.setSpecular(0.3, 0.3, 0.3, 1);
+        this.lightMaterial.setShininess(10);
     }
 
-    display() {
+    display(t) {
         this.scene.pushMatrix();
         
         // Position in scene
@@ -325,6 +339,26 @@ export class MyHeli extends CGFobject {
         this.scene.translate(0, -this.height * 0.7, 0);
         this.landingBase.display();
         this.scene.popMatrix();
+
+
+        // Lights
+        for (let i = 0; i < 4; i++) {
+            const pos = this.lightPositions[i];
+
+            this.scene.pushMatrix();
+            this.scene.translate(pos.x, 0, pos.z); 
+
+            const emissiveIntensity = 0.5 + 0.5 * Math.sin(t * 0.005); 
+            this.lightMaterial.setEmission(emissiveIntensity, emissiveIntensity, emissiveIntensity, 1);
+            this.lightMaterial.apply();
+            if (i % 2 == 0) {
+                this.scene.rotate(-Math.PI / 3, 0, 0, 1);
+            }
+            this.scene.scale(1, 3, 1);
+            
+            this.light.display();
+            this.scene.popMatrix();
+        }
 
         this.scene.popMatrix();
     }

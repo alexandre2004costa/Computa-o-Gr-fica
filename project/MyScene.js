@@ -259,7 +259,7 @@ export class MyScene extends CGFscene {
       this.pushMatrix();
       this.scale(1.3,1.3,1.3);
       this.translate(-30, -30, 70);
-      this.heli.display();
+      this.heli.display(this.lastTime);
       this.popMatrix();  
     }
     
