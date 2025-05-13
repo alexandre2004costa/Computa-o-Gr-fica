@@ -4,7 +4,6 @@ import { MyPanoram } from "./objects/MyPanoram.js";
 import { MyBuilding } from "./objects/MyBuilding.js";
 import { MyForest } from "./objects/MyForest.js";
 import { MyHeli } from "./objects/MyHeli.js";
-import { MyFire } from "./objects/MyFire.js";
 import { MyLake } from "./objects/MyLake.js";
 
 /**
@@ -76,9 +75,12 @@ export class MyScene extends CGFscene {
       5,    // num of lines
       4,    // num of columns
       0.5   
-  );
+    );
+
+    
     
     this.showForest = true;
+
 
     //Background color
     this.showGrass = true;
@@ -155,10 +157,8 @@ export class MyScene extends CGFscene {
 
   update(t) {
     this.checkKeys();
-    this.heli.update();
-    this.forest.update(t - this.lastTime);
     this.heli.update(t - this.lastTime);
-    console.log( t-this.lastTime);
+    this.forest.update(t - this.lastTime);
     this.lastTime = t;
   }
 
@@ -248,15 +248,11 @@ export class MyScene extends CGFscene {
         this.popMatrix();
     }
 
-    // Draw the helicopter
-    this.pushMatrix();
-    this.scale(0.3,0.3,0.3);
-    this.heli.display();
-    this.popMatrix();
-
     if (this.showLake) {
         this.lake.display();
     }
+
+    // Draw the helicopter
 
     if (this.showHeli){
       this.pushMatrix();

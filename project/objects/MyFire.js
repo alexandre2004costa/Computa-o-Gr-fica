@@ -1,5 +1,5 @@
 import { CGFobject, CGFshader, CGFappearance } from '../../lib/CGF.js';
-import { MyTriangle } from '../figures/MyTriangle.js';
+import { MyFlame } from '../figures/MyFlame.js';
 
 export class MyFire extends CGFobject {
     constructor(scene, x = 0, y = 0, z = 0, intensity = 1.0) {
@@ -17,54 +17,26 @@ export class MyFire extends CGFobject {
 
     initFlames() {
         this.flames = [];
-        const numFlames = 40; 
-        
+        const numFlames = Math.round(10 + this.intensity * 10); 
+        const flameInstance = new MyFlame(this.scene); 
+
         for (let i = 0; i < numFlames; i++) {
-            const triangle = new MyTriangle(this.scene);
-            
-            const angle = (i / numFlames) * 2 * Math.PI + Math.random() * 0.5;
-            const distanceFromCenter = 0.8 * Math.random() + 0.3;
+            const angle = (i / numFlames) * 2 * Math.PI;
+            const distanceFromCenter = Math.max(0.8 * Math.random() + 0.5, 0.5);
+
             const xOffset = Math.cos(angle) * distanceFromCenter;
             const zOffset = Math.sin(angle) * distanceFromCenter;
-            
-            const height = 3.0 + Math.random() * 4.0;
-            const scaleX = 1.0 + Math.random() * 0.5;
-            const scaleZ = 1.0 + Math.random() * 0.5;
-            
-            const animationSpeed = 2.0 + Math.random() * 3.0;
-            const waveIntensity = 0.2 + Math.random() * 0.25;
+
+            const height = Math.random() * 2.0 + 1.5;
+            const scaleX = 1.0 + Math.random() * 0.3;
+            const scaleZ = 1.0 + Math.random() * 0.3;
+
+            const animationSpeed = 2.0 + Math.random() * 2.0;
+            const waveIntensity = 0.2 + Math.random() * 0.2;
             const phaseOffset = Math.random() * Math.PI * 2;
-            
+
             this.flames.push({
-                triangle: triangle,
-                offset: { x: xOffset, y: 0, z: zOffset },
-                scale: { x: scaleX, y: height, z: scaleZ },
-                animation: {
-                    speed: animationSpeed,
-                    intensity: waveIntensity,
-                    phase: phaseOffset
-                }
-            });
-        }
-        
-        for (let i = 0; i < 10; i++) {
-            const triangle = new MyTriangle(this.scene);
-            
-            const angle = (i / 10) * 2 * Math.PI;
-            const distanceFromCenter = 0.3 * Math.random();
-            const xOffset = Math.cos(angle) * distanceFromCenter;
-            const zOffset = Math.sin(angle) * distanceFromCenter;
-            
-            const height = 4.0 + Math.random() * 4.0;
-            const scaleX = 1.5 + Math.random() * 0.8;
-            const scaleZ = 1.5 + Math.random() * 0.8;
-            
-            const animationSpeed = 1.5 + Math.random() * 1.0;
-            const waveIntensity = 0.15 + Math.random() * 0.1;
-            const phaseOffset = Math.random() * Math.PI * 2;
-            
-            this.flames.push({
-                triangle: triangle,
+                triangle: flameInstance,
                 offset: { x: xOffset, y: 0, z: zOffset },
                 scale: { x: scaleX, y: height, z: scaleZ },
                 animation: {
@@ -135,8 +107,6 @@ export class MyFire extends CGFobject {
         }
         
         this.scene.setActiveShader(this.scene.defaultShader);
-
-        
         this.scene.popMatrix();
     }
 }
