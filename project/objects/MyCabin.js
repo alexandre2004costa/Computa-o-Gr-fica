@@ -30,12 +30,6 @@ export class MyCabin extends CGFobject {
         });
 
 
-        // Body material
-        this.bodyMaterial = new CGFappearance(scene);
-        this.bodyMaterial.setAmbient(0.2, 0.2, 0.2, 1);
-        this.bodyMaterial.setDiffuse(0.8, 0.8, 0.8, 1);
-        this.bodyMaterial.setSpecular(0.4, 0.4, 0.4, 1);
-        this.bodyMaterial.setShininess(10);
     }
 
     setTexture(texture) {
@@ -43,8 +37,9 @@ export class MyCabin extends CGFobject {
         this.bodyMaterial.setTexture(texture);
     }
 
-    display() {
+    display(bodyMaterial, glassMaterial) {
 
+        glassMaterial.apply();
         
         // Top
         this.scene.pushMatrix();
@@ -61,13 +56,14 @@ export class MyCabin extends CGFobject {
         this.cabin2.display();
         this.scene.popMatrix();
 
+        bodyMaterial.apply();
         // 2bottom 
         this.scene.pushMatrix();
         this.scene.translate(this.width/1.15, -this.width/1.6, 0);
         this.scene.scale(5, 2, 3.53);
         this.cabin3.display();
         this.scene.popMatrix();
-
+   
         // Bottom 
         this.scene.pushMatrix();
         this.scene.translate(this.width/1.1, -this.width/1.05, 0);

@@ -9,16 +9,18 @@ export class MyLandingBase extends CGFobject {
         
         this.leg = new MyCone(scene, 8, width * 0.05, width * 0.05, true, true);
         
-
         this.material = new CGFappearance(scene);
         this.material.setAmbient(0.2, 0.2, 0.2, 1);
         this.material.setDiffuse(0.7, 0.7, 0.7, 1);
         this.material.setSpecular(0.5, 0.5, 0.5, 1);
-        this.material.setShininess(50);
+        this.material.setShininess(30);
+        this.material.loadTexture('images/rotor.png');
+        this.material.setTextureWrap('REPEAT', 'REPEAT');
     }
 
     display() {
         this.material.apply();
+
 
         for (let x of [-1, 1]) {
             for (let z of [-1, 1]) {

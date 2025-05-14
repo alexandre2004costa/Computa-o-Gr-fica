@@ -158,24 +158,30 @@ export class MyHeli extends CGFobject {
     }
 
     initMaterials(scene) {
+        // Dark red body
         this.bodyMaterial = new CGFappearance(scene);
-        this.bodyMaterial.setAmbient(0.2, 0.2, 0.2, 1);
-        this.bodyMaterial.setDiffuse(0.8, 0.8, 0.8, 1);
-        this.bodyMaterial.setSpecular(0.4, 0.4, 0.4, 1);
-        this.bodyMaterial.setShininess(10);
+        this.bodyMaterial.setAmbient(0.1, 0.1, 0.1, 1);
+        this.bodyMaterial.setDiffuse(0.8, 0.2, 0.2, 1);
+        this.bodyMaterial.setSpecular(0.5, 0.2, 0.2, 1);
+        this.bodyMaterial.setShininess(30);
         this.bodyMaterial.loadTexture('images/red.jpg');
 
-        this.glassMaterial = new CGFappearance(scene);
-        this.glassMaterial.setAmbient(0.1, 0.1, 0.1, 1);
-        this.glassMaterial.setDiffuse(0.4, 0.4, 0.4, 0.7);
-        this.glassMaterial.setSpecular(0.9, 0.9, 0.9, 1);
-        this.glassMaterial.setShininess(100);
+        // Glass-like windows
+        this.windowMaterial = new CGFappearance(scene);
+        this.windowMaterial.setAmbient(0.4, 0.4, 0.4, 0.3);
+        this.windowMaterial.setDiffuse(0.2, 0.2, 0.2, 0.2);
+        this.windowMaterial.setSpecular(0.8, 0.8, 0.8, 0.5);
+        this.windowMaterial.setShininess(200);
+        this.windowMaterial.loadTexture('images/red.jpg');
 
+        // Rotor using previous window texture
         this.rotorMaterial = new CGFappearance(scene);
-        this.rotorMaterial.setAmbient(0.1, 0.1, 0.1, 1);
-        this.rotorMaterial.setDiffuse(0.2, 0.2, 0.2, 1);
-        this.rotorMaterial.setSpecular(0.3, 0.3, 0.3, 1);
+        this.rotorMaterial.setAmbient(0.2, 0.2, 0.2, 1);
+        this.rotorMaterial.setDiffuse(0.7, 0.7, 0.7, 1);
+        this.rotorMaterial.setSpecular(0.5, 0.5, 0.5, 1);
         this.rotorMaterial.setShininess(30);
+        this.rotorMaterial.loadTexture('images/rotor.png');
+        this.rotorMaterial.setTextureWrap('REPEAT', 'REPEAT');
 
         this.bucketEmptyMaterial = new CGFappearance(scene);
         this.bucketEmptyMaterial.setAmbient(0.2, 0.2, 0.2, 1);
@@ -222,13 +228,14 @@ export class MyHeli extends CGFobject {
 
 
         // Cabin
+
         this.scene.pushMatrix();
         this.scene.translate(
             this.CABIN_OFFSET.x,
             this.CABIN_OFFSET.y,
             this.CABIN_OFFSET.z
         );
-        this.cabin.display();
+        this.cabin.display(this.bodyMaterial, this.windowMaterial);
         this.scene.popMatrix();
 
         // Tail 
@@ -244,6 +251,7 @@ export class MyHeli extends CGFobject {
             {
                 this.scene.rotate(-Math.PI/2, 1, 0, 0);
                 
+                this.rotorMaterial.apply();
                 // First wings
                 this.scene.pushMatrix();
                 {
@@ -279,7 +287,9 @@ export class MyHeli extends CGFobject {
         }
         this.scene.popMatrix();
 
+
         // Top connector
+        this.bodyMaterial.apply();
         this.scene.pushMatrix();
         this.scene.translate(0, this.height * 0.6, 0);
         this.scene.scale(1, this.ROTOR.connector.height, 1);
@@ -287,10 +297,12 @@ export class MyHeli extends CGFobject {
         this.scene.popMatrix();
 
         // Top rotor
+        this.rotorMaterial.apply();
         this.scene.pushMatrix();
         this.scene.translate(0, this.height * 0.6 + this.ROTOR.connector.height, 0);
         this.helice.display();
         this.scene.popMatrix();
+
 
         // Top Cone/cylinder
         this.scene.pushMatrix();
