@@ -406,7 +406,7 @@ export class MyHeli extends CGFobject {
 
     // Movement controls
     accelerate(v) {
-        this.speed = Math.max(-this.maxSpeed, Math.min(this.maxSpeed, this.speed + v));
+        this.speed = Math.max(-this.maxSpeed * this.scene.speedFactor, Math.min(this.maxSpeed * this.scene.speedFactor, this.speed + v));
         this.updateVelocity();
     }
 
