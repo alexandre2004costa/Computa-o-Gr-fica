@@ -32,6 +32,11 @@ export class MyHeli extends CGFobject {
 
         this.bucketHeight = this.height * 2;
 
+        this.tiltAngle = 0;             
+        this.targetTiltAngle = 0;     
+        this.maxTiltAngle = Math.PI/12; 
+        this.tiltSpeed = 0.1;         
+
         // Animation states
         this.states = {
             LANDED: 'landed',
@@ -208,6 +213,7 @@ export class MyHeli extends CGFobject {
         // Position in scene
         this.scene.translate(this.position.x, this.position.y, this.position.z);
         this.scene.rotate(this.orientation, 0, 1, 0);
+        this.scene.rotate(this.tiltAngle, 0, 0, 1);
 
         // Main body
         this.bodyMaterial.apply();
@@ -402,12 +408,29 @@ export class MyHeli extends CGFobject {
                 this.land();
                 break;
         }
+
+        if (this.tiltAngle !== this.targetTiltAngle) {
+            const tiltDiff = this.targetTiltAngle - this.tiltAngle;
+            if (Math.abs(tiltDiff) < 0.01) {
+                this.tiltAngle = this.targetTiltAngle;
+            } else {
+                this.tiltAngle += tiltDiff * this.tiltSpeed;
+            }
+        }
     }
 
     // Movement controls
     accelerate(v) {
         this.speed = Math.max(-this.maxSpeed * this.scene.speedFactor, Math.min(this.maxSpeed * this.scene.speedFactor, this.speed + v));
         this.updateVelocity();
+
+        if (v > 0) {
+            this.targetTiltAngle = -this.maxTiltAngle; // Tilt forward
+        } else if (v < 0) {
+            this.targetTiltAngle = this.maxTiltAngle;  // Tilt backward
+        } else {
+            this.targetTiltAngle = 0; 
+        }
     }
 
     turn(v) {
@@ -429,6 +452,7 @@ export class MyHeli extends CGFobject {
     }
 
     land() {
+        this.targetTiltAngle = 0;
         this.currentState = this.states.LANDING;
         const distanceToLake = Math.sqrt(
             Math.pow(this.position.x - this.scene.lakePosition.x, 2) +
