@@ -2,17 +2,25 @@ import { CGFobject, CGFappearance } from '../../lib/CGF.js';
 import { MyCone } from '../figures/MyCone.js';
 
 export class MyLandingBase extends CGFobject {
-    constructor(scene, width, bucket, bucketConnector, bucketHeight, bucketRotation, emptyBucket, bucketEmptyMaterial, bucketFullMaterial) {
+    constructor(scene, width, height, bucketEmptyMaterial, bucketFullMaterial) {
         super(scene);
         this.width = width;
-        this.bucket = bucket;
-        this.bucketConnector = bucketConnector;
-        this.bucketHeight = bucketHeight;
-        this.bucketRotation = bucketRotation;
-        this.emptyBucket = emptyBucket;
         this.bucketEmptyMaterial = bucketEmptyMaterial;
         this.bucketFullMaterial = bucketFullMaterial;
+        this.showBucket = false;
+        this.emptyBucket = true;
+        this.bucketRotation = 0;
+        this.isReleasingWater = false;
+        this.bucketHeight = height;
+        this.scale = this.bucketHeight * 0.5;
+
         
+        this.bucket = new MyCone(scene, 16, 
+            this.width * 0.3, 
+            this.width * 0.2, 
+            true, true);
+
+        this.bucketConnector = new MyCone(scene, 20, this.width * 0.03, this.width * 0.03, false, false);
         this.leg = new MyCone(scene, 8, width * 0.05, width * 0.05, true, true);
         
         this.material = new CGFappearance(scene);
@@ -39,7 +47,7 @@ export class MyLandingBase extends CGFobject {
                 this.scene.popMatrix();
 
                 const start = { x: x * baseX, y: 0, z: z * baseZ };
-                const end = { x: 0, y: -this.width/5, z: 0 };
+                const end = { x: 0, y: -this.width/this.scale, z: 0 };
 
                 // Directions
                 const dx = end.x - start.x;
@@ -54,7 +62,7 @@ export class MyLandingBase extends CGFobject {
                 this.scene.rotate(Math.PI, 1, 0, 0);
                 this.scene.rotate(-angleY, 0, 1, 0);
                 this.scene.rotate(angleX, 1, 0, 0);
-                this.scene.scale(0.5, length*5, 0.5);
+                this.scene.scale(0.5, length*this.scale, 0.5);
                 this.bucketConnector.display(); 
                 this.scene.popMatrix();
                     }
@@ -82,8 +90,20 @@ export class MyLandingBase extends CGFobject {
 
             
         }
-
         
+        if (this.showBucket){
+            this.scene.pushMatrix();
+            this.scene.translate(0, -this.bucketHeight, 0);
+            this.scene.rotate(Math.PI, 1, 0, 0);
+            this.scene.rotate(this.bucketRotation, 1, 0, 0); 
+            if (this.emptyBucket) {
+                this.bucketEmptyMaterial.apply();
+            } else {
+                this.bucketFullMaterial.apply();
+            }
+            this.bucket.display();
+            this.scene.popMatrix();
+        }
         
     }
 }
