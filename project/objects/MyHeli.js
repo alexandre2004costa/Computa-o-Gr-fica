@@ -126,7 +126,6 @@ export class MyHeli extends CGFobject {
             this.ROTOR.mainSize, 
             this.ROTOR.bladeCount);
 
-        this.landingBase = new MyLandingBase(scene, this.width * 0.7);
         
         this.bucket = new MyCone(scene, 16, 
             this.width * 0.3, 
@@ -154,11 +153,14 @@ export class MyHeli extends CGFobject {
             { x: -this.width*1.2 ,z:this.width*0.4  },
             { x:this.width*2.7 , z:this.width*0.5 }
         ];
+        this.bucketConnector = new MyCone(scene, 20, this.width * 0.03, this.width * 0.03, false, false);
+        this.landingBase = new MyLandingBase(scene, this.width * 0.7, this.bucket, this.bucketConnector, this.bucketHeight, this.bucketRotation, this.emptyBucket, this.bucketEmptyMaterial, this.bucketFullMaterial);
+
 
         // Initialize materials
         this.initMaterials(scene);
         this.backWingsAngle = 0;
-        this.bucketConnector = new MyCone(scene, 20, this.width * 0.03, this.width * 0.03, false, false);
+        
         this.light = new MySphere(scene, { radius: 0.3, slices: 16, stacks: 16 });
     }
 
@@ -318,24 +320,6 @@ export class MyHeli extends CGFobject {
         this.scene.popMatrix();
 
         if (this.showBucket) {
-            
-            // Conector 1
-            this.scene.pushMatrix();
-            this.scene.translate(-this.width * 0.15, -this.bucketHeight / 4, 0);
-            this.scene.rotate(Math.PI, 1, 0, 0);
-            this.scene.scale(1, this.bucketHeight / 1.2, 1);
-            this.bucketEmptyMaterial.apply(); 
-            this.bucketConnector.display();
-            this.scene.popMatrix();
-
-            // Conector 2
-            this.scene.pushMatrix();
-            this.scene.translate(this.width * 0.15, -this.bucketHeight / 4, 0);
-            this.scene.rotate(Math.PI, 1, 0, 0);
-            this.scene.scale(1, this.bucketHeight / 1.2, 1);
-            this.bucketEmptyMaterial.apply();
-            this.bucketConnector.display();
-            this.scene.popMatrix();
 
             // water bucket
             this.scene.pushMatrix();
@@ -355,7 +339,7 @@ export class MyHeli extends CGFobject {
         // landing base
         this.scene.pushMatrix();
         this.scene.translate(0, -this.height * 0.7, 0);
-        this.landingBase.display();
+        this.landingBase.display(this.bucketConnector);
         this.scene.popMatrix();
 
 
