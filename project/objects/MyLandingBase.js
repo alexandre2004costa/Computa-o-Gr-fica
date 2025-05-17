@@ -11,13 +11,16 @@ export class MyLandingBase extends CGFobject {
         this.emptyBucket = true;
         this.bucketRotation = 0;
         this.isReleasingWater = false;
-        this.bucketHeight = height;
+        this.height = height;
+        this.maxBucketHeight = height * 5;
+
+        this.bucketHeight = -this.width * 0.5;
         this.scale = this.bucketHeight * 0.5;
 
         
         this.bucket = new MyCone(scene, 16, 
-            this.width * 0.3, 
-            this.width * 0.2, 
+            this.width * 0.7, 
+            this.width * 0.6, 
             true, true);
 
         this.bucketConnector = new MyCone(scene, 20, this.width * 0.03, this.width * 0.03, false, false);

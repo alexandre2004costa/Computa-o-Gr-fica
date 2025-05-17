@@ -113,6 +113,7 @@ export class MyScene extends CGFscene {
     this.lake = new MyLake(this, this.lakeRadius, this.lakePosition.x, this.lakePosition.y, this.lakePosition.z, 'textures/water.jpg');
     this.showLake = true;
     this.showHeli = true;
+    this.maxBucketHeight = 5;
   }
   initLights() {
     this.lights[0].setPosition(200, 200, 200, 1);
@@ -161,7 +162,7 @@ export class MyScene extends CGFscene {
   update(t) {
     this.checkKeys();
     //this.forest.update(t - this.lastTime);
-    this.heli.update(t - this.lastTime);
+    this.heli.update(t - this.lastTime, this.maxBucketHeight);
     this.lastTime = t;
   }
 
