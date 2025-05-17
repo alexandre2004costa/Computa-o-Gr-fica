@@ -409,6 +409,7 @@ export class MyHeli extends CGFobject {
                 break;
         }
 
+        
         if (this.tiltAngle !== this.targetTiltAngle) {
             const tiltDiff = this.targetTiltAngle - this.tiltAngle;
             if (Math.abs(tiltDiff) < 0.01) {
@@ -417,20 +418,24 @@ export class MyHeli extends CGFobject {
                 this.tiltAngle += tiltDiff * this.tiltSpeed;
             }
         }
+        this.targetTiltAngle = 0;
     }
 
     // Movement controls
     accelerate(v) {
-        this.speed = Math.max(-this.maxSpeed * this.scene.speedFactor, Math.min(this.maxSpeed * this.scene.speedFactor, this.speed + v));
-        this.updateVelocity();
+        if (this.currentState === this.states.CRUISING){
+            this.speed = Math.max(-this.maxSpeed * this.scene.speedFactor, Math.min(this.maxSpeed * this.scene.speedFactor, this.speed + v));
+            this.updateVelocity();
 
-        if (v > 0) {
-            this.targetTiltAngle = -this.maxTiltAngle; // Tilt forward
-        } else if (v < 0) {
-            this.targetTiltAngle = this.maxTiltAngle;  // Tilt backward
-        } else {
-            this.targetTiltAngle = 0; 
+            if (v > 0) {
+                this.targetTiltAngle = -this.maxTiltAngle; // Tilt forward
+            } else if (v < 0) {
+                this.targetTiltAngle = this.maxTiltAngle;  // Tilt backward
+            } else {
+                this.targetTiltAngle = 0; 
+            }
         }
+        
     }
 
     turn(v) {
