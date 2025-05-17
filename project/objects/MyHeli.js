@@ -23,7 +23,7 @@ export class MyHeli extends CGFobject {
         this.maxSpeed = 0.03;
         this.turnSpeed = 0.05;
         this.cruisingAltitude = 60;
-        this.isFlying = false;
+        this.showBucket = false;
         this.rotorsActive = false;
         this.emptyBucket = true;
         this.Lpressed = false;
@@ -317,7 +317,7 @@ export class MyHeli extends CGFobject {
         this.topCylinder.display();
         this.scene.popMatrix();
 
-        if (this.isFlying || this.currentState === this.states.WATER_LOADING) {
+        if (this.showBucket) {
             
             // Conector 1
             this.scene.pushMatrix();
@@ -400,12 +400,13 @@ export class MyHeli extends CGFobject {
             case this.states.TAKING_OFF:
                 if (this.position.y < this.cruisingAltitude) {
                     this.position.y += 0.5;
-                } else {
+                } else { // Reached cruising altitude
                     this.currentState = this.states.CRUISING;
+                    this.showBucket = true;
                 }
                 break;
             case this.states.LANDING:
-                this.land();
+                this.landing();
                 break;
         }
 
@@ -452,13 +453,19 @@ export class MyHeli extends CGFobject {
         if (this.currentState === this.states.LANDED || this.currentState === this.states.WATER_LOADING) {
             this.rotorsActive = true;
             this.currentState = this.states.TAKING_OFF;
-            this.isFlying = true;
         }
     }
 
     land() {
-        this.targetTiltAngle = 0;
-        this.currentState = this.states.LANDING;
+        if (this.currentState === this.states.CRUISING) {
+            this.currentState = this.states.LANDING;
+            this.targetTiltAngle = 0;
+            this.speed = 0;
+            return;
+        }
+    }
+
+    landing(){
         const distanceToLake = Math.sqrt(
             Math.pow(this.position.x - this.scene.lakePosition.x, 2) +
             Math.pow(this.position.z - this.scene.lakePosition.z, 2)
@@ -478,7 +485,6 @@ export class MyHeli extends CGFobject {
         } else {
             this.currentState = this.states.WATER_LOADING;
             this.emptyBucket = false;
-            this.isFlying = false;
             this.position.y = this.scene.lakePosition.y + this.bucketHeight; 
             this.rotorsActive = false;
         }
@@ -496,9 +502,10 @@ export class MyHeli extends CGFobject {
             this.position.x += (dx / distance) * 0.5;
             this.position.z += (dz / distance) * 0.5;
         } else {
-            if (this.position.y > this.scene.heliPortPosition.y) { 
+            if (this.position.y > this.scene.heliPortPosition.y) { // Descend
+                this.showBucket = false;
                 this.position.y -= 0.5; 
-            } else {
+            } else { // Landed
                 this.position.y = this.scene.heliPortPosition.y; 
                 this.currentState = this.states.LANDED;
                 this.rotorsActive = false;
@@ -513,7 +520,7 @@ export class MyHeli extends CGFobject {
         this.speed = 0;
         this.currentState = this.states.LANDED;
         this.rotorsActive = false;
-        this.isFlying = false;
+        this.showBucket = false;
     }
 
     throwWater() {
