@@ -67,6 +67,7 @@ export class MyCone extends CGFobject {
     display() {
         this.scene.pushMatrix();
         
+        this.scene.scale(1, this.height, 1);
         this.scene.pushMatrix();
         super.display();
         this.scene.popMatrix();

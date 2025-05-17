@@ -453,12 +453,12 @@ export class MyHeli extends CGFobject {
 
     descendOverLake() {
         console.log("Descending over the lake...");
-        if (this.position.y > this.scene.lakePosition.y + this.landingBase.bucketHeight) {
+        if (this.position.y > this.scene.lakePosition.y + this.landingBase.bucketHeight + this.landingBase.bucketObjectHeight) {
             this.position.y -= 0.5; 
         } else {
             this.currentState = this.states.WATER_LOADING;
             this.landingBase.emptyBucket = false;
-            this.position.y = this.scene.lakePosition.y + this.landingBase.bucketHeight; 
+            this.position.y = this.scene.lakePosition.y + this.landingBase.bucketHeight + this.landingBase.bucketObjectHeight + 0.1; 
             this.rotorsActive = false;
         }
     }
