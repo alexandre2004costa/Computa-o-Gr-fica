@@ -32,6 +32,11 @@ export class MyHeli extends CGFobject {
         this.maxTiltAngle = Math.PI/12; 
         this.tiltSpeed = 0.1;         
 
+        this.isRotating = false;
+        this.targetOrientation = 0;
+        this.rotationSpeed = 0.05;
+
+
         // Animation states
         this.states = {
             LANDED: 'landed',
@@ -407,6 +412,7 @@ export class MyHeli extends CGFobject {
             this.speed = Math.max(-this.maxSpeed * this.scene.speedFactor, Math.min(this.maxSpeed * this.scene.speedFactor, this.speed + v));
             this.updateVelocity();
 
+            const tiltDiff = Math.PI / 12;
             if (v > 0) {
                 this.targetTiltAngle = -this.maxTiltAngle; // Tilt forward
             } else if (v < 0) {
@@ -419,8 +425,10 @@ export class MyHeli extends CGFobject {
     }
 
     turn(v) {
-        this.orientation += v * this.turnSpeed;
-        this.updateVelocity();
+        if (this.currentState !== this.states.LANDING) {
+            this.orientation += v * this.turnSpeed;
+            this.updateVelocity();
+        }
     }
 
     updateVelocity() {
@@ -477,6 +485,26 @@ export class MyHeli extends CGFobject {
         const dx = target.x - this.position.x;
         const dz = target.z - this.position.z;
         const distance = Math.sqrt(dx * dx + dz * dz);
+
+        this.targetOrientation = Math.atan2(dx, dz) - Math.PI/2;
+        const angleDiff = Math.abs(this.targetOrientation - this.orientation);
+
+        if (angleDiff > 0.1) { 
+            this.isRotating = true;
+            
+            const rotationDiff = this.targetOrientation - this.orientation;
+            if (rotationDiff > Math.PI) {
+                this.orientation += 2 * Math.PI;
+            } else if (rotationDiff < -Math.PI) {
+                this.orientation -= 2 * Math.PI;
+            }
+
+            this.orientation += Math.sign(this.targetOrientation - this.orientation) * this.rotationSpeed;
+            
+            return; 
+        } else {
+            this.isRotating = false;
+        }
 
         if (distance > 0.5) {
             this.position.x += (dx / distance) * 0.5;
