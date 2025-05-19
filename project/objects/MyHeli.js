@@ -25,6 +25,7 @@ export class MyHeli extends CGFobject {
         this.cruisingAltitude = 60;
         this.rotorsActive = false;
         this.Lpressed = false; 
+        this.movingToHeliport = false;
 
         this.tiltAngle = 0;             
         this.targetTiltAngle = 0;     
@@ -319,9 +320,15 @@ export class MyHeli extends CGFobject {
             const pos = this.lightPositions[i];
 
             this.scene.pushMatrix();
-            this.scene.translate(pos.x, 0, pos.z); 
+            this.scene.translate(pos.x, 0, pos.z);  
+            var emissiveIntensity = 0;
 
-            const emissiveIntensity = 0.5 + 0.5 * Math.sin(t * 0.005); 
+            if (!(this.currentState !== this.states.TAKING_OFF &&
+                this.currentState !== this.states.LANDING)) 
+            {
+                emissiveIntensity = 0.5 + 0.5 * Math.sin(t * 0.005);
+            }
+
             this.lightMaterial.setEmission(emissiveIntensity, emissiveIntensity, emissiveIntensity, 1);
             this.lightMaterial.apply();
             if (i % 2 == 0) {
@@ -392,7 +399,6 @@ export class MyHeli extends CGFobject {
                 this.tiltAngle += tiltDiff * this.tiltSpeed;
             }
         }
-        this.targetTiltAngle = 0;
     }
 
     // Movement controls
@@ -444,7 +450,7 @@ export class MyHeli extends CGFobject {
             Math.pow(this.position.z - this.scene.lakePosition.z, 2)
         );
 
-        if (distanceToLake <= this.scene.lakeRadius && this.landingBase.emptyBucket) {
+        if (distanceToLake <= this.scene.lakeRadius && this.landingBase.emptyBucket && !this.movingToHeliport) {
             this.descendOverLake();
         } else {
             this.moveToHeliport();
@@ -466,6 +472,7 @@ export class MyHeli extends CGFobject {
     moveToHeliport() {
         console.log("Moving to heliport...");
         const target = this.scene.heliPortPosition;
+        this.movingToHeliport = true;
 
         const dx = target.x - this.position.x;
         const dz = target.z - this.position.z;
@@ -496,6 +503,7 @@ export class MyHeli extends CGFobject {
                 this.currentState = this.states.LANDED;
                 this.rotorsActive = false;
                 this.landingBase.showBucket = false;
+                this.movingToHeliport = false;
             }
         }
     }
