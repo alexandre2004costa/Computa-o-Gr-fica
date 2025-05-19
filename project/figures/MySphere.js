@@ -1,9 +1,9 @@
 import { CGFobject } from '../../lib/CGF.js';
 
 export class MySphere extends CGFobject {
-    constructor(scene, options) {
+    constructor(scene, options, drawInside = false) {
         super(scene);
-        const { radius = 1, slices = 16, stacks = 8, inside = false } = options;
+        const { radius = 1, slices = 16, stacks = 8, inside = drawInside } = options;
         this.radius = radius;
         this.slices = slices;
         this.stacks = stacks;

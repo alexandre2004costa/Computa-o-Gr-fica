@@ -47,7 +47,10 @@ export class MyScene extends CGFscene {
     this.windowTexture = new CGFtexture(this, "images/window.png");
     this.doorTexture = new CGFtexture(this, "images/door.png");
     this.signTexture = new CGFtexture(this, "images/sign.png");
-    this.heliportTexture = new CGFtexture(this, "images/heliport.png");
+    this.heliportTexture = new CGFtexture(this, "images/heliportH.png");
+    this.heliportUPTexture = new CGFtexture(this, "images/heliportUP.png");
+    this.heliportDownTexture = new CGFtexture(this, "images/heliportDown.png");
+
     this.buildingStyle = 'Copper'; 
     this.buildingColors = {
       'Copper': [0.72, 0.55, 0.30],
@@ -67,16 +70,18 @@ export class MyScene extends CGFscene {
         this.signTexture,
         this.doorTexture,
         this.heliportTexture,
+        this.heliportUPTexture,
+        this.heliportDownTexture,
         null 
     );
     
     // Forest
-    this.forest = new MyForest(
+    /*this.forest = new MyForest(
       this,
       5,    // num of lines
       4,    // num of columns
-      0.5   
-  );
+      0 
+   );*/
     
     this.showForest = true;
 
@@ -108,6 +113,7 @@ export class MyScene extends CGFscene {
     this.lake = new MyLake(this, this.lakeRadius, this.lakePosition.x, this.lakePosition.y, this.lakePosition.z, 'textures/water.jpg');
     this.showLake = true;
     this.showHeli = true;
+    this.maxBucketHeight = 5;
   }
   initLights() {
     this.lights[0].setPosition(200, 200, 200, 1);
@@ -147,7 +153,7 @@ export class MyScene extends CGFscene {
     if (this.gui.isKeyPressed("KeyL")) {
         this.heli.land();
     }
-    if (this.gui.isKeyPressed("KeyT")) {
+    if (this.gui.isKeyPressed("KeyO")) {
         this.heli.throwWater();
     }
   }
@@ -155,10 +161,8 @@ export class MyScene extends CGFscene {
 
   update(t) {
     this.checkKeys();
-    this.heli.update();
-    this.forest.update(t - this.lastTime);
-    this.heli.update(t - this.lastTime);
-    console.log( t-this.lastTime);
+    //this.forest.update(t - this.lastTime);
+    this.heli.update(t - this.lastTime, this.maxBucketHeight);
     this.lastTime = t;
   }
 
@@ -235,7 +239,7 @@ export class MyScene extends CGFscene {
         this.pushMatrix();
         this.translate(10, 0, -20);
         
-        this.fireStation.display();
+        this.fireStation.display(this.lastTime, this.heli.currentState);
         this.popMatrix();
     }
     
@@ -244,15 +248,9 @@ export class MyScene extends CGFscene {
         this.pushMatrix();
         this.scale(2, 2, 2);
         this.translate(20, -0.5, -5); 
-        this.forest.display();
+        //this.forest.display();
         this.popMatrix();
     }
-
-    // Draw the helicopter
-    this.pushMatrix();
-    this.scale(0.3,0.3,0.3);
-    this.heli.display();
-    this.popMatrix();
 
     if (this.showLake) {
         this.lake.display();
@@ -261,7 +259,8 @@ export class MyScene extends CGFscene {
     if (this.showHeli){
       this.pushMatrix();
       this.scale(0.3,0.3,0.3);
-      this.heli.display();
+      //this.translate(-30, -30, 70);
+      this.heli.display(this.lastTime);
       this.popMatrix();  
     }
     
