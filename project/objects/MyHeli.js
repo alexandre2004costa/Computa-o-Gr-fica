@@ -23,14 +23,13 @@ export class MyHeli extends CGFobject {
         this.maxSpeed = 0.03;
         this.turnSpeed = 0.05;
         this.cruisingAltitude = 60;
-        this.isFlying = false;
         this.rotorsActive = false;
-        this.emptyBucket = true;
-        this.Lpressed = false;
-        this.bucketRotation = 0; 
-        this.isReleasingWater = false; 
+        this.Lpressed = false; 
 
-        this.bucketHeight = this.height * 2;
+        this.tiltAngle = 0;             
+        this.targetTiltAngle = 0;     
+        this.maxTiltAngle = Math.PI/12; 
+        this.tiltSpeed = 0.1;         
 
         // Animation states
         this.states = {
@@ -121,17 +120,10 @@ export class MyHeli extends CGFobject {
             this.ROTOR.mainSize, 
             this.ROTOR.bladeCount);
 
-        this.landingBase = new MyLandingBase(scene, this.width * 0.7);
-        
-        this.bucket = new MyCone(scene, 16, 
-            this.width * 0.3, 
-            this.width * 0.2, 
-            true, true);
-
         this.rotorConnector = new MyCone(scene, 16,
             this.ROTOR.connector.radius,
             this.ROTOR.connector.radius,
-            true, true);
+            false, false);
 
         this.topCylinder = new MyCone(scene, 16,
             this.ROTOR.topCylinder.radius,
@@ -141,33 +133,50 @@ export class MyHeli extends CGFobject {
         this.topConnectBack = new MyCone(scene, 16,
             this.TAIL.connector.bottom,
             this.TAIL.connector.top,
-            true, true);
+            true, false);
+
+        this.lightPositions = [
+            { x: -this.width*1.2 ,z: -this.width*0.4 },
+            { x:this.width*2.7 , z: -this.width*0.5  },
+            { x: -this.width*1.2 ,z:this.width*0.4  },
+            { x:this.width*2.7 , z:this.width*0.5 }
+        ];
+        
+
 
         // Initialize materials
         this.initMaterials(scene);
         this.backWingsAngle = 0;
-        this.bucketConnector = new MyCone(scene, 20, this.width * 0.03, this.width * 0.03, true, true);
+        this.landingBase = new MyLandingBase(scene, this.width * 0.7, this.height/3, this.bucketEmptyMaterial, this.bucketFullMaterial);
+        
+        this.light = new MySphere(scene, { radius: 0.3, slices: 16, stacks: 16 });
     }
 
     initMaterials(scene) {
+        // Dark red body
         this.bodyMaterial = new CGFappearance(scene);
-        this.bodyMaterial.setAmbient(0.2, 0.2, 0.2, 1);
-        this.bodyMaterial.setDiffuse(0.8, 0.8, 0.8, 1);
-        this.bodyMaterial.setSpecular(0.4, 0.4, 0.4, 1);
-        this.bodyMaterial.setShininess(10);
+        this.bodyMaterial.setAmbient(0.1, 0.1, 0.1, 1);
+        this.bodyMaterial.setDiffuse(0.8, 0.2, 0.2, 1);
+        this.bodyMaterial.setSpecular(0.5, 0.2, 0.2, 1);
+        this.bodyMaterial.setShininess(30);
         this.bodyMaterial.loadTexture('images/red.jpg');
 
-        this.glassMaterial = new CGFappearance(scene);
-        this.glassMaterial.setAmbient(0.1, 0.1, 0.1, 1);
-        this.glassMaterial.setDiffuse(0.4, 0.4, 0.4, 0.7);
-        this.glassMaterial.setSpecular(0.9, 0.9, 0.9, 1);
-        this.glassMaterial.setShininess(100);
+        // Glass-like windows
+        this.windowMaterial = new CGFappearance(scene);
+        this.windowMaterial.setAmbient(0.4, 0.4, 0.4, 0.3);
+        this.windowMaterial.setDiffuse(0.2, 0.2, 0.2, 0.2);
+        this.windowMaterial.setSpecular(0.8, 0.8, 0.8, 0.5);
+        this.windowMaterial.setShininess(200);
+        this.windowMaterial.loadTexture('images/red.jpg');
 
+        // Rotor using previous window texture
         this.rotorMaterial = new CGFappearance(scene);
-        this.rotorMaterial.setAmbient(0.1, 0.1, 0.1, 1);
-        this.rotorMaterial.setDiffuse(0.2, 0.2, 0.2, 1);
-        this.rotorMaterial.setSpecular(0.3, 0.3, 0.3, 1);
+        this.rotorMaterial.setAmbient(0.2, 0.2, 0.2, 1);
+        this.rotorMaterial.setDiffuse(0.7, 0.7, 0.7, 1);
+        this.rotorMaterial.setSpecular(0.5, 0.5, 0.5, 1);
         this.rotorMaterial.setShininess(30);
+        this.rotorMaterial.loadTexture('images/rotor.png');
+        this.rotorMaterial.setTextureWrap('REPEAT', 'REPEAT');
 
         this.bucketEmptyMaterial = new CGFappearance(scene);
         this.bucketEmptyMaterial.setAmbient(0.2, 0.2, 0.2, 1);
@@ -180,14 +189,21 @@ export class MyHeli extends CGFobject {
         this.bucketFullMaterial.setDiffuse(0.2, 0.4, 0.8, 1);
         this.bucketFullMaterial.setSpecular(0.3, 0.3, 0.5, 1); 
         this.bucketFullMaterial.setShininess(20);
+
+        this.lightMaterial = new CGFappearance(scene);
+        this.lightMaterial.setAmbient(0.1, 0.1, 0.1, 1);
+        this.lightMaterial.setDiffuse(0.2, 0.2, 0.2, 1);
+        this.lightMaterial.setSpecular(0.3, 0.3, 0.3, 1);
+        this.lightMaterial.setShininess(10);
     }
 
-    display() {
+    display(t) {
         this.scene.pushMatrix();
         
         // Position in scene
         this.scene.translate(this.position.x, this.position.y, this.position.z);
         this.scene.rotate(this.orientation, 0, 1, 0);
+        this.scene.rotate(this.tiltAngle, 0, 0, 1);
 
         // Main body
         this.bodyMaterial.apply();
@@ -208,13 +224,14 @@ export class MyHeli extends CGFobject {
 
 
         // Cabin
+
         this.scene.pushMatrix();
         this.scene.translate(
             this.CABIN_OFFSET.x,
             this.CABIN_OFFSET.y,
             this.CABIN_OFFSET.z
         );
-        this.cabin.display();
+        this.cabin.display(this.bodyMaterial, this.windowMaterial);
         this.scene.popMatrix();
 
         // Tail 
@@ -230,6 +247,7 @@ export class MyHeli extends CGFobject {
             {
                 this.scene.rotate(-Math.PI/2, 1, 0, 0);
                 
+                this.rotorMaterial.apply();
                 // First wings
                 this.scene.pushMatrix();
                 {
@@ -265,7 +283,9 @@ export class MyHeli extends CGFobject {
         }
         this.scene.popMatrix();
 
+
         // Top connector
+        this.bodyMaterial.apply();
         this.scene.pushMatrix();
         this.scene.translate(0, this.height * 0.6, 0);
         this.scene.scale(1, this.ROTOR.connector.height, 1);
@@ -273,10 +293,12 @@ export class MyHeli extends CGFobject {
         this.scene.popMatrix();
 
         // Top rotor
+        this.rotorMaterial.apply();
         this.scene.pushMatrix();
         this.scene.translate(0, this.height * 0.6 + this.ROTOR.connector.height, 0);
         this.helice.display();
         this.scene.popMatrix();
+
 
         // Top Cone/cylinder
         this.scene.pushMatrix();
@@ -285,51 +307,38 @@ export class MyHeli extends CGFobject {
         this.topCylinder.display();
         this.scene.popMatrix();
 
-        if (this.isFlying || this.currentState === this.states.WATER_LOADING) {
-            
-            // Conector 1
-            this.scene.pushMatrix();
-            this.scene.translate(-this.width * 0.15, -this.bucketHeight / 4, 0);
-            this.scene.rotate(Math.PI, 1, 0, 0);
-            this.scene.scale(1, this.bucketHeight / 1.2, 1);
-            this.bucketEmptyMaterial.apply(); 
-            this.bucketConnector.display();
-            this.scene.popMatrix();
-
-            // Conector 2
-            this.scene.pushMatrix();
-            this.scene.translate(this.width * 0.15, -this.bucketHeight / 4, 0);
-            this.scene.rotate(Math.PI, 1, 0, 0);
-            this.scene.scale(1, this.bucketHeight / 1.2, 1);
-            this.bucketEmptyMaterial.apply();
-            this.bucketConnector.display();
-            this.scene.popMatrix();
-
-            // water bucket
-            this.scene.pushMatrix();
-            this.scene.translate(0, -this.bucketHeight, 0);
-            this.scene.rotate(Math.PI, 1, 0, 0);
-            this.scene.rotate(this.bucketRotation, 1, 0, 0); 
-            if (this.emptyBucket) {
-                this.bucketEmptyMaterial.apply();
-            } else {
-                this.bucketFullMaterial.apply();
-            }
-            this.bucket.display();
-            this.scene.popMatrix();
-        }
-        
-
         // landing base
         this.scene.pushMatrix();
         this.scene.translate(0, -this.height * 0.7, 0);
         this.landingBase.display();
         this.scene.popMatrix();
 
+
+        // Lights
+        for (let i = 0; i < 4; i++) {
+            const pos = this.lightPositions[i];
+
+            this.scene.pushMatrix();
+            this.scene.translate(pos.x, 0, pos.z); 
+
+            const emissiveIntensity = 0.5 + 0.5 * Math.sin(t * 0.005); 
+            this.lightMaterial.setEmission(emissiveIntensity, emissiveIntensity, emissiveIntensity, 1);
+            this.lightMaterial.apply();
+            if (i % 2 == 0) {
+                this.scene.rotate(-Math.PI / 3, 0, 0, 1);
+            }
+            this.scene.scale(1, 3, 1);
+            
+            this.light.display();
+            this.scene.popMatrix();
+        }
+
         this.scene.popMatrix();
     }
 
-    update(t) {
+    update(t, maxBucketHeight) {
+        this.landingBase.maxBucketHeight = this.landingBase.height * maxBucketHeight;
+
         // Update rotors
         if (this.rotorsActive) {
             this.helice.update();
@@ -346,22 +355,61 @@ export class MyHeli extends CGFobject {
         // Handle states
         switch (this.currentState) {
             case this.states.TAKING_OFF:
+                this.landingBase.showBucket = true;
                 if (this.position.y < this.cruisingAltitude) {
                     this.position.y += 0.5;
-                } else {
+
+                    if (this.landingBase.bucketHeight < this.landingBase.maxBucketHeight) {
+
+                        const remainingHeli = this.cruisingAltitude - this.position.y;
+                        const stepsToTop = Math.ceil(remainingHeli / 0.5);
+                        const remainingBucket = this.landingBase.maxBucketHeight - this.landingBase.bucketHeight;
+                        const bucketIncrement = stepsToTop > 0 ? remainingBucket / stepsToTop : 0;
+                        this.landingBase.bucketHeight += bucketIncrement;
+
+                        if (this.landingBase.bucketHeight > this.landingBase.maxBucketHeight)
+                            this.landingBase.bucketHeight = this.landingBase.maxBucketHeight;
+
+                        this.landingBase.scale = this.landingBase.bucketHeight * 0.5;
+                    }
+
+                } else { // Reached cruising altitude
                     this.currentState = this.states.CRUISING;
+                    
                 }
                 break;
             case this.states.LANDING:
-                this.land();
+                this.landing();
                 break;
         }
+
+        
+        if (this.tiltAngle !== this.targetTiltAngle) {
+            const tiltDiff = this.targetTiltAngle - this.tiltAngle;
+            if (Math.abs(tiltDiff) < 0.01) {
+                this.tiltAngle = this.targetTiltAngle;
+            } else {
+                this.tiltAngle += tiltDiff * this.tiltSpeed;
+            }
+        }
+        this.targetTiltAngle = 0;
     }
 
     // Movement controls
     accelerate(v) {
-        this.speed = Math.max(0, Math.min(this.maxSpeed, this.speed + v));
-        this.updateVelocity();
+        if (this.currentState === this.states.CRUISING){
+            this.speed = Math.max(-this.maxSpeed * this.scene.speedFactor, Math.min(this.maxSpeed * this.scene.speedFactor, this.speed + v));
+            this.updateVelocity();
+
+            if (v > 0) {
+                this.targetTiltAngle = -this.maxTiltAngle; // Tilt forward
+            } else if (v < 0) {
+                this.targetTiltAngle = this.maxTiltAngle;  // Tilt backward
+            } else {
+                this.targetTiltAngle = 0; 
+            }
+        }
+        
     }
 
     turn(v) {
@@ -378,18 +426,25 @@ export class MyHeli extends CGFobject {
         if (this.currentState === this.states.LANDED || this.currentState === this.states.WATER_LOADING) {
             this.rotorsActive = true;
             this.currentState = this.states.TAKING_OFF;
-            this.isFlying = true;
         }
     }
 
     land() {
-        this.currentState = this.states.LANDING;
+        if (this.currentState === this.states.CRUISING) {
+            this.currentState = this.states.LANDING;
+            this.targetTiltAngle = 0;
+            this.speed = 0;
+            return;
+        }
+    }
+
+    landing(){
         const distanceToLake = Math.sqrt(
             Math.pow(this.position.x - this.scene.lakePosition.x, 2) +
             Math.pow(this.position.z - this.scene.lakePosition.z, 2)
         );
 
-        if (distanceToLake <= this.scene.lakeRadius && this.emptyBucket) {
+        if (distanceToLake <= this.scene.lakeRadius && this.landingBase.emptyBucket) {
             this.descendOverLake();
         } else {
             this.moveToHeliport();
@@ -398,13 +453,12 @@ export class MyHeli extends CGFobject {
 
     descendOverLake() {
         console.log("Descending over the lake...");
-        if (this.position.y > this.scene.lakePosition.y + this.bucketHeight) {
+        if (this.position.y > this.scene.lakePosition.y + this.landingBase.bucketHeight + this.landingBase.bucketObjectHeight) {
             this.position.y -= 0.5; 
         } else {
             this.currentState = this.states.WATER_LOADING;
-            this.emptyBucket = false;
-            this.isFlying = false;
-            this.position.y = this.scene.lakePosition.y + this.bucketHeight; 
+            this.landingBase.emptyBucket = false;
+            this.position.y = this.scene.lakePosition.y + this.landingBase.bucketHeight + this.landingBase.bucketObjectHeight + 0.1; 
             this.rotorsActive = false;
         }
     }
@@ -421,12 +475,27 @@ export class MyHeli extends CGFobject {
             this.position.x += (dx / distance) * 0.5;
             this.position.z += (dz / distance) * 0.5;
         } else {
-            if (this.position.y > this.scene.heliPortPosition.y) { 
+            if (this.position.y > this.scene.heliPortPosition.y) { // Descend
                 this.position.y -= 0.5; 
-            } else {
+
+                const remainingHeli = this.position.y - this.scene.heliPortPosition.y;
+                const stepsToBottom = Math.ceil(remainingHeli / 0.5);
+                const remainingBucket = this.landingBase.bucketHeight;
+                const bucketDecrement = stepsToBottom > 0 ? remainingBucket / stepsToBottom : 0;
+
+                if (this.landingBase.bucketHeight > 0) {
+                    this.landingBase.bucketHeight -= bucketDecrement;
+                    if (this.landingBase.bucketHeight < 0)
+                        this.landingBase.bucketHeight = 0;
+                }
+
+                this.landingBase.scale = this.landingBase.bucketHeight * 0.5; // Movement of the ropes
+
+            } else { // Landed
                 this.position.y = this.scene.heliPortPosition.y; 
                 this.currentState = this.states.LANDED;
                 this.rotorsActive = false;
+                this.landingBase.showBucket = false;
             }
         }
     }
@@ -438,11 +507,11 @@ export class MyHeli extends CGFobject {
         this.speed = 0;
         this.currentState = this.states.LANDED;
         this.rotorsActive = false;
-        this.isFlying = false;
+        this.landingBase.showBucket = false;
     }
 
     throwWater() {
-    if (!this.emptyBucket && !this.isReleasingWater) {
+    if (!this.landingBase.emptyBucket && !this.isReleasingWater) {
         this.isReleasingWater = true;
 
         const rotationStep = Math.PI / 180; 
@@ -454,20 +523,20 @@ export class MyHeli extends CGFobject {
 
         const rotateBucketForward = setInterval(() => {
             if (steps < totalSteps) {
-                this.bucketRotation += rotationStep;
+                this.landingBase.bucketRotation += rotationStep;
                 steps++;
             } else {
                 clearInterval(rotateBucketForward);
-                this.emptyBucket = true; 
+                this.landingBase.emptyBucket = true; 
 
                 steps = 0;
                 const rotateBucketBackward = setInterval(() => {
                     if (steps < totalSteps) {
-                        this.bucketRotation -= rotationStep;
+                        this.landingBase.bucketRotation -= rotationStep;
                         steps++;
                     } else {
                         clearInterval(rotateBucketBackward);
-                        this.bucketRotation = 0; 
+                        this.landingBase.bucketRotation = 0; 
                         this.isReleasingWater = false; 
                     }
                 }, interval);

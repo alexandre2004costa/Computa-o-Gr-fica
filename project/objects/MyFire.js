@@ -74,9 +74,8 @@ export class MyFire extends CGFobject {
     
  
     update(t) {
-        const currentTime = (Date.now() / 1000) - this.startTime;
         this.shader.setUniformsValues({ 
-            timeFactor: currentTime 
+            timeFactor: t 
         });
     }
     
