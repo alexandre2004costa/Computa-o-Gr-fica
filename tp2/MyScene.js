@@ -111,20 +111,20 @@ export class MyScene extends CGFscene {
     
     if (this.showTangram) {
       this.pushMatrix();
-      this.rotate(this.toRadians(-90), 1, 0, 0);
-      this.translate(0,-0.5, -0.7);
-      this.scale(9, 8, 1);
-      this.setDiffuse(102 / 255, 255 / 255, 255 / 255, 0);
+      this.translate(4.5, -0.5, 4); 
+      this.scale(9, 1, 8);
+      this.setDiffuse(102/255, 255/255, 255/255, 0);
       if (this.showUnitCube) this.unitCube.display();
       if (this.showUnitCubeQuad) this.unitCubeQuad.display(this);
       this.popMatrix();
       
+      // Tangram
       this.pushMatrix();
+      this.translate(4.5, 0.1, 4);
       this.rotate(this.toRadians(-90), 1, 0, 0);
       this.tangram.display();
       this.popMatrix();
     }
-    
     
     // ---- BEGIN Primitive drawing section
 
