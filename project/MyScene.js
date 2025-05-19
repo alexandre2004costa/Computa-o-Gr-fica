@@ -4,8 +4,8 @@ import { MyPanoram } from "./objects/MyPanoram.js";
 import { MyBuilding } from "./objects/MyBuilding.js";
 import { MyForest } from "./objects/MyForest.js";
 import { MyHeli } from "./objects/MyHeli.js";
+import { MyFire } from "./objects/MyFire.js";
 import { MyLake } from "./objects/MyLake.js";
-import { MyTerrain } from "./objects/MyTerrain.js";
 
 /**
  * MyScene
@@ -29,22 +29,14 @@ export class MyScene extends CGFscene {
 
     
     this.appearance2 = new CGFappearance(this);
-    this.appearance2.setAmbient(0.2, 0.2, 0.2, 1);
-    this.appearance2.setDiffuse(0.4, 0.4, 0.4, 1);
-    this.appearance2.setSpecular(0.0, 0.0, 0.0, 1);
-    this.appearance2.setShininess(10);
+		this.appearance2.setAmbient(0.3, 0.3, 0.3, 1);
+		this.appearance2.setDiffuse(0.7, 0.7, 0.7, 1);
+		this.appearance2.setSpecular(0.0, 0.0, 0.0, 1);
+		this.appearance2.setShininess(120);
 
     this.texture2 = new CGFtexture(this, "textures/gra.jpg");
 		this.appearance2.setTexture(this.texture2);
 		this.appearance2.setTextureWrap('REPEAT', 'REPEAT');
-
-    this.terrain = new MyTerrain(
-        this,                        
-        400,                         
-        'textures/gra.jpg',        
-        'textures/water.jpg',   
-        'images/waterMask.png'       
-    );
 
 
     this.panoramaTexture = new CGFtexture(this, "images/panoramic1.jpg");
@@ -84,22 +76,14 @@ export class MyScene extends CGFscene {
     );
     
     // Forest
-    /*this.forest = new MyForest(
+    this.forest = new MyForest(
       this,
       5,    // num of lines
       4,    // num of columns
-<<<<<<< HEAD
-      0.5   
-    );
-
-    
-=======
-      0 
-   );*/
->>>>>>> 86dd8a273f38d8dc7034c7d4f288415ee4960a80
+      0.4 
+   );
     
     this.showForest = true;
-
 
     //Background color
     this.showGrass = true;
@@ -126,10 +110,8 @@ export class MyScene extends CGFscene {
     this.heli = new MyHeli(this, this.heliPortPosition.x, this.heliPortPosition.y, this.heliPortPosition.z, 0, 0, 0, 1, 1, 1);
     this.speedFactor = 1.0;
 
-    this.lake = new MyLake(this, 400, "images/waterMask.png", "textures/water.jpg");
-
+    this.lake = new MyLake(this, this.lakeRadius, this.lakePosition.x, this.lakePosition.y, this.lakePosition.z, 'textures/water.jpg');
     this.showLake = true;
-
     this.showHeli = true;
     this.maxBucketHeight = 5;
   }
@@ -179,14 +161,8 @@ export class MyScene extends CGFscene {
 
   update(t) {
     this.checkKeys();
-<<<<<<< HEAD
-    this.heli.update(t - this.lastTime);
     this.forest.update(t - this.lastTime);
-    this.lake.update(t - this.lastTime);
-=======
-    //this.forest.update(t - this.lastTime);
     this.heli.update(t - this.lastTime, this.maxBucketHeight);
->>>>>>> 86dd8a273f38d8dc7034c7d4f288415ee4960a80
     this.lastTime = t;
   }
 
@@ -245,11 +221,7 @@ export class MyScene extends CGFscene {
     this.appearance.apply();
     this.panoram.display(this);
 
-    this.terrain.display();
-
     // Draw grass
-
-    /*
 
     this.pushMatrix();
     this.translate(0, 0, 0);
@@ -260,8 +232,6 @@ export class MyScene extends CGFscene {
 
     this.plane.display();
     this.popMatrix();
-
-    */
     
     // Draw the fire station
 
@@ -278,20 +248,13 @@ export class MyScene extends CGFscene {
         this.pushMatrix();
         this.scale(2, 2, 2);
         this.translate(20, -0.5, -5); 
-        //this.forest.display();
+        this.forest.display();
         this.popMatrix();
     }
 
-<<<<<<< HEAD
-    /*
-=======
->>>>>>> 86dd8a273f38d8dc7034c7d4f288415ee4960a80
     if (this.showLake) {
         this.lake.display();
     }
-    */
-
-    // Draw the helicopter
 
     if (this.showHeli){
       this.pushMatrix();
