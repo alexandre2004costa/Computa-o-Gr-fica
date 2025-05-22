@@ -25,11 +25,17 @@ export class MyHeli extends CGFobject {
         this.cruisingAltitude = 60;
         this.rotorsActive = false;
         this.Lpressed = false; 
+        this.movingToHeliport = false;
 
         this.tiltAngle = 0;             
         this.targetTiltAngle = 0;     
         this.maxTiltAngle = Math.PI/12; 
         this.tiltSpeed = 0.1;         
+
+        this.isRotating = false;
+        this.targetOrientation = 0;
+        this.rotationSpeed = 0.05;
+
 
         // Animation states
         this.states = {
@@ -319,9 +325,15 @@ export class MyHeli extends CGFobject {
             const pos = this.lightPositions[i];
 
             this.scene.pushMatrix();
-            this.scene.translate(pos.x, 0, pos.z); 
+            this.scene.translate(pos.x, 0, pos.z);  
+            var emissiveIntensity = 0;
 
-            const emissiveIntensity = 0.5 + 0.5 * Math.sin(t * 0.005); 
+            if (!(this.currentState !== this.states.TAKING_OFF &&
+                this.currentState !== this.states.LANDING)) 
+            {
+                emissiveIntensity = 0.5 + 0.5 * Math.sin(t * 0.005);
+            }
+
             this.lightMaterial.setEmission(emissiveIntensity, emissiveIntensity, emissiveIntensity, 1);
             this.lightMaterial.apply();
             if (i % 2 == 0) {
@@ -392,7 +404,6 @@ export class MyHeli extends CGFobject {
                 this.tiltAngle += tiltDiff * this.tiltSpeed;
             }
         }
-        this.targetTiltAngle = 0;
     }
 
     // Movement controls
@@ -401,6 +412,7 @@ export class MyHeli extends CGFobject {
             this.speed = Math.max(-this.maxSpeed * this.scene.speedFactor, Math.min(this.maxSpeed * this.scene.speedFactor, this.speed + v));
             this.updateVelocity();
 
+            const tiltDiff = Math.PI / 12;
             if (v > 0) {
                 this.targetTiltAngle = -this.maxTiltAngle; // Tilt forward
             } else if (v < 0) {
@@ -413,8 +425,10 @@ export class MyHeli extends CGFobject {
     }
 
     turn(v) {
-        this.orientation += v * this.turnSpeed;
-        this.updateVelocity();
+        if (this.currentState !== this.states.LANDING) {
+            this.orientation += v * this.turnSpeed;
+            this.updateVelocity();
+        }
     }
 
     updateVelocity() {
@@ -444,7 +458,7 @@ export class MyHeli extends CGFobject {
             Math.pow(this.position.z - this.scene.lakePosition.z, 2)
         );
 
-        if (distanceToLake <= this.scene.lakeRadius && this.landingBase.emptyBucket) {
+        if (distanceToLake <= this.scene.lakeRadius && this.landingBase.emptyBucket && !this.movingToHeliport) {
             this.descendOverLake();
         } else {
             this.moveToHeliport();
@@ -466,10 +480,31 @@ export class MyHeli extends CGFobject {
     moveToHeliport() {
         console.log("Moving to heliport...");
         const target = this.scene.heliPortPosition;
+        this.movingToHeliport = true;
 
         const dx = target.x - this.position.x;
         const dz = target.z - this.position.z;
         const distance = Math.sqrt(dx * dx + dz * dz);
+
+        this.targetOrientation = Math.atan2(dx, dz) - Math.PI/2;
+        const angleDiff = Math.abs(this.targetOrientation - this.orientation);
+
+        if (angleDiff > 0.1) { 
+            this.isRotating = true;
+            
+            const rotationDiff = this.targetOrientation - this.orientation;
+            if (rotationDiff > Math.PI) {
+                this.orientation += 2 * Math.PI;
+            } else if (rotationDiff < -Math.PI) {
+                this.orientation -= 2 * Math.PI;
+            }
+
+            this.orientation += Math.sign(this.targetOrientation - this.orientation) * this.rotationSpeed;
+            
+            return; 
+        } else {
+            this.isRotating = false;
+        }
 
         if (distance > 0.5) {
             this.position.x += (dx / distance) * 0.5;
@@ -496,6 +531,7 @@ export class MyHeli extends CGFobject {
                 this.currentState = this.states.LANDED;
                 this.rotorsActive = false;
                 this.landingBase.showBucket = false;
+                this.movingToHeliport = false;
             }
         }
     }
