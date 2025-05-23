@@ -1,17 +1,21 @@
-#ifdef GL_ES
-precision highp float;
-#endif
+precision mediump float;
 
-varying vec2 vTextureCoord;
-uniform sampler2D uSampler;
-uniform sampler2D uSampler2;
-uniform float timeFactor;
+varying float vHeight;
+
+uniform vec3 waterColor;
+uniform vec3 waterHighlight;
+
+uniform float offset;
+uniform float contrast;
+uniform float brightness;
+
+vec3 calcColor() {
+  float mask = (pow(vHeight, 2.) - offset) * contrast;
+  vec3 diffuseColor = mix(waterColor, waterHighlight, mask);
+  diffuseColor *= brightness;
+  return diffuseColor;
+}
 
 void main() {
-    
-    if(vTextureCoord.y >= vTextureCoord.x + 0.13){
-        gl_FragColor = texture2D(uSampler, vTextureCoord + vec2(timeFactor * 0.9, -timeFactor * 0.9));
-    }else {
-        gl_FragColor = texture2D(uSampler, vTextureCoord + vec2(0.08 * timeFactor, - 0.08 * timeFactor));
-    }
+  gl_FragColor = vec4(calcColor() * 1.5, 1.0); // aumenta o brilho
 }
