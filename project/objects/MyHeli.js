@@ -5,6 +5,7 @@ import { MyRotor } from './MyRotor.js';
 import { MyLandingBase } from './MyLandingBase.js';
 import { MyUnitCubeQuad } from '../figures/MyUnitCubeQuad.js';
 import { MyCabin } from './MyCabin.js';
+import { MyWaterSystem } from './MyWaterSystem.js';
 
 export class MyHeli extends CGFobject {
     constructor(scene, x_pos, y_pos, z_pos, orientation, x_vel, z_vel) {
@@ -92,6 +93,7 @@ export class MyHeli extends CGFobject {
             }
         };
 
+            
         this.initComponents(this.scene);
     }
 
@@ -150,6 +152,9 @@ export class MyHeli extends CGFobject {
         this.landingBase = new MyLandingBase(scene, this.width * 0.7, this.height/3, this.bucketEmptyMaterial, this.bucketFullMaterial);
         
         this.light = new MySphere(scene, { radius: 0.3, slices: 16, stacks: 16 });
+
+        this.waterSystem = new MyWaterSystem(this.scene);
+        this.waterSystem.setGroundLevel(0);
     }
 
     initMaterials(scene) {
@@ -333,11 +338,30 @@ export class MyHeli extends CGFobject {
             this.scene.popMatrix();
         }
 
+        
         this.scene.popMatrix();
+        this.waterSystem.display();
     }
 
     update(t, maxBucketHeight) {
         this.landingBase.maxBucketHeight = this.landingBase.height * maxBucketHeight;
+        this.waterSystem.update(t);
+
+        if (this.isReleasingWater && this.waterSystem.isActive) {
+            const bucketWorldPos = {
+                x: this.position.x,
+                y: this.position.y - this.landingBase.bucketHeight * 1.6,
+                z: this.position.z 
+            };
+            this.waterSystem.setSource(
+                bucketWorldPos.x, 
+                bucketWorldPos.y, 
+                bucketWorldPos.z,
+                this.velocity.x * 0.5,
+                this.velocity.z * 0.5
+            );
+        }
+
 
         // Update rotors
         if (this.rotorsActive) {
@@ -508,11 +532,27 @@ export class MyHeli extends CGFobject {
         this.currentState = this.states.LANDED;
         this.rotorsActive = false;
         this.landingBase.showBucket = false;
+        this.waterSystem.clear();
+        this.isReleasingWater = false;
     }
 
     throwWater() {
     if (!this.landingBase.emptyBucket && !this.isReleasingWater) {
         this.isReleasingWater = true;
+
+        const bucketWorldPos = {
+            x: this.position.x,
+            y: this.position.y - this.landingBase.bucketHeight * 1.6,
+            z: this.position.z 
+        };
+
+        this.waterSystem.setSource(
+            bucketWorldPos.x, 
+            bucketWorldPos.y, 
+            bucketWorldPos.z,
+            this.velocity.x * 0.5, 
+            this.velocity.z * 0.5
+        );
 
         const rotationStep = Math.PI / 180; 
         const interval = 10;
@@ -520,11 +560,16 @@ export class MyHeli extends CGFobject {
 
         let steps = 0;
 
-
         const rotateBucketForward = setInterval(() => {
             if (steps < totalSteps) {
                 this.landingBase.bucketRotation += rotationStep;
                 steps++;
+                
+                if (steps === Math.floor(totalSteps * 0.3) && !this.waterSystem.isActive) {
+                    console.log("Starting water flow...");
+                    this.waterSystem.startWaterFlow(2000); 
+                }
+                
             } else {
                 clearInterval(rotateBucketForward);
                 this.landingBase.emptyBucket = true; 

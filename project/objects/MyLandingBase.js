@@ -8,7 +8,7 @@ export class MyLandingBase extends CGFobject {
         this.bucketEmptyMaterial = bucketEmptyMaterial;
         this.bucketFullMaterial = bucketFullMaterial;
         this.showBucket = false;
-        this.emptyBucket = true;
+        this.emptyBucket = false;
         this.bucketRotation = 0;
         this.isReleasingWater = false;
         this.height = height;
@@ -16,7 +16,7 @@ export class MyLandingBase extends CGFobject {
 
         this.bucketHeight = -this.width * 0.5;
         this.scale = this.bucketHeight * 0.5;
-        this.bucketObjectHeight = this.width * 1.5;
+        this.bucketObjectHeight = this.width * 1;
         
         this.bucket = new MyCone(scene, 16, 
             this.width * 0.7, 
