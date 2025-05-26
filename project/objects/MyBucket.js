@@ -76,17 +76,6 @@ export class MyBucket extends CGFobject {
         this.bucketMaterial.setShininess(10);
     }
     
-    // Set bucket state
-    setBucketEmpty() {
-        this.isEmpty = true;
-        this.waterLevel = 0.0;
-    }
-    
-    setBucketFull() {
-        this.isEmpty = false;
-        this.waterLevel = 1.0;
-    }
-    
     setWaterLevel(level) {
         this.waterLevel = Math.max(0.0, Math.min(1.0, level));
         this.isEmpty = this.waterLevel <= 0.05;
@@ -144,27 +133,13 @@ export class MyBucket extends CGFobject {
     display() {
         this.scene.pushMatrix();
         
-        // Display bucket body
         this.displayBucket();
         
-        // Display water if present
         this.displayWater();
         
-        // Display connector system
         this.displayConnectors();
         
         this.scene.popMatrix();
-    }
-    
-    // Animation helper for filling/emptying
-    fillBucket(deltaTime, fillRate = 0.02) {
-        if (this.waterLevel < 1.0) {
-            this.waterLevel += fillRate * deltaTime;
-            if (this.waterLevel >= 1.0) {
-                this.waterLevel = 1.0;
-                this.isEmpty = false;
-            }
-        }
     }
     
     emptyBucket(deltaTime, emptyRate = 0.0005) {
