@@ -6,7 +6,7 @@ import { MyForest } from "./objects/MyForest.js";
 import { MyHeli } from "./objects/MyHeli.js";
 import { MyFire } from "./objects/MyFire.js";
 import { MyLake } from "./objects/MyLake.js";
-
+import { MyQuad } from "./figures/MyQuad.js";
 /**
  * MyScene
  * @constructor
@@ -80,7 +80,7 @@ export class MyScene extends CGFscene {
       this,
       5,    // num of lines
       4,    // num of columns
-      0, 
+      0.1, 
    );
     
     this.showForest = true;
@@ -153,8 +153,11 @@ export class MyScene extends CGFscene {
     if (this.gui.isKeyPressed("KeyL")) {
         this.heli.land();
     }
-    if (this.gui.isKeyPressed("KeyO")) {
+    if (this.gui.isKeyPressed("KeyO") && this.forest.isHeliInForest(this.heli.position.x, this.heli.position.z)) {
         this.heli.throwWater();
+        setInterval(() => {
+            this.forest.fireOn = false;
+        }, 3000); 
     }
   }
 
@@ -266,7 +269,6 @@ export class MyScene extends CGFscene {
     if (this.showHeli){
       this.pushMatrix();
       this.scale(0.3,0.3,0.3);
-      //this.translate(-30, -30, 70);
       this.heli.display(this.lastTime);
       this.popMatrix();  
     }
