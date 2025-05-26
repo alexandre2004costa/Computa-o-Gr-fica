@@ -76,12 +76,12 @@ export class MyScene extends CGFscene {
     );
     
     // Forest
-    this.forest = new MyForest(
+    /*this.forest = new MyForest(
       this,
       5,    // num of lines
       4,    // num of columns
       0.4 
-   );
+   );*/
     
     this.showForest = true;
 
@@ -160,8 +160,15 @@ export class MyScene extends CGFscene {
 
 
   update(t) {
+
+    if (this.lastTime !== 0){
+      const delta = t - this.lastTime;
+      const fps = 1000 / delta;
+      //console.log("FPS: " + fps);
+    } 
+
     this.checkKeys();
-    this.forest.update(t - this.lastTime);
+    //this.forest.update(t - this.lastTime);
     this.heli.update(t - this.lastTime, this.maxBucketHeight);
     this.lastTime = t;
   }
@@ -248,7 +255,7 @@ export class MyScene extends CGFscene {
         this.pushMatrix();
         this.scale(2, 2, 2);
         this.translate(20, -0.5, -5); 
-        this.forest.display();
+        //this.forest.display();
         this.popMatrix();
     }
 
