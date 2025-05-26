@@ -5,8 +5,6 @@ import { MyBuilding } from "./objects/MyBuilding.js";
 import { MyForest } from "./objects/MyForest.js";
 import { MyTerrain } from "./objects/MyTerrain.js";
 import { MyHeli } from "./objects/MyHeli.js";
-import { MyFire } from "./objects/MyFire.js";
-import { MyLake } from "./objects/MyLake.js";
 
 /**
  * MyScene
@@ -41,7 +39,14 @@ export class MyScene extends CGFscene {
 
     this.panoramaTexture = new CGFtexture(this, "images/panoramic1.jpg");
     this.panoram = new MyPanoram(this, this.panoramaTexture);
+
+    this.waveStrength = 0.02;
+    this.waveSpeed = 1.0;
+    this.waterScale = 8.0;
+    this.normalStrength = 0.5;
     this.terrain = new MyTerrain(this);
+    
+
 
     // Fire Station
 
@@ -169,11 +174,14 @@ export class MyScene extends CGFscene {
     } 
 
     this.checkKeys();
-    this.terrain.update(t);
+    this.terrain.update(t- this.lastTime);
     this.forest.update(t - this.lastTime);
     this.heli.update(t - this.lastTime, this.maxBucketHeight);
     this.lastTime = t;
   }
+
+  
+
 
   updateBuildingStyle() {
       if (this.buildingStyle === 'Bricks') {
@@ -234,8 +242,6 @@ export class MyScene extends CGFscene {
     this.translate(-10, 0, 5);  
     this.terrain.display();
     this.popMatrix();
-
-    
 
     
     // Draw the fire station
