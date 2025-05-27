@@ -1,6 +1,7 @@
 import { CGFobject, CGFtexture } from '../../lib/CGF.js';
 import { MyTree } from './MyTree.js';
 import { MyFire } from './MyFire.js';
+import { MyFlower } from './MyFlower.js';
 
 export class MyForest extends CGFobject {
     constructor(scene, numRows, numCols, firePercentage = 0.3) {
@@ -18,6 +19,7 @@ export class MyForest extends CGFobject {
         this.loadSharedTextures();
         this.createTrees();
         this.createFires();
+        this.createFlowers();
     }
     
     loadSharedTextures() {
@@ -110,6 +112,32 @@ export class MyForest extends CGFobject {
         }
     }
     
+    createFlowers() {
+        this.flowers = [];
+        for (let i = 0; i < this.numRows * this.numCols; i++) {
+            const flower = new MyFlower(this.scene, 0.3 + Math.random() * 0.2, 0.08 + Math.random() * 0.04);
+            
+            const colors = [
+                [1.0, 0.4, 0.7],   
+                [0.8, 0.2, 0.5],   
+                [0.7, 0.4, 1.0],   
+                [1.0, 0.6, 0.8],  
+            ];
+            
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+            flower.setPetalColor(...randomColor);
+            
+            const nearestTree = this.trees[Math.floor(Math.random() * this.trees.length)];
+            const x = nearestTree.x + (Math.random() * 2 - 1) * 2; 
+            const z = nearestTree.z + (Math.random() * 2 - 1) * 2;
+            
+            this.flowers.push({
+                flower: flower,
+                position: [x, 1, z]
+            });
+        }
+    }
+    
     shuffleArray(array) {
         for (let i = array.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
@@ -146,6 +174,13 @@ export class MyForest extends CGFobject {
                 fireInfo.fire.display();
                 this.scene.popMatrix();
             }
+        }
+        
+        for (const flowerInfo of this.flowers) {
+            this.scene.pushMatrix();
+            this.scene.translate(...flowerInfo.position);
+            flowerInfo.flower.display();
+            this.scene.popMatrix();
         }
     }
 
