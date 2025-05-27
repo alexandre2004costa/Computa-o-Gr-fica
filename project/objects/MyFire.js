@@ -7,44 +7,46 @@ export class MyFire extends CGFobject {
         this.position = { x, y, z };
         this.intensity = intensity;
         
+        // Criar uma única instância da chama que será reutilizada
+        this.flameGeometry = new MyFlame(this.scene);
+        
         this.initFlames();
         this.initMaterials();
         this.initShaders();
         
         this.startTime = Date.now() / 1000;
     }
-    
 
     initFlames() {
-        this.flames = [];
-        const numFlames = Math.round(10 + this.intensity * 10); 
-        const flameInstance = new MyFlame(this.scene); 
+        // Reduzir o número de chamas e usar arrays fixos para melhor performance
+        const numFlames = Math.round(5 + this.intensity * 5); // Reduzido para metade
+        
+        // Arrays pré-alocados para as configurações
+        this.flameOffsets = new Array(numFlames);
+        this.flameScales = new Array(numFlames);
+        this.flameAnimations = new Array(numFlames);
 
         for (let i = 0; i < numFlames; i++) {
             const angle = (i / numFlames) * 2 * Math.PI;
-            const distanceFromCenter = Math.max(0.8 * Math.random() + 0.5, 0.5);
+            const distanceFromCenter = 0.8 * Math.random() + 0.5;
 
-            const xOffset = Math.cos(angle) * distanceFromCenter;
-            const zOffset = Math.sin(angle) * distanceFromCenter;
+            this.flameOffsets[i] = {
+                x: Math.cos(angle) * distanceFromCenter,
+                y: 0,
+                z: Math.sin(angle) * distanceFromCenter
+            };
 
-            const height = Math.random() * 2.0 + 1.5;
-            const scaleX = 1.0 + Math.random() * 0.3;
-            const scaleZ = 1.0 + Math.random() * 0.3;
+            this.flameScales[i] = {
+                x: 1.0 + Math.random() * 0.3,
+                y: Math.random() * 2.0 + 1.5,
+                z: 1.0 + Math.random() * 0.3
+            };
 
-            const animationSpeed = 2.0 + Math.random() * 2.0;
-            const waveIntensity = 0.2 + Math.random() * 0.2;
-            const phaseOffset = Math.random() * Math.PI * 2;
-
-            this.flames.push({
-                triangle: flameInstance,
-                offset: { x: xOffset, y: 0, z: zOffset },
-                scale: { x: scaleX, y: height, z: scaleZ },
-                animation: {
-                    speed: animationSpeed,
-                    intensity: waveIntensity,
-                    phase: phaseOffset
-                }
-            });
+            this.flameAnimations[i] = {
+                speed: 2.0 + Math.random() * 2.0,
+                intensity: 0.2 + Math.random() * 0.2,
+                phase: Math.random() * Math.PI * 2
+            };
         }
     }
     
@@ -87,20 +89,25 @@ export class MyFire extends CGFobject {
         this.scene.setActiveShader(this.shader);
         this.fireMaterial.apply();
         
-        for (let flame of this.flames) {
+        // Loop otimizado usando os arrays pré-alocados
+        for (let i = 0; i < this.flameOffsets.length; i++) {
             this.scene.pushMatrix();
             
-            this.scene.translate(flame.offset.x, flame.offset.y, flame.offset.z);
-            this.scene.rotate(flame.animation.phase, 0, 1, 0);
-            this.scene.scale(flame.scale.x, flame.scale.y, flame.scale.z);
+            const offset = this.flameOffsets[i];
+            const scale = this.flameScales[i];
+            const anim = this.flameAnimations[i];
+            
+            this.scene.translate(offset.x, offset.y, offset.z);
+            this.scene.rotate(anim.phase, 0, 1, 0);
+            this.scene.scale(scale.x, scale.y, scale.z);
             
             this.shader.setUniformsValues({
-                waveSpeed: flame.animation.speed,
-                waveIntensity: flame.animation.intensity,
-                phaseOffset: flame.animation.phase
+                waveSpeed: anim.speed,
+                waveIntensity: anim.intensity,
+                phaseOffset: anim.phase
             });
             
-            flame.triangle.display();
+            this.flameGeometry.display();
             
             this.scene.popMatrix();
         }
