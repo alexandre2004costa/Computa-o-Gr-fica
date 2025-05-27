@@ -1,48 +1,42 @@
-precision highp float;
-
 attribute vec3 aVertexPosition;
 attribute vec3 aVertexNormal;
 attribute vec2 aTextureCoord;
 
 uniform mat4 uMVMatrix;
 uniform mat4 uPMatrix;
-uniform mat4 uNMatrix;
-
 uniform float timeFactor;
-uniform float waveSpeed;
-uniform float waveIntensity;
-uniform float phaseOffset;
 
 varying vec2 vTextureCoord;
-varying float vHeight;
-varying float vFireIntensity;
-varying float vWaveDisplacement;
+varying float vTimeFactor;
+
+float random(vec2 st) {
+    return fract(sin(dot(st.xy, vec2(12.9898,78.233))) * 43758.5453123);
+}
 
 void main() {
-    vHeight = (aVertexPosition.y + 1.0) * 0.5;
     vec3 position = aVertexPosition;
 
-    float waveAmount = vHeight * waveIntensity;
+    float waveSpeed = 3.0;
+    float waveLength = 6.0;
+    float waveAmplitude = 0.3;
 
-    float xWave = sin(timeFactor * waveSpeed + phaseOffset) * waveAmount;
-    float zWave = cos(timeFactor * waveSpeed * 1.3 + phaseOffset) * waveAmount;
+    float xWave = sin(position.y * waveLength + timeFactor * waveSpeed);
+    float xOffset = waveAmplitude * xWave * (0.2 + position.y);
 
-    xWave += sin(timeFactor * waveSpeed * 2.0 + phaseOffset * 2.0) * waveAmount * 0.5;
-    zWave += cos(timeFactor * waveSpeed * 2.7 + phaseOffset * 1.5) * waveAmount * 0.5;
+    float zWave = cos(position.y * waveLength * 0.8 + timeFactor * waveSpeed * 0.8);
+    float zOffset = 0.2 * zWave * (1.0 - position.y * 0.4);
 
-    if (vHeight > 0.1) {
-        position.x += xWave;
-        position.z += zWave;
+    float yWave = sin(timeFactor * 1.5 + position.x * 3.0) * 0.05;
+    float yOffset = yWave * position.y;
 
-        position.y += sin(timeFactor * waveSpeed * 0.8) * 0.05 * vHeight;
-    }
+    float turbulence = random(vec2(floor(position.y * 8.0), floor(position.x * 4.0)) + timeFactor) * 0.05;
 
-    float waveDisplacement = length(vec2(xWave, zWave));
-    vWaveDisplacement = waveDisplacement;
-
-    vFireIntensity = 0.5 + 0.5 * sin(timeFactor * waveSpeed * 0.7 + vHeight * 10.0);
-
-    vTextureCoord = aTextureCoord;
+    position.x += xOffset + turbulence;
+    position.z += zOffset;
+    position.y += yOffset + turbulence * (1.0 - position.y);
 
     gl_Position = uPMatrix * uMVMatrix * vec4(position, 1.0);
+
+    vTextureCoord = aTextureCoord;
+    vTimeFactor = timeFactor;
 }

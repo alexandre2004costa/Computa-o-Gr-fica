@@ -1,38 +1,43 @@
+#ifdef GL_ES
 precision highp float;
+#endif
 
 varying vec2 vTextureCoord;
-varying float vHeight;
-varying float vFireIntensity;
-varying float vWaveDisplacement;
+varying float vTimeFactor;
 
-uniform float timeFactor;
-uniform vec4 baseColor;
+uniform float intensity;
+
+vec3 palette( in float t, in vec3 a, in vec3 b, in vec3 c, in vec3 d )
+{
+    return a + b*cos( 6.283185*(c*t+d) );
+}
 
 void main() {
-    vec3 color;
+    // Fire palette parameters - adjusted for more dramatic fire effect
+    vec3 a = vec3(0.5, 0.0, 0.0);    // base color (more red)
+    vec3 b = vec3(0.8, 0.3, 0.0);    // color variation
+    vec3 c = vec3(0.9, 0.5, 0.0);    // color frequency
+    vec3 d = vec3(0.0, 0.2, 0.4);    // color phase
 
-    if (vHeight < 0.2) {
-        color = mix(vec3(1.0, 0.95, 0.7), vec3(1.0, 0.9, 0.3), vHeight / 0.2);
-    } else if (vHeight < 0.4) {
-        color = mix(vec3(1.0, 0.9, 0.3), vec3(1.0, 0.6, 0.1), (vHeight - 0.2) / 0.2);
-    } else if (vHeight < 0.7) {
-        color = mix(vec3(1.0, 0.6, 0.1), vec3(0.9, 0.2, 0.0), (vHeight - 0.4) / 0.3);
-    } else {
-        color = mix(vec3(0.9, 0.2, 0.0), vec3(1.0, 0.8, 0.0), (vHeight - 0.7) / 0.3);
-    }
-
-    float flicker = 0.8 + 0.2 * sin(timeFactor * 20.0 + vHeight * 25.0 + vWaveDisplacement * 10.0);
-    color *= flicker;
-
-    vec3 dynamicColorOffset = vec3(vWaveDisplacement * 0.5, vWaveDisplacement * 0.3, 0.0);
-    color = clamp(color + dynamicColorOffset, 0.0, 1.0);
-
-    color *= 0.8 + vFireIntensity * 0.4;
-
-    float alpha = 1.0;
-    if (vHeight > 0.8) {
-        alpha = 1.0 - (vHeight - 0.8) / 0.2;
-    }
-
-    gl_FragColor = vec4(color, alpha);
+    // Create better animated noise pattern
+    float noise = fract(sin(dot(vTextureCoord.xy + vTimeFactor * 0.2, 
+                              vec2(12.9898, 78.233))) * 43758.5453);
+    
+    // Add vertical gradient
+    float gradient = 1.0 - vTextureCoord.y;
+    noise = noise * gradient;
+    
+    // Use palette function to generate fire colors
+    vec3 fireColor = palette(noise, a, b, c, d);
+    
+    // Enhance fire effect
+    fireColor = pow(fireColor, vec3(1.2)) * vec3(1.5, 0.8, 0.3);
+    
+    // Fade out at the top
+    float alpha = smoothstep(1.0, 0.0, vTextureCoord.y);
+    
+    // Apply intensity and alpha
+    vec4 finalColor = vec4(fireColor, alpha) * intensity;
+    
+    gl_FragColor = finalColor;
 }

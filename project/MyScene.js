@@ -5,7 +5,6 @@ import { MyBuilding } from "./objects/MyBuilding.js";
 import { MyForest } from "./objects/MyForest.js";
 import { MyTerrain } from "./objects/MyTerrain.js";
 import { MyHeli } from "./objects/MyHeli.js";
-// import { MyFlame } from "./objects/MyFlame.js";
 
 /**
  * MyScene
@@ -86,13 +85,11 @@ export class MyScene extends CGFscene {
       this,
       5,    // num of lines
       4,    // num of columns
-      0.2, 
+      0.1, 
    );
     
     this.showForest = true;
 
-    
-    //this.flame = new MyFlame(this);
 
     //Background color
     this.showGrass = true;
@@ -181,7 +178,6 @@ export class MyScene extends CGFscene {
 
     this.checkKeys();
     this.terrain.update(t- this.lastTime);
-    //this.flame.update(t - this.lastTime);
     this.forest.update(t - this.lastTime);
     this.heli.update(t - this.lastTime, this.maxBucketHeight);
     this.lastTime = t;
@@ -271,21 +267,12 @@ export class MyScene extends CGFscene {
         this.popMatrix();
     }
 
-    /*
-
-    if (this.showLake) {
-        this.lake.display();
-    }
-        */
-
     if (this.showHeli){
       this.pushMatrix();
       this.scale(0.3,0.3,0.3);
       this.heli.display(this.lastTime);
       this.popMatrix();  
     }
-
-    //this.flame.display();
     
    
   }

@@ -1,29 +1,47 @@
-import { CGFobject, CGFshader } from '../../lib/CGF.js';
-import { MyPlane } from '../figures/MyPlane.js';
+import { CGFobject, CGFshader, CGFappearance } from '../../lib/CGF.js';
+import { MyFireStrip } from '../figures/MyFireStrip.js';
 
 export class MyFlame extends CGFobject {
-    constructor(scene) {
+    constructor(scene, x = 0, y = 0, z = 0, intensity = 1.0) {
         super(scene);
+        this.position = { x, y, z };
+        this.intensity = intensity;
 
-        this.plane = new MyPlane(scene, 10); // subdivisões suficientes para distorção
+        this.strip = new MyFireStrip(this.scene, 1.0, 2.0, 30);
 
-        this.shader = new CGFshader(scene.gl, "shaders/flame.vert", "shaders/flame.frag");
-        this.shader.setUniformsValues({ timeFactor: 0.0 }); // Mudado de 'time' para 'timeFactor'
+        this.initMaterials();
+        this.initShaders();
+    }
+
+    initMaterials() {
+        this.fireMaterial = new CGFappearance(this.scene);
+        this.fireMaterial.setAmbient(1.0, 1.0, 1.0, 1.0);
+        this.fireMaterial.setDiffuse(0.0, 0.0, 0.0, 1.0);
+        this.fireMaterial.setSpecular(0.0, 0.0, 0.0, 1.0);
+        this.fireMaterial.setEmission(1.0, 1.0, 1.0, 1.0);
+    }
+
+    initShaders() {
+        this.shader = new CGFshader(this.scene.gl, "shaders/fire.vert", "shaders/fire.frag");
+        this.shader.setUniformsValues({
+            timeFactor: 0,
+            intensity: this.intensity
+        });
     }
 
     update(t) {
-        this.shader.setUniformsValues({ timeFactor: t / 1000.0 }); // Mudado de 'time' para 'timeFactor'
+        this.shader.setUniformsValues({
+            timeFactor: t ,
+        });
     }
 
     display() {
-        this.scene.setActiveShader(this.shader);
-        
         this.scene.pushMatrix();
-        this.scene.translate(0, 0.5, 0); // levantar a chama do chão
-        this.scene.scale(1, 2, 1);       
-        this.plane.display();
-        this.scene.popMatrix();
-
+        this.scene.translate(this.position.x, this.position.y, this.position.z);
+        this.scene.setActiveShader(this.shader);
+        this.fireMaterial.apply();
+        this.strip.display();
         this.scene.setActiveShader(this.scene.defaultShader);
+        this.scene.popMatrix();
     }
 }

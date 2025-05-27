@@ -95,21 +95,22 @@ export class MyForest extends CGFobject {
         for (const index of fireIndices) {
             const treeInfo = this.trees[index];
             treeInfo.onFire = true;
-            const numFires = Math.floor(this.randomInRange(1, 3));
+            const numFires = Math.floor(this.randomInRange(2, 4)); // Increased number of triangles for better coverage
             
             for (let i = 0; i < numFires; i++) {
-                const fireOffsetX = this.randomInRange(-0.7, 0.7);
-                const fireOffsetZ = this.randomInRange(-0.7, 0.7);
-                const fireHeight = 0;
-                const fireScale = this.randomInRange(0.4, 0.7);
-                const intensity = this.randomInRange(0.4, 1.0);
+                const fireOffsetX = this.randomInRange(-0.5, 0.5);
+                const fireOffsetZ = this.randomInRange(-0.5, 0.5);
+                const fireHeight = this.randomInRange(0.5, 2.0); // Varied heights for more natural look
+                const fireScale = this.randomInRange(0.3, 0.6); // Adjusted scale for triangles
+                const intensity = this.randomInRange(0.6, 1.0); // Increased minimum intensity
                 
                 this.fires.push({
                     x: treeInfo.x + fireOffsetX,
                     y: fireHeight,
                     z: treeInfo.z + fireOffsetZ,
                     scale: fireScale,
-                    intensity: intensity
+                    intensity: intensity,
+                    rotation: Math.random() * Math.PI * 2 // Add rotation for variety
                 });
             }
         }
@@ -155,7 +156,7 @@ export class MyForest extends CGFobject {
     }
     
     update(t) {
-        this.baseFire.update(t);
+        this.baseFire.update(t); // Update fire shader time factor
     }
     
     display() {
@@ -191,11 +192,26 @@ export class MyForest extends CGFobject {
             for (const fireInfo of this.fires) {
                 this.scene.pushMatrix();
                 this.scene.translate(fireInfo.x, fireInfo.y, fireInfo.z);
-                this.scene.scale(fireInfo.scale, fireInfo.scale, fireInfo.scale);
                 
+                // Apply individual rotation for each fire
+                this.scene.rotate(fireInfo.rotation, 0, 1, 0);
+                
+                // Scale differently in height for better flame shape
+                this.scene.scale(
+                    fireInfo.scale, 
+                    fireInfo.scale * 1.5, // Higher vertical scale
+                    fireInfo.scale
+                );
+                
+                // Update fire properties
+                this.baseFire.position = { 
+                    x: fireInfo.x, 
+                    y: fireInfo.y, 
+                    z: fireInfo.z 
+                };
                 this.baseFire.intensity = fireInfo.intensity;
-                this.baseFire.initMaterials();
                 
+                // Display the fire
                 this.baseFire.display();
                 this.scene.popMatrix();
             }
