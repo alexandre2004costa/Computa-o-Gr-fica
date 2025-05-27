@@ -17,6 +17,7 @@ export class MyForest extends CGFobject {
         this.fireOn = true;
 
         this.loadSharedTextures();
+        this.createSharedGeometries(); 
         this.createTrees();
         this.createFires();
         this.createFlowers();
@@ -34,6 +35,14 @@ export class MyForest extends CGFobject {
             new CGFtexture(this.scene, "images/foliage3.jpg")
         ];
     }
+
+    createSharedGeometries() {
+        this.baseTree = new MyTree(this.scene, 0.3, 4, 0, 'X', [0.4, 0.8, 0.4]);
+        
+        this.baseFire = new MyFire(this.scene, 0, 0, 0, 1.0);
+        
+        this.baseFlower = new MyFlower(this.scene, 0.4, 0.1);
+    }
     
     createTrees() {
         this.trees = [];
@@ -49,29 +58,26 @@ export class MyForest extends CGFobject {
                     greenBase,
                     greenBase * 0.4
                 ];
+                
                 const offsetX = this.randomInRange(-0.3, 0.3) * this.rowSpacing;
                 const offsetZ = this.randomInRange(-0.3, 0.3) * this.colSpacing;
                 const posX = row * this.rowSpacing - this.width/2 + this.rowSpacing/2 + offsetX;
                 const posZ = col * this.colSpacing - this.depth/2 + this.colSpacing/2 + offsetZ;
                 
-                const tree = new MyTree(
-                    this.scene,
-                    trunkRadius,
-                    treeHeight,
-                    tiltAngle,
-                    tiltAxis,
-                    foliageColor
-                );
-                
-                tree.trunkTexture = this.trunkTextures[Math.floor(Math.random() * this.trunkTextures.length)];
-                tree.foliageTexture = this.foliageTextures[Math.floor(Math.random() * this.foliageTextures.length)];
-                tree.initMaterials();
+                const trunkTextureIndex = Math.floor(Math.random() * this.trunkTextures.length);
+                const foliageTextureIndex = Math.floor(Math.random() * this.foliageTextures.length);
                 
                 this.trees.push({
-                    tree: tree,
                     x: posX,
                     z: posZ,
                     height: treeHeight,
+                    trunkRadius: trunkRadius,
+                    treeHeight: treeHeight,
+                    tiltAngle: tiltAngle * Math.PI / 180,
+                    tiltAxis: tiltAxis,
+                    foliageColor: foliageColor,
+                    trunkTextureIndex: trunkTextureIndex,
+                    foliageTextureIndex: foliageTextureIndex,
                     onFire: false
                 });
             }
@@ -96,17 +102,14 @@ export class MyForest extends CGFobject {
                 const fireOffsetZ = this.randomInRange(-0.7, 0.7);
                 const fireHeight = 0;
                 const fireScale = this.randomInRange(0.4, 0.7);
-                
-                const fire = new MyFire(
-                    this.scene, 
-                    treeInfo.x + fireOffsetX, 
-                    fireHeight, 
-                    treeInfo.z + fireOffsetZ
-                );
+                const intensity = this.randomInRange(0.4, 1.0);
                 
                 this.fires.push({
-                    fire: fire,
-                    scale: fireScale
+                    x: treeInfo.x + fireOffsetX,
+                    y: fireHeight,
+                    z: treeInfo.z + fireOffsetZ,
+                    scale: fireScale,
+                    intensity: intensity
                 });
             }
         }
@@ -114,26 +117,27 @@ export class MyForest extends CGFobject {
     
     createFlowers() {
         this.flowers = [];
+        const colors = [
+            [1.0, 0.4, 0.7],   
+            [0.8, 0.2, 0.5],   
+            [0.7, 0.4, 1.0],   
+            [1.0, 0.6, 0.8],  
+        ];
+        
         for (let i = 0; i < this.numRows * this.numCols; i++) {
-            const flower = new MyFlower(this.scene, 0.3 + Math.random() * 0.2, 0.08 + Math.random() * 0.04);
-            
-            const colors = [
-                [1.0, 0.4, 0.7],   
-                [0.8, 0.2, 0.5],   
-                [0.7, 0.4, 1.0],   
-                [1.0, 0.6, 0.8],  
-            ];
-            
+            const stemHeight = 0.3 + Math.random() * 0.2;
+            const petalSize = 0.08 + Math.random() * 0.04;
             const randomColor = colors[Math.floor(Math.random() * colors.length)];
-            flower.setPetalColor(...randomColor);
             
             const nearestTree = this.trees[Math.floor(Math.random() * this.trees.length)];
             const x = nearestTree.x + (Math.random() * 2 - 1) * 2; 
             const z = nearestTree.z + (Math.random() * 2 - 1) * 2;
             
             this.flowers.push({
-                flower: flower,
-                position: [x, 1, z]
+                position: [x, 1, z],
+                stemHeight: stemHeight,
+                petalSize: petalSize,
+                color: randomColor
             });
         }
     }
@@ -151,27 +155,48 @@ export class MyForest extends CGFobject {
     }
     
     update(t) {
-        for (const fireInfo of this.fires) {
-            fireInfo.fire.update(t);
-        }
+        this.baseFire.update(t);
     }
     
     display() {
         for (const treeInfo of this.trees) {
             this.scene.pushMatrix();
             this.scene.translate(treeInfo.x, 0, treeInfo.z);
-            treeInfo.tree.display();
+            
+            if (treeInfo.tiltAngle !== 0) {
+                if (treeInfo.tiltAxis === 'X') {
+                    this.scene.rotate(treeInfo.tiltAngle, 1, 0, 0);
+                } else if (treeInfo.tiltAxis === 'Z') {
+                    this.scene.rotate(treeInfo.tiltAngle, 0, 0, 1);
+                }
+            }
+            
+            this.baseTree.updateProperties(
+                treeInfo.trunkRadius,
+                treeInfo.treeHeight,
+                treeInfo.tiltAngle,
+                treeInfo.tiltAxis,
+                treeInfo.foliageColor
+            );
+            
+            this.baseTree.trunkTexture = this.trunkTextures[treeInfo.trunkTextureIndex];
+            this.baseTree.foliageTexture = this.foliageTextures[treeInfo.foliageTextureIndex];
+            this.baseTree.initMaterials();
+            
+            this.baseTree.display();
             this.scene.popMatrix();
         }
         
         if (this.fireOn) {
             for (const fireInfo of this.fires) {
                 this.scene.pushMatrix();
-                const firePos = fireInfo.fire.position;
-                this.scene.translate(firePos.x, firePos.y, firePos.z);
+                this.scene.translate(fireInfo.x, fireInfo.y, fireInfo.z);
                 this.scene.scale(fireInfo.scale, fireInfo.scale, fireInfo.scale);
-                this.scene.translate(-firePos.x, -firePos.y, -firePos.z);
-                fireInfo.fire.display();
+                
+                this.baseFire.intensity = fireInfo.intensity;
+                this.baseFire.initMaterials();
+                
+                this.baseFire.display();
                 this.scene.popMatrix();
             }
         }
@@ -179,7 +204,13 @@ export class MyForest extends CGFobject {
         for (const flowerInfo of this.flowers) {
             this.scene.pushMatrix();
             this.scene.translate(...flowerInfo.position);
-            flowerInfo.flower.display();
+            
+            this.baseFlower.updateProperties(1.0, 0.02);
+            this.baseFlower.stemHeight = flowerInfo.stemHeight;
+            this.baseFlower.petalSize = flowerInfo.petalSize;
+            this.baseFlower.setPetalColor(...flowerInfo.color);
+            
+            this.baseFlower.display();
             this.scene.popMatrix();
         }
     }

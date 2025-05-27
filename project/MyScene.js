@@ -86,7 +86,7 @@ export class MyScene extends CGFscene {
       this,
       5,    // num of lines
       4,    // num of columns
-      0.1, 
+      0.2, 
    );
     
     this.showForest = true;
