@@ -13,7 +13,8 @@ export class MyForest extends CGFobject {
         this.rowSpacing = this.width / this.numRows;
         this.colSpacing = this.depth / this.numCols;
         this.firePercentage = firePercentage;
-        
+        this.fireOn = true;
+
         this.loadSharedTextures();
         this.createTrees();
         this.createFires();
@@ -135,14 +136,21 @@ export class MyForest extends CGFobject {
             this.scene.popMatrix();
         }
         
-        for (const fireInfo of this.fires) {
-            this.scene.pushMatrix();
-            const firePos = fireInfo.fire.position;
-            this.scene.translate(firePos.x, firePos.y, firePos.z);
-            this.scene.scale(fireInfo.scale, fireInfo.scale, fireInfo.scale);
-            this.scene.translate(-firePos.x, -firePos.y, -firePos.z);
-            fireInfo.fire.display();
-            this.scene.popMatrix();
+        if (this.fireOn) {
+            for (const fireInfo of this.fires) {
+                this.scene.pushMatrix();
+                const firePos = fireInfo.fire.position;
+                this.scene.translate(firePos.x, firePos.y, firePos.z);
+                this.scene.scale(fireInfo.scale, fireInfo.scale, fireInfo.scale);
+                this.scene.translate(-firePos.x, -firePos.y, -firePos.z);
+                fireInfo.fire.display();
+                this.scene.popMatrix();
+            }
         }
+    }
+
+    isHeliInForest(heliX, heliZ) {
+        return heliX >= 77 && heliX <= 186 && 
+            heliZ >= -78 && heliZ <= 18;
     }
 }

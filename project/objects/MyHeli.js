@@ -5,6 +5,7 @@ import { MyRotor } from './MyRotor.js';
 import { MyLandingBase } from './MyLandingBase.js';
 import { MyUnitCubeQuad } from '../figures/MyUnitCubeQuad.js';
 import { MyCabin } from './MyCabin.js';
+import { MyWaterSystem } from './MyWaterSystem.js';
 
 export class MyHeli extends CGFobject {
     constructor(scene, x_pos, y_pos, z_pos, orientation, x_vel, z_vel) {
@@ -98,6 +99,7 @@ export class MyHeli extends CGFobject {
             }
         };
 
+            
         this.initComponents(this.scene);
     }
 
@@ -156,6 +158,9 @@ export class MyHeli extends CGFobject {
         this.landingBase = new MyLandingBase(scene, this.width * 0.7, this.height/3, this.bucketEmptyMaterial, this.bucketFullMaterial);
         
         this.light = new MySphere(scene, { radius: 0.3, slices: 16, stacks: 16 });
+
+        this.waterSystem = new MyWaterSystem(this.scene);
+        this.waterSystem.setGroundLevel(0);
     }
 
     initMaterials(scene) {
@@ -183,18 +188,6 @@ export class MyHeli extends CGFobject {
         this.rotorMaterial.setShininess(30);
         this.rotorMaterial.loadTexture('images/rotor.png');
         this.rotorMaterial.setTextureWrap('REPEAT', 'REPEAT');
-
-        this.bucketEmptyMaterial = new CGFappearance(scene);
-        this.bucketEmptyMaterial.setAmbient(0.2, 0.2, 0.2, 1);
-        this.bucketEmptyMaterial.setDiffuse(0.8, 0.8, 0.8, 1); 
-        this.bucketEmptyMaterial.setSpecular(0.4, 0.4, 0.4, 1);
-        this.bucketEmptyMaterial.setShininess(10);
-
-        this.bucketFullMaterial = new CGFappearance(scene);
-        this.bucketFullMaterial.setAmbient(0.2, 0.2, 0.4, 1); 
-        this.bucketFullMaterial.setDiffuse(0.2, 0.4, 0.8, 1);
-        this.bucketFullMaterial.setSpecular(0.3, 0.3, 0.5, 1); 
-        this.bucketFullMaterial.setShininess(20);
 
         this.lightMaterial = new CGFappearance(scene);
         this.lightMaterial.setAmbient(0.1, 0.1, 0.1, 1);
@@ -345,11 +338,31 @@ export class MyHeli extends CGFobject {
             this.scene.popMatrix();
         }
 
+        
         this.scene.popMatrix();
+        this.waterSystem.display();
     }
 
     update(t, maxBucketHeight) {
         this.landingBase.maxBucketHeight = this.landingBase.height * maxBucketHeight;
+        this.waterSystem.update(t);
+
+        if (this.isReleasingWater && this.waterSystem.isActive) {
+            this.landingBase.bucket.emptyBucket(t);
+            const bucketWorldPos = {
+                x: this.position.x,
+                y: this.position.y - this.landingBase.bucketHeight * 1.6,
+                z: this.position.z 
+            };
+            this.waterSystem.setSource(
+                bucketWorldPos.x, 
+                bucketWorldPos.y, 
+                bucketWorldPos.z,
+                this.velocity.x * 0.5,
+                this.velocity.z * 0.5
+            );
+        }
+
 
         // Update rotors
         if (this.rotorsActive) {
@@ -458,7 +471,7 @@ export class MyHeli extends CGFobject {
             Math.pow(this.position.z - this.scene.lakePosition.z, 2)
         );
 
-        if (distanceToLake <= this.scene.lakeRadius && this.landingBase.emptyBucket && !this.movingToHeliport) {
+        if (distanceToLake <= this.scene.lakeRadius && this.landingBase.bucket.isEmpty && !this.movingToHeliport) {
             this.descendOverLake();
         } else {
             this.moveToHeliport();
@@ -471,7 +484,8 @@ export class MyHeli extends CGFobject {
             this.position.y -= 0.5; 
         } else {
             this.currentState = this.states.WATER_LOADING;
-            this.landingBase.emptyBucket = false;
+            this.landingBase.bucket.isEmpty = false;
+            this.landingBase.bucket.setWaterLevel(1); // Fill the bucket
             this.position.y = this.scene.lakePosition.y + this.landingBase.bucketHeight + this.landingBase.bucketObjectHeight + 0.1; 
             this.rotorsActive = false;
         }
@@ -544,11 +558,28 @@ export class MyHeli extends CGFobject {
         this.currentState = this.states.LANDED;
         this.rotorsActive = false;
         this.landingBase.showBucket = false;
+        this.waterSystem.clear();
+        this.isReleasingWater = false;
     }
 
     throwWater() {
-    if (!this.landingBase.emptyBucket && !this.isReleasingWater) {
+    if (!this.landingBase.bucket.isEmpty && !this.isReleasingWater) {
+        
         this.isReleasingWater = true;
+
+        const bucketWorldPos = {
+            x: this.position.x,
+            y: this.position.y - this.landingBase.bucketHeight * 1.6,
+            z: this.position.z 
+        };
+
+        this.waterSystem.setSource(
+            bucketWorldPos.x, 
+            bucketWorldPos.y, 
+            bucketWorldPos.z,
+            this.velocity.x * 0.5, 
+            this.velocity.z * 0.5
+        );
 
         const rotationStep = Math.PI / 180; 
         const interval = 10;
@@ -556,15 +587,18 @@ export class MyHeli extends CGFobject {
 
         let steps = 0;
 
-
         const rotateBucketForward = setInterval(() => {
             if (steps < totalSteps) {
                 this.landingBase.bucketRotation += rotationStep;
                 steps++;
+                
+                if (steps === Math.floor(totalSteps * 0.3) && !this.waterSystem.isActive) {
+                    console.log("Starting water flow...");
+                    this.waterSystem.startWaterFlow(2000); 
+                }
+                
             } else {
                 clearInterval(rotateBucketForward);
-                this.landingBase.emptyBucket = true; 
-
                 steps = 0;
                 const rotateBucketBackward = setInterval(() => {
                     if (steps < totalSteps) {
@@ -573,13 +607,16 @@ export class MyHeli extends CGFobject {
                     } else {
                         clearInterval(rotateBucketBackward);
                         this.landingBase.bucketRotation = 0; 
-                        this.isReleasingWater = false; 
+                        this.isReleasingWater = false;
+                        this.landingBase.bucket.isEmpty = true; 
                     }
                 }, interval);
             }
+    
         }, interval);
     } else {
         console.log("Bucket is empty or already releasing water.");
     }
-}
+    
+    }
 }

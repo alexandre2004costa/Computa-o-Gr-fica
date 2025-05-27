@@ -18,13 +18,13 @@ export class MyTerrain extends CGFobject {
             waterSampler: 1,
             maskSampler: 2,
             waterMapSampler: 3,
-            time: 0.0
+            timeFactor: 0.0
         });
     }
 
     update(t) {
         this.shader.setUniformsValues({
-            time: t / 1000.0
+            timeFactor: t / 100.0
         });
     }
 

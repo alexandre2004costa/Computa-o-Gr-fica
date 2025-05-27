@@ -1,14 +1,12 @@
 import { CGFobject, CGFappearance } from '../../lib/CGF.js';
 import { MyCone } from '../figures/MyCone.js';
+import { MyBucket } from './MyBucket.js';
 
 export class MyLandingBase extends CGFobject {
-    constructor(scene, width, height, bucketEmptyMaterial, bucketFullMaterial) {
+    constructor(scene, width, height) {
         super(scene);
         this.width = width;
-        this.bucketEmptyMaterial = bucketEmptyMaterial;
-        this.bucketFullMaterial = bucketFullMaterial;
         this.showBucket = false;
-        this.emptyBucket = true;
         this.bucketRotation = 0;
         this.isReleasingWater = false;
         this.height = height;
@@ -16,12 +14,11 @@ export class MyLandingBase extends CGFobject {
 
         this.bucketHeight = -this.width * 0.5;
         this.scale = this.bucketHeight * 0.5;
-        this.bucketObjectHeight = this.width * 1.5;
+        this.bucketObjectHeight = this.width * 1;
         
-        this.bucket = new MyCone(scene, 16, 
-            this.width * 0.7, 
-            this.width * 0.6, 
-            true, true, this.bucketObjectHeight);
+        this.bucket = new MyBucket(scene, width, height);
+        this.bucket.isEmpty = false,
+        this.bucket.setWaterLevel(1);
 
         this.bucketConnector = new MyCone(scene, 20, this.width * 0.03, this.width * 0.03, false, false);
         this.leg = new MyCone(scene, 8, width * 0.05, width * 0.05, true, true);
@@ -99,11 +96,6 @@ export class MyLandingBase extends CGFobject {
             this.scene.translate(0, -this.bucketHeight, 0);
             this.scene.rotate(Math.PI, 1, 0, 0);
             this.scene.rotate(this.bucketRotation, 1, 0, 0); 
-            if (this.emptyBucket) {
-                this.bucketEmptyMaterial.apply();
-            } else {
-                this.bucketFullMaterial.apply();
-            }
             this.bucket.display();
             this.scene.popMatrix();
         }

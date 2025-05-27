@@ -1,18 +1,35 @@
 attribute vec3 aVertexPosition;
 attribute vec2 aTextureCoord;
-attribute vec3 aVertexNormal;
 
 uniform mat4 uMVMatrix;
 uniform mat4 uPMatrix;
-uniform mat4 uNMatrix;
 
 varying vec2 vTextureCoord;
-varying vec3 vNormal;
+
+
+uniform sampler2D waterSampler;
+uniform sampler2D maskSampler;
+uniform float timeFactor;
 
 void main() {
-    vec3 position = aVertexPosition;
-    
-    gl_Position = uPMatrix * uMVMatrix * vec4(position, 1.0);
     vTextureCoord = aTextureCoord;
-    vNormal = vec3(uNMatrix * vec4(aVertexNormal, 0.0));
+    vec4 maskColor = texture2D(maskSampler, vTextureCoord);
+    float mask = maskColor.r;
+    
+    float frequency = 10.0;
+    float amplitude = 2.0;
+    float speed = 0.8;
+
+    float wave = sin((-aTextureCoord.x + timeFactor * speed) * frequency)
+               * cos((aTextureCoord.y + timeFactor * speed) * frequency);
+
+    vec3 wavePosition = aVertexPosition + vec3(0.0, 0.0, wave * amplitude);
+
+    gl_Position = uPMatrix * uMVMatrix * vec4(wavePosition, 1.0);
+
+    if (mask > 0.5) {
+        gl_Position = uPMatrix * uMVMatrix * vec4(aVertexPosition, 1.0);
+    } else {
+        gl_Position = uPMatrix * uMVMatrix * vec4(wavePosition, 1.0);
+    }
 }

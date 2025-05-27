@@ -6,18 +6,20 @@ uniform mat4 uMVMatrix;
 uniform mat4 uPMatrix;
 uniform mat4 uNMatrix;
 uniform float timeFactor;
-
+uniform sampler2D waterMap;
 varying vec2 vTextureCoord;
-uniform sampler2D uSampler2;
 
 void main() {
-    vec3 offset = vec3(0.0, 0.0, 0.0);
-    vTextureCoord = aTextureCoord;
-    vec2 waveDirection = vec2(1.0, 1.0);
-    vec2 scrollingCoord = vTextureCoord + waveDirection * timeFactor * 0.02;
-    vec4 filter = texture2D(uSampler2, scrollingCoord);
-    float filterIntensity = filter.b;
-    float smoothWave = 1.0 / (1.0 + exp(-10.0 * (filterIntensity - 0.3)));
-    offset = aVertexNormal * 0.025 * smoothWave;
-    gl_Position = uPMatrix * uMVMatrix * vec4(aVertexPosition + offset, 1.0);
+	vTextureCoord = aTextureCoord;
+	vec3 offset = aVertexNormal * 0.1 * texture2D(waterMap, vTextureCoord + vec2(0.1*timeFactor, 0.1*timeFactor)).b;
+	vec3 finalPosition = aVertexPosition + offset;
+	if(finalPosition.z > 0.08){
+		finalPosition.z = 0.08;
+	}
+
+	if(finalPosition.z < 0.07){
+		finalPosition.z = 0.07;
+	}
+	
+	gl_Position = uPMatrix * uMVMatrix * vec4(finalPosition, 1.0);
 }
