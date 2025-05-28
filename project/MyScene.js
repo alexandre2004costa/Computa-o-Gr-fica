@@ -85,7 +85,7 @@ export class MyScene extends CGFscene {
       this,
       5,    // num of lines
       4,    // num of columns
-      0.1, 
+      0.2, 
    );
     
     this.showForest = true;
@@ -116,7 +116,6 @@ export class MyScene extends CGFscene {
     this.heli = new MyHeli(this, this.heliPortPosition.x, this.heliPortPosition.y, this.heliPortPosition.z, 0, 0, 0, 1, 1, 1);
     this.speedFactor = 1.0;
 
-    //this.lake = new MyLake(this, this.lakeRadius, this.lakePosition.x, this.lakePosition.y, this.lakePosition.z, 'textures/water.jpg');
     this.showLake = true;
     this.showHeli = true;
     this.maxBucketHeight = 5;
