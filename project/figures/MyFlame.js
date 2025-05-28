@@ -1,39 +1,60 @@
 import { CGFobject } from '../../lib/CGF.js';
-import { MyCone } from './MyCone.js';
 
 export class MyFlame extends CGFobject {
-    constructor(scene) {
+    constructor(scene, slices = 12, stacks = 8) {
         super(scene);
-
-        this.centralCone = new MyCone(scene, 8, 1.0, 0.1, false, false, 1.5); 
-        this.leftCone = new MyCone(scene, 8, 0.8, 0.1, false, false, 1.0);    
-        this.rightCone = new MyCone(scene, 8, 0.8, 0.3, false, false, 1.0);   
-        
+        this.slices = slices;
+        this.stacks = stacks;
+        this.initBuffers();
     }
 
-    display() {
-        const s = this.scene;
+    initBuffers() {
+        this.vertices = [];
+        this.indices = [];
+        this.normals = [];
+        this.texCoords = [];
 
-        s.pushMatrix();
-        s.translate(0, 0, 0);
-        s.setAmbient(1.0, 1.0, 0.0, 1.0); 
-        this.centralCone.display();
-        s.popMatrix();
+        const deltaAlpha = 2 * Math.PI / this.slices;
+        const deltaHeight = 1.0 / this.stacks;
 
-        s.pushMatrix();
-        s.translate(-0.25, 0.3, 0);
-        s.rotate(Math.PI / 6, 0, 0, 1); 
-        s.setAmbient(1.0, 0.5, 0.0, 1.0); 
-        this.leftCone.display();
-        s.popMatrix();
+        for (let stack = 0; stack <= this.stacks; stack++) {
+            const h = stack * deltaHeight;
+            const radius = h * (1 - h) * 4;
+            
+            for (let slice = 0; slice <= this.slices; slice++) {
+                const alpha = slice * deltaAlpha;
+                
+                const x = radius * Math.cos(alpha);
+                const z = radius * Math.sin(alpha);
+                const y = h * 3; 
+                
+                this.vertices.push(x, y, z);
+                
+                const nx = Math.cos(alpha);
+                const nz = Math.sin(alpha);
+                const ny = 0.5; 
+                
+                const norm = Math.sqrt(nx*nx + ny*ny + nz*nz);
+                this.normals.push(nx/norm, ny/norm, nz/norm);
+                
+                this.texCoords.push(slice / this.slices, 1 - h);
+            }
+        }
 
-        s.pushMatrix();
-        s.translate(0.25, 0.3, 0);
-        s.rotate(-Math.PI / 6, 0, 0, 1); 
-        s.setAmbient(1.0, 0.3, 0.0, 1.0); 
-        this.rightCone.display();
-        s.popMatrix();
+        for (let stack = 0; stack < this.stacks; stack++) {
+            for (let slice = 0; slice < this.slices; slice++) {
+                const a = stack * (this.slices + 1) + slice;
+                const b = stack * (this.slices + 1) + slice + 1;
+                const c = (stack + 1) * (this.slices + 1) + slice;
+                const d = (stack + 1) * (this.slices + 1) + slice + 1;
+                
+                this.indices.push(a, c, b);
+                this.indices.push(b, c, d);
+            }
+        }
 
+        this.primitiveType = this.scene.gl.TRIANGLES;
+        this.initGLBuffers();
     }
 }
 

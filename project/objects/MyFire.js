@@ -7,13 +7,14 @@ export class MyFire extends CGFobject {
         this.position = { x, y, z };
         this.intensity = intensity;
         
-        this.flameGeometry = new MyFlame(this.scene);
+        this.flameGeometry = new MyFlame(this.scene, 16, 10);
         
         this.initFlames();
         this.initMaterials();
         this.initShaders();
         
         this.startTime = Date.now() / 1000;
+        this.lastTime = this.startTime;
     }
 
     initFlames() {
@@ -73,9 +74,19 @@ export class MyFire extends CGFobject {
     
  
     update(t) {
+        const currentTime = Date.now() / 1000;
+        const deltaTime = currentTime - this.lastTime;
+        this.lastTime = currentTime;
+        
         this.shader.setUniformsValues({ 
             timeFactor: t 
         });
+        
+        if (Math.random() < 0.02) {  
+            const flameIndex = Math.floor(Math.random() * this.flameOffsets.length);
+            this.flameAnimations[flameIndex].speed = 2.0 + Math.random() * 2.0;
+            this.flameAnimations[flameIndex].intensity = 0.2 + Math.random() * 0.3;
+        }
     }
     
 
