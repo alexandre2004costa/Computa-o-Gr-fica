@@ -1,13 +1,13 @@
 import { CGFobject, CGFshader, CGFappearance } from '../../lib/CGF.js';
-import { MyFireStrip } from '../figures/MyFireStrip.js';
+import { MyFlameStrip } from '../figures/MyFlameStrip.js';
 
-export class MyFlame extends CGFobject {
+export class MyTreeFlame extends CGFobject {
     constructor(scene, x = 0, y = 0, z = 0, intensity = 1.0) {
         super(scene);
         this.position = { x, y, z };
         this.intensity = intensity;
 
-        this.strip = new MyFireStrip(this.scene, 1.0, 2.0, 30);
+        this.strip = new MyFlameStrip(this.scene, 1.0, 2.0, 30);
 
         this.initMaterials();
         this.initShaders();
@@ -22,7 +22,7 @@ export class MyFlame extends CGFobject {
     }
 
     initShaders() {
-        this.shader = new CGFshader(this.scene.gl, "shaders/fire.vert", "shaders/fire.frag");
+        this.shader = new CGFshader(this.scene.gl, "shaders/flame.vert", "shaders/flame.frag");
         this.shader.setUniformsValues({
             timeFactor: 0,
             intensity: this.intensity

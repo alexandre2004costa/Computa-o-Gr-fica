@@ -1,6 +1,6 @@
 import { CGFobject } from '../../lib/CGF.js';
 
-export class MyFireStrip extends CGFobject {
+export class MyFlameStrip extends CGFobject {
     constructor(scene, width = 2.0, height = 2, segments = 20) {  
         super(scene);
         this.width = width;
