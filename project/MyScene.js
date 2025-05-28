@@ -246,7 +246,10 @@ export class MyScene extends CGFscene {
         this.pushMatrix();
         this.translate(10, 0, -20);
         
-        this.fireStation.display(this.lastTime, this.heli.currentState);
+        var activeLights = (this.heli.currentState === 'landing' || this.heli.currentState === 'taking_off') 
+        && this.heli.velocity.x == 0 && this.heli.velocity.z == 0
+
+        this.fireStation.display(this.lastTime, activeLights, this.heli.currentState);
         this.popMatrix();
     }
     

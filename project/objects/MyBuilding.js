@@ -137,7 +137,7 @@ export class MyBuilding extends CGFobject {
         }
     }
 
-    displayCentralModule(t, heliState) {
+    displayCentralModule(t, activeLights, heliState) {
         const centralHeight = this.groundFloorHeight + 0.3 + this.numFloors * this.floorHeight;
         const centerY = centralHeight / 2;
 
@@ -184,9 +184,9 @@ export class MyBuilding extends CGFobject {
 
         const isBlinkOn = Math.floor(t / this.blinkInterval) % 2 === 0;
 
-        if (heliState === 'taking_off' && isBlinkOn) {
+        if (activeLights && heliState === 'taking_off' && isBlinkOn) {
             this.heliportTextureUP?.bind(); 
-        } else if (heliState === 'landing' && isBlinkOn) {
+        } else if (activeLights && heliState === 'landing' && isBlinkOn) {
             this.heliportTextureDown?.bind(); 
         } else {
             this.heliportTexture?.bind();
@@ -210,7 +210,9 @@ export class MyBuilding extends CGFobject {
             this.scene.translate(pos.x, pos.y, pos.z);
             this.scene.scale(0.5,0.5,1);
 
-            const emissiveIntensity = 0.1 - 0.5 * Math.sin(t * 0.009);
+            var emissiveIntensity = 0;
+            if (activeLights) emissiveIntensity = 0.1 - 0.5 * Math.sin(t * 0.009);
+
             this.lightMaterial.setEmission(emissiveIntensity, emissiveIntensity, emissiveIntensity, 1);
             this.lightMaterial.apply();
     
@@ -223,7 +225,7 @@ export class MyBuilding extends CGFobject {
         this.scene.popMatrix();
     }
 
-    display(t, heliState) {
+    display(t, active, heliState) {
         this.scene.pushMatrix();
         this.scene.scale(2, 2, 2);
 
@@ -236,7 +238,7 @@ export class MyBuilding extends CGFobject {
         this.displayModule(+halfGap, this.numFloors, this.sideWidth, this.sideDepth, { left: true });
 
         // Central module
-        this.displayCentralModule(t, heliState);
+        this.displayCentralModule(t, active, heliState);
 
         this.scene.popMatrix();
     }

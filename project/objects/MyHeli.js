@@ -512,6 +512,8 @@ export class MyHeli extends CGFobject {
         } else {
             if (this.position.y > this.scene.heliPortPosition.y) { // Descend
                 this.position.y -= 0.5; 
+                this.velocity.x = 0;
+                this.velocity.z = 0;
 
                 const remainingHeli = this.position.y - this.scene.heliPortPosition.y;
                 const stepsToBottom = Math.ceil(remainingHeli / 0.5);
