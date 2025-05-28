@@ -5,7 +5,8 @@ import { MyCircle } from '../figures/MyCircle.js';
 import { MySphere } from '../figures/MySphere.js';
 
 export class MyBuilding extends CGFobject {
-    constructor(scene, totalWidth, numFloors, windowsPerFloor, windowTexture, color, signTexture, doorTexture, heliportTexture, heliportTextureUP, heliportTextureDown, buildingTexture) {
+    constructor(scene, totalWidth, numFloors, windowsPerFloor, windowTexture, color, signTexture, 
+    doorTexture, heliportTexture, heliportTextureUP, heliportTextureDown, buildingTexture) {
         super(scene);
 
         this.scene = scene;

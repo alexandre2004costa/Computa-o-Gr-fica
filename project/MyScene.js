@@ -180,6 +180,10 @@ export class MyScene extends CGFscene {
     this.forest.update(t - this.lastTime);
     this.heli.update(t - this.lastTime, this.maxBucketHeight);
     this.lastTime = t;
+
+    if (this.updateHeliStatus) {
+        this.updateHeliStatus();
+    }
   }
 
   
@@ -197,6 +201,8 @@ export class MyScene extends CGFscene {
               this.signTexture,
               this.doorTexture,
               this.heliportTexture,
+              this.heliportUPTexture,     
+              this.heliportDownTexture,   
               this.buildingTexture
           );
       } else {
@@ -210,10 +216,20 @@ export class MyScene extends CGFscene {
               this.signTexture,
               this.doorTexture,
               this.heliportTexture,
+              this.heliportUPTexture,     
+              this.heliportDownTexture,   
               null 
           );
       }
   }
+
+  updateBuildingFloors(floors) {
+    // Update GUI parameter and rebuild the building
+    if (this.gui && this.gui.buildingParams) {
+        this.gui.buildingParams.floors = floors;
+        this.gui.updateBuildingDimensions();
+    }
+}
 
   setDefaultAppearance() {
     this.setAmbient(0.5, 0.5, 0.5, 1.0);
