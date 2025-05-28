@@ -19,25 +19,34 @@ export class MyFlame extends CGFobject {
 
         for (let stack = 0; stack <= this.stacks; stack++) {
             const h = stack * deltaHeight;
-            const radius = h * (1 - h) * 4;
+            
+            const radius = h * (1.0 - h) * 2.2; 
             
             for (let slice = 0; slice <= this.slices; slice++) {
                 const alpha = slice * deltaAlpha;
                 
                 const x = radius * Math.cos(alpha);
                 const z = radius * Math.sin(alpha);
-                const y = h * 3; 
+                const y = h * 3.0; 
                 
                 this.vertices.push(x, y, z);
                 
-                const nx = Math.cos(alpha);
-                const nz = Math.sin(alpha);
-                const ny = 0.5; 
+                let nx = Math.cos(alpha);
+                let ny = 0.5; 
+                let nz = Math.sin(alpha);
                 
-                const norm = Math.sqrt(nx*nx + ny*ny + nz*nz);
-                this.normals.push(nx/norm, ny/norm, nz/norm);
+                const len = Math.sqrt(nx*nx + ny*ny + nz*nz);
+                nx /= len;
+                ny /= len;
+                nz /= len;
                 
-                this.texCoords.push(slice / this.slices, 1 - h);
+                this.normals.push(nx, ny, nz);
+                
+            
+                const u = slice / this.slices;
+                const v = 1.0 - h; 
+                
+                this.texCoords.push(u, v);
             }
         }
 
