@@ -172,6 +172,12 @@ export class MyHeli extends CGFobject {
         this.bodyMaterial.setShininess(30);
         this.bodyMaterial.loadTexture('images/red.jpg');
 
+        this.visorMaterial = new CGFappearance(scene);
+        this.visorMaterial.setAmbient(0.55, 0.55, 0.55, 1);
+        this.visorMaterial.setDiffuse(0.1, 0.1, 0.1, 1);
+        this.visorMaterial.setSpecular(0.8, 0.8, 0.8, 1);
+        this.visorMaterial.setShininess(100);
+
         // Glass-like windows
         this.windowMaterial = new CGFappearance(scene);
         this.windowMaterial.setAmbient(0.4, 0.4, 0.4, 0.3);
@@ -200,9 +206,11 @@ export class MyHeli extends CGFobject {
         this.scene.pushMatrix();
         
         // Position in scene
+        
         this.scene.translate(this.position.x, this.position.y, this.position.z);
         this.scene.rotate(this.orientation, 0, 1, 0);
         this.scene.rotate(this.tiltAngle, 0, 0, 1);
+        this.scene.scale(0.3,0.3,0.3);
 
         // Main body
         this.bodyMaterial.apply();
@@ -230,7 +238,7 @@ export class MyHeli extends CGFobject {
             this.CABIN_OFFSET.y,
             this.CABIN_OFFSET.z
         );
-        this.cabin.display(this.bodyMaterial, this.windowMaterial);
+        this.cabin.display(this.bodyMaterial, this.visorMaterial);
         this.scene.popMatrix();
 
         // Tail 

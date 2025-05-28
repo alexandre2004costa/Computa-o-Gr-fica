@@ -65,12 +65,13 @@ export class MyScene extends CGFscene {
     this.buildingTexture = new CGFtexture(this, "images/bricks.jpg"); 
 
     this.fireStationTexture = new CGFappearance(this, "images/door.jpg");
-
+    this.numFloors = 10;
+    this.windowsPerFloor = 2;
     this.fireStation = new MyBuilding(
         this,
         12, 
-        3,  // number of floors
-        2,  // windows per floor
+        this.numFloors ,  // number of floors
+        this.windowsPerFloor,  // windows per floor
         this.windowTexture,
         this.buildingColors['Copper'], 
         this.signTexture,
@@ -113,7 +114,7 @@ export class MyScene extends CGFscene {
     this.axis = new CGFaxis(this, 20, 1);
     this.plane = new MyPlane(this, 64);
 
-    this.heliPortPosition = {x: 33, y: 37.2, z: -66};
+    this.heliPortPosition = {x: 10, y: 2 * (1.7 +this.numFloors - 1) + 3.8, z: -20};
     this.lakePosition = { x: 0, y: 0.1, z: 0 };  
     this.lakeRadius = 20;    
     this.heli = new MyHeli(this, this.heliPortPosition.x, this.heliPortPosition.y, this.heliPortPosition.z, 0, 0, 0, 1, 1, 1);
@@ -195,8 +196,8 @@ export class MyScene extends CGFscene {
           this.fireStation = new MyBuilding(
               this,
               12, 
-              3,
-              2,
+              this.numFloors, 
+              this.windowsPerFloor,
               this.windowTexture,
               [1, 1, 1], 
               this.signTexture,
@@ -208,8 +209,8 @@ export class MyScene extends CGFscene {
           this.fireStation = new MyBuilding(
               this,
               12, 
-              3,
-              2,
+              this.numFloors, 
+              this.windowsPerFloor,
               this.windowTexture,
               this.buildingColors[this.buildingStyle], 
               this.signTexture,
@@ -283,7 +284,6 @@ export class MyScene extends CGFscene {
 
     if (this.showHeli){
       this.pushMatrix();
-      this.scale(0.3,0.3,0.3);
       this.heli.display(this.lastTime);
       this.popMatrix();  
     }
