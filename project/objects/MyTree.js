@@ -68,6 +68,14 @@ export class MyTree extends CGFobject {
         this.foliageAppearance.setTextureWrap('REPEAT', 'REPEAT');
     }
 
+    updateProperties(trunkRadius, height, tiltAngle, tiltAxis, foliageColor) {
+        this.trunkRadius = trunkRadius;
+        this.height = height;
+        this.tiltAngle = tiltAngle;
+        this.tiltAxis = tiltAxis;
+        this.foliageColor = foliageColor;
+    }
+
     display() {
         this.scene.pushMatrix();
 

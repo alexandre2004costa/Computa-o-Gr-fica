@@ -1,4 +1,4 @@
-import { CGFobject, CGFshader, CGFappearance } from '../../lib/CGF.js';
+import { CGFobject, CGFshader, CGFappearance, CGFtexture } from '../../lib/CGF.js';
 import { MyFlame } from '../figures/MyFlame.js';
 
 export class MyFire extends CGFobject {
@@ -7,21 +7,19 @@ export class MyFire extends CGFobject {
         this.position = { x, y, z };
         this.intensity = intensity;
         
-        // Criar uma única instância da chama que será reutilizada
-        this.flameGeometry = new MyFlame(this.scene);
+        this.flameGeometry = new MyFlame(this.scene, 5, 10);
         
         this.initFlames();
         this.initMaterials();
         this.initShaders();
         
         this.startTime = Date.now() / 1000;
+        this.lastTime = this.startTime;
     }
 
     initFlames() {
-        // Reduzir o número de chamas e usar arrays fixos para melhor performance
-        const numFlames = Math.round(5 + this.intensity * 5); // Reduzido para metade
+        const numFlames = Math.round(3 + this.intensity * 2); 
         
-        // Arrays pré-alocados para as configurações
         this.flameOffsets = new Array(numFlames);
         this.flameScales = new Array(numFlames);
         this.flameAnimations = new Array(numFlames);
@@ -53,43 +51,59 @@ export class MyFire extends CGFobject {
     initMaterials() {
         this.fireMaterial = new CGFappearance(this.scene);
         
-        const redValue = Math.min(0.8 + this.intensity * 0.2, 1.0);
-        const greenValue = Math.min(0.4 + this.intensity * 0.3, 0.8);
-        const blueValue = Math.min(0.1 + this.intensity * 0.1, 0.3);
+        this.fireMaterial.setAmbient(0.3, 0.3, 0.3, 1.0);
+        this.fireMaterial.setDiffuse(0.7, 0.7, 0.7, 1.0);
+        this.fireMaterial.setSpecular(0.0, 0.0, 0.0, 1.0);
+        this.fireMaterial.setEmission(0.5, 0.5, 0.5, 1.0); 
         
-        this.fireMaterial.setAmbient(redValue, greenValue, blueValue, 1.0);
-        this.fireMaterial.setDiffuse(1.0, greenValue, blueValue, 1.0);
-        this.fireMaterial.setSpecular(1.0, 0.7, 0.2, 1.0);
-        this.fireMaterial.setShininess(80);
-        this.fireMaterial.setEmission(1.0, greenValue, blueValue, 1.0);
+        this.colorTexture = new CGFtexture(this.scene, "images/fireGradient.png");
     }
     
-
     initShaders() {
         this.shader = new CGFshader(this.scene.gl, "shaders/fire.vert", "shaders/fire.frag");
+        
         this.shader.setUniformsValues({ 
-            timeFactor: 0,
-            baseColor: [1.0, 0.6 * this.intensity, 0.2 * this.intensity, 1.0],
+            timeFactor: 0.0,
+            intensity: this.intensity,
+            waveSpeed: 2.0,
+            waveIntensity: 0.3,
+            phaseOffset: 0.0
+        });
+    }
+    
+    update(t) {
+        const currentTime = Date.now() / 1000;
+        const deltaTime = currentTime - this.lastTime;
+        this.lastTime = currentTime;
+        
+        this.shader.setUniformsValues({ 
+            timeFactor: t,
             intensity: this.intensity
         });
+        
+        if (Math.random() < 0.02) {  
+            const flameIndex = Math.floor(Math.random() * this.flameOffsets.length);
+            this.flameAnimations[flameIndex].speed = 2.0 + Math.random() * 2.0;
+            this.flameAnimations[flameIndex].intensity = 0.2 + Math.random() * 0.3;
+        }
     }
     
- 
-    update(t) {
-        this.shader.setUniformsValues({ 
-            timeFactor: t 
-        });
-    }
-    
-
     display() {
         this.scene.pushMatrix();
         this.scene.translate(this.position.x, this.position.y, this.position.z);
         
+        this.scene.gl.disable(this.scene.gl.LIGHTING);
+        
+        this.scene.gl.enable(this.scene.gl.BLEND);
+        this.scene.gl.blendFunc(this.scene.gl.SRC_ALPHA, this.scene.gl.ONE_MINUS_SRC_ALPHA);
+        this.scene.gl.depthMask(false);
+        
         this.scene.setActiveShader(this.shader);
+        
+        this.colorTexture.bind(0);
+        
         this.fireMaterial.apply();
         
-        // Loop otimizado usando os arrays pré-alocados
         for (let i = 0; i < this.flameOffsets.length; i++) {
             this.scene.pushMatrix();
             
@@ -111,6 +125,10 @@ export class MyFire extends CGFobject {
             
             this.scene.popMatrix();
         }
+        
+        this.scene.gl.depthMask(true);
+        this.scene.gl.disable(this.scene.gl.BLEND);
+        this.scene.gl.enable(this.scene.gl.LIGHTING);
         
         this.scene.setActiveShader(this.scene.defaultShader);
         this.scene.popMatrix();

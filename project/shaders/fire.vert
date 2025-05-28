@@ -14,35 +14,40 @@ uniform float waveIntensity;
 uniform float phaseOffset;
 
 varying vec2 vTextureCoord;
-varying float vHeight;
-varying float vFireIntensity;
-varying float vWaveDisplacement;
+varying vec3 vVertex;
+varying vec3 vNormal;
 
 void main() {
-    vHeight = (aVertexPosition.y + 1.0) * 0.5;
+    // Base vertex position
     vec3 position = aVertexPosition;
-
-    float waveAmount = vHeight * waveIntensity;
-
-    float xWave = sin(timeFactor * waveSpeed + phaseOffset) * waveAmount;
-    float zWave = cos(timeFactor * waveSpeed * 1.3 + phaseOffset) * waveAmount;
-
-    xWave += sin(timeFactor * waveSpeed * 2.0 + phaseOffset * 2.0) * waveAmount * 0.5;
-    zWave += cos(timeFactor * waveSpeed * 2.7 + phaseOffset * 1.5) * waveAmount * 0.5;
-
-    if (vHeight > 0.1) {
-        position.x += xWave;
-        position.z += zWave;
-
-        position.y += sin(timeFactor * waveSpeed * 0.8) * 0.05 * vHeight;
-    }
-
-    float waveDisplacement = length(vec2(xWave, zWave));
-    vWaveDisplacement = waveDisplacement;
-
-    vFireIntensity = 0.5 + 0.5 * sin(timeFactor * waveSpeed * 0.7 + vHeight * 10.0);
-
+    
+    // Calculate height ratio (0 at bottom, 1 at top)
+    float heightRatio = position.y / 3.0;
+    
+    // More complex undulation with multiple frequencies
+    float time = timeFactor * waveSpeed + phaseOffset;
+    
+    // Primary undulation
+    float wave1 = sin(time + position.y * 5.0) * waveIntensity * heightRatio;
+    
+    // Secondary undulation with different frequency
+    float wave2 = cos(time * 1.5 + position.y * 3.0) * waveIntensity * 0.7 * heightRatio;
+    
+    // Tertiary fine detail undulation
+    float wave3 = sin(time * 2.5 + position.y * 8.0) * waveIntensity * 0.3 * heightRatio;
+    
+    // Apply undulation effect, stronger at the top of the flame
+    position.x += wave1 + wave2 + wave3;
+    position.z += wave1 * 0.8 + wave2 * 0.6 + wave3 * 0.4;
+    
+    // Add some vertical motion too
+    position.y += sin(time * 0.8) * waveIntensity * 0.2 * heightRatio;
+    
+    // Pass along variables
     vTextureCoord = aTextureCoord;
-
+    vVertex = position;
+    vNormal = normalize((uNMatrix * vec4(aVertexNormal, 0.0)).xyz);
+    
+    // Calculate final position
     gl_Position = uPMatrix * uMVMatrix * vec4(position, 1.0);
 }
