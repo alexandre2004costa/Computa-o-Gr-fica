@@ -2,6 +2,7 @@ import { CGFobject, CGFappearance } from '../../lib/CGF.js';
 import { MyQuad } from '../figures/MyQuad.js';
 import { MyWindow } from './MyWindow.js';
 import { MyCircle } from '../figures/MyCircle.js';
+import { MySphere } from '../figures/MySphere.js';
 
 export class MyBuilding extends CGFobject {
     constructor(scene, totalWidth, numFloors, windowsPerFloor, windowTexture, color, signTexture, doorTexture, heliportTexture, heliportTextureUP, heliportTextureDown, buildingTexture) {
@@ -30,11 +31,20 @@ export class MyBuilding extends CGFobject {
         this.groundFloorHeight = 1.7;
         this.blinkInterval = 250; 
 
+        this.heliportLights = new MySphere(scene, { radius: 0.2, slices: 16, stacks: 16 });
+  
+
         this.buildingAppearance = new CGFappearance(scene);
         this.buildingAppearance.setAmbient(0.3, 0.3, 0.3, 1);
         this.buildingAppearance.setDiffuse(...color, 1);
         this.buildingAppearance.setSpecular(0.1, 0.1, 0.1, 1);
         this.buildingAppearance.setShininess(10.0);
+
+        this.lightMaterial = new CGFappearance(scene);
+        this.lightMaterial.setAmbient(0.8, 0.0, 0.0, 1); 
+        this.lightMaterial.setDiffuse(1.0, 0.0, 0.0, 1);
+        this.lightMaterial.setSpecular(0.5, 0.5, 0.5, 1);
+        this.lightMaterial.setShininess(50);
 
         if (this.buildingTexture) {
             this.buildingAppearance.setTexture(this.buildingTexture);
@@ -184,6 +194,32 @@ export class MyBuilding extends CGFobject {
 
         this.heliportCircle.display();
         this.scene.gl.disable(this.scene.gl.POLYGON_OFFSET_FILL);
+
+        this.scene.pushMatrix();
+
+        const lightPositions = [
+            { x: -this.centralWidth / 8, y: -this.centralWidth / 8, z: 0 },
+            { x: this.centralWidth / 8, y: -this.centralWidth / 8, z: 0 },
+            { x: -this.centralWidth / 8, y: this.centralWidth / 8, z: 0 },
+            { x: this.centralWidth / 8, y: this.centralWidth / 8, z: 0 }
+        ];
+
+        for (let i = 0; i < 4; i++) {
+            this.scene.pushMatrix();
+            const pos = lightPositions[i];
+            this.scene.translate(pos.x, pos.y, pos.z);
+            this.scene.scale(0.5,0.5,1);
+
+            const emissiveIntensity = 0.1 - 0.5 * Math.sin(t * 0.009);
+            this.lightMaterial.setEmission(emissiveIntensity, emissiveIntensity, emissiveIntensity, 1);
+            this.lightMaterial.apply();
+    
+
+            this.heliportLights.display();
+            this.scene.popMatrix();
+        }
+
+        this.scene.popMatrix();
         this.scene.popMatrix();
     }
 
