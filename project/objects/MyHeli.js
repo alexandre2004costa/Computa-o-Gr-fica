@@ -15,7 +15,8 @@ export class MyHeli extends CGFobject {
         this.length = 10;
         this.width = this.length * 0.3;
         this.height = this.length * 0.5;
-        this.cruisingAltitude = pos.y + 15;
+        this.heightAboveBuilding = 20;
+        this.cruisingAltitude = pos.y + this.heightAboveBuilding;
 
         // Position and movement properties
         this.position = {... pos};
@@ -384,30 +385,7 @@ export class MyHeli extends CGFobject {
             case this.states.LANDED:
                 return;
             case this.states.TAKING_OFF:
-                this.landingBase.showBucket = true;
-                
-                if (this.position.y < this.cruisingAltitude) {
-                    this.velocity.y = this.descentSpeed  * speedFactor;
-
-                    if (this.landingBase.bucketHeight < this.landingBase.maxBucketHeight) {
-
-                        const remainingHeli = this.cruisingAltitude - this.position.y;
-                        const stepsToTop = Math.ceil(remainingHeli / 0.5);
-                        const remainingBucket = this.landingBase.maxBucketHeight - this.landingBase.bucketHeight;
-                        const bucketIncrement = stepsToTop > 0 ? remainingBucket / stepsToTop : 0;
-                        this.landingBase.bucketHeight += bucketIncrement;
-
-                        if (this.landingBase.bucketHeight > this.landingBase.maxBucketHeight)
-                            this.landingBase.bucketHeight = this.landingBase.maxBucketHeight;
-
-                        this.landingBase.scale = this.landingBase.bucketHeight * 0.5;
-                    }
-
-                } else { // Reached cruising altitude
-                    this.currentState = this.states.CRUISING;
-                    this.velocity.y = 0;
-                    this.position.y = this.cruisingAltitude;
-                }
+                this.takingOff(t, speedFactor);
                 break;
             case this.states.LANDING:
                 this.landing(t, speedFactor);
@@ -477,6 +455,41 @@ export class MyHeli extends CGFobject {
     inLake(){
         if (this.position.x >= -75 && this.position.x <= -50 && this.position.z >= -20 && this.position.z <= 20) return true;
         return false;
+    }
+
+    takingOff(t, speedFactor){
+                
+        if (this.position.y + this.velocity.y * t < this.cruisingAltitude) {
+            this.velocity.y = this.descentSpeed  * speedFactor;
+
+            const twentyPercentAltitude = this.scene.heliPortPosition.y + 0.2 * this.heightAboveBuilding;
+            if (!this.reached20Percent && this.position.y >= twentyPercentAltitude) {
+                this.reached20Percent = true;
+            }
+
+            if (this.landingBase.bucketHeight < this.landingBase.maxBucketHeight && this.reached20Percent) {
+                const remainingHeli = this.cruisingAltitude - this.position.y;
+                const diff = this.heightAboveBuilding/5;
+                if (this.position.y >= this.scene.heliPortPosition.y + diff) this.landingBase.showBucket = true;
+                const stepsToTop = Math.ceil(remainingHeli / 0.5);
+                const remainingBucket = this.landingBase.maxBucketHeight - this.landingBase.bucketHeight;
+                const bucketIncrement = stepsToTop > 0 ? remainingBucket / stepsToTop : 0;
+                this.landingBase.bucketHeight += bucketIncrement;
+
+                if (this.landingBase.bucketHeight > this.landingBase.maxBucketHeight)
+                    this.landingBase.bucketHeight = this.landingBase.maxBucketHeight;
+
+                this.landingBase.scale = this.landingBase.bucketHeight * 0.5;
+            }
+
+        } else { // Reached cruising altitude
+            this.currentState = this.states.CRUISING;
+            this.velocity.y = 0;
+            this.position.y = this.cruisingAltitude;
+            this.landingBase.bucketHeight = this.landingBase.maxBucketHeight;
+            this.landingBase.scale = this.landingBase.bucketHeight * 0.5;
+            this.reached20Percent = false;
+        }
     }
 
     landing(t, speedFactor){
@@ -576,6 +589,7 @@ export class MyHeli extends CGFobject {
             this.position.x = this.scene.heliPortPosition.x;
             this.position.z = this.scene.heliPortPosition.z;
 
+            const diff = 5;
             if (this.position.y + this.velocity.y * t > target.y) {
                 this.velocity.y = -descentSpeed;
                 
@@ -584,12 +598,16 @@ export class MyHeli extends CGFobject {
                 }
 
                 if (this.landingBase.bucketHeight > 0) {
-                    const heightDiff = this.position.y - target.y;
+                    const heightDiff = this.position.y - target.y - diff;
                     const proportion = Math.min(1, heightDiff / 10);
                     
                     this.landingBase.bucketHeight = this.landingBase.maxBucketHeight * proportion;
                     this.landingBase.scale = this.landingBase.bucketHeight * 0.5;
+
+                }else{
+                    this.landingBase.showBucket = false;
                 }
+
                 
             } else {
                 this.position.y = target.y;
@@ -682,5 +700,8 @@ export class MyHeli extends CGFobject {
         this.landingBase.bucketRotation = 0;
         this.landingBase.bucket.isEmpty = true,
         this.landingBase.bucket.setWaterLevel(0);
+        this.reached20Percent = false;
+        this.landingBase.bucketHeight = 0;
+        this.landingBase.scale = 0;
     }
 }

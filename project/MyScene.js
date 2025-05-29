@@ -175,7 +175,6 @@ export class MyScene extends CGFscene {
 
 
   update(t) {
-    console.log(this.heliPortPosition);
     if (this.lastTime !== 0){
       const delta = t - this.lastTime;
       const fps = 1000 / delta;
