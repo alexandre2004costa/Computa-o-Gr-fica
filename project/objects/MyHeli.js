@@ -549,18 +549,31 @@ export class MyHeli extends CGFobject {
             this.isRotating = false;
         }
         
-        if (distance > 0.5) {
+        const heightDiff = Math.abs(this.position.y - target.y);
+        const baseApproachDistance = 1.0;
+        const heightFactor = Math.min(heightDiff / 10, 3.0); 
+        const adaptiveApproachDistance = baseApproachDistance + heightFactor;
+        
+        if (distance > adaptiveApproachDistance) {
             const dirX = dx / distance;
             const dirZ = dz / distance;
+            let speedMultiplier = 1.0;
+            const slowDownDistance = adaptiveApproachDistance * 3;
+            if (distance < slowDownDistance) {
+                const slowDownFactor = distance / slowDownDistance;
+                speedMultiplier = Math.max(0.3, slowDownFactor);
+            }
             
-            this.velocity.x = dirX * moveSpeed;
-            this.velocity.z = dirZ * moveSpeed;
+            this.velocity.x = dirX * moveSpeed * speedMultiplier;
+            this.velocity.z = dirZ * moveSpeed * speedMultiplier;
             
             
         } else {
             this.velocity.x = 0;
             this.velocity.z = 0;
-            
+            this.position.x = this.scene.heliPortPosition.x;
+            this.position.z = this.scene.heliPortPosition.z;
+
             if (this.position.y > target.y) {
                 this.velocity.y = -descentSpeed;
                 
@@ -579,7 +592,6 @@ export class MyHeli extends CGFobject {
             } else {
                 this.position.y = target.y;
                 this.velocity.y = 0;
-                
                 this.currentState = this.states.LANDED;
                 this.rotorsActive = false;
                 this.landingBase.showBucket = false;
