@@ -65,7 +65,7 @@ export class MyScene extends CGFscene {
     this.buildingTexture = new CGFtexture(this, "images/bricks.jpg"); 
 
     this.fireStationTexture = new CGFappearance(this, "images/door.jpg");
-    this.numFloors = 3;
+    this.numFloors = 10;
     this.windowsPerFloor = 2;
     this.fireStation = new MyBuilding(
         this,
@@ -125,8 +125,7 @@ export class MyScene extends CGFscene {
 
     this.fireStationPosition = {x: -10, y : 0, z : -10 };
     this.heliPortPosition = {x: this.fireStationPosition.x, y: 2 * (1.7 +this.numFloors - 1) + 3.8, z: this.fireStationPosition.z};
-
-    this.heli = new MyHeli(this, this.heliPortPosition.x, this.heliPortPosition.y, this.heliPortPosition.z, 0, 0, 0, 1, 1, 1);
+    this.heli = new MyHeli(this, this.heliPortPosition, 0, 0, 0, 1, 1, 1);
   }
   initLights() {
     this.lights[0].setPosition(200, 200, 200, 1);
@@ -176,7 +175,7 @@ export class MyScene extends CGFscene {
 
 
   update(t) {
-
+    console.log(this.heliPortPosition);
     if (this.lastTime !== 0){
       const delta = t - this.lastTime;
       const fps = 1000 / delta;
@@ -257,9 +256,9 @@ export class MyScene extends CGFscene {
         this.pushMatrix();
         this.translate(this.fireStationPosition.x, this.fireStationPosition.y, this.fireStationPosition.z);
       
-        var activeLights = (this.heli.currentState === 'landing' || this.heli.currentState === 'taking_off') 
-          && this.heli.velocity.x == 0 && this.heli.velocity.z == 0 && 
-          this.heli.position.x == this.heliPortPosition.x && this.heli.position.z== this.heliPortPosition.z
+        var activeLights = ((this.heli.currentState === 'landing' || this.heli.currentState === 'taking_off') 
+          &&( this.heli.velocity.x == 0 && this.heli.velocity.z) == 0 && 
+          (this.heli.position.x == this.heliPortPosition.x) && (this.heli.position.z == this.heliPortPosition.z))
 
         this.fireStation.display(this.lastTime, activeLights, this.heli.currentState);
         this.popMatrix();

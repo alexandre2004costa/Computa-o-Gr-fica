@@ -184,10 +184,4 @@ export class MyInterface extends CGFinterface {
         return this.activeKeys[keyCode] || false;
     }
 
-    // Check if helicopter is above lake to refill water
-    checkHeliOverLake() {
-        if (this.scene && this.scene.heli && this.scene.terrain.isHeliOverLake(this.scene.heli.position)) {
-            this.scene.heli.refillWater();
-        }
-    }
 }

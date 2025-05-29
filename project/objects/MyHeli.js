@@ -8,17 +8,17 @@ import { MyCabin } from './MyCabin.js';
 import { MyWaterSystem } from './MyWaterSystem.js';
 
 export class MyHeli extends CGFobject {
-    constructor(scene, x_pos, y_pos, z_pos, orientation, x_vel, z_vel) {
+    constructor(scene, pos, orientation, x_vel, z_vel) {
         super(scene);
         
         // Base dimensions
         this.length = 10;
         this.width = this.length * 0.3;
         this.height = this.length * 0.5;
-        this.cruisingAltitude = scene.heliPortPosition.y + 15;
+        this.cruisingAltitude = pos.y + 15;
 
         // Position and movement properties
-        this.position = { x: x_pos, y: y_pos, z: z_pos }; 
+        this.position = {... pos};
         this.velocity = { x: x_vel, y : 0, z: z_vel};
         this.orientation = orientation;
         
@@ -381,6 +381,8 @@ export class MyHeli extends CGFobject {
 
         // Handle states
         switch (this.currentState) {
+            case this.states.LANDED:
+                return;
             case this.states.TAKING_OFF:
                 this.landingBase.showBucket = true;
                 
@@ -509,7 +511,7 @@ export class MyHeli extends CGFobject {
     moveToHeliport(t, speedFactor) {
         console.log("Moving to heliport...");
         
-        const target = this.scene.heliPortPosition;
+        const target = {... this.scene.heliPortPosition};
         this.movingToHeliport = true;
         
         const dx = target.x - this.position.x;
@@ -602,28 +604,6 @@ export class MyHeli extends CGFobject {
         }
     }
 
-    reset() {
-        this.position = this.scene.heliPortPosition;
-        this.orientation = 0;
-        this.velocity = { x: 0, y : 0, z: 0 };
-        this.speed = 0;
-        this.currentState = this.states.LANDED;
-        this.rotorsActive = false;
-        this.landingBase.showBucket = false;
-        this.waterSystem.clear();
-        this.isReleasingWater = false;
-        this.Lpressed = false; 
-        this.movingToHeliport = false;
-        this.tiltAngle = 0;             
-        this.targetTiltAngle = 0;           
-        this.isRotating = false;
-        this.targetOrientation = 0;
-        this.landingBase.showBucket = false;
-        this.landingBase.bucketRotation = 0;
-        this.landingBase.bucket.isEmpty = true,
-        this.landingBase.bucket.setWaterLevel(0);
-    }
-
     throwWater() {
     if (!this.landingBase.bucket.isEmpty && !this.isReleasingWater) {
         
@@ -680,5 +660,27 @@ export class MyHeli extends CGFobject {
         console.log("Bucket is empty or already releasing water.");
     }
     
+    }
+
+    reset() {
+        this.position = {... this.scene.heliPortPosition};
+        this.orientation = 0;
+        this.velocity = { x: 0, y : 0, z: 0 };
+        this.speed = 0;
+        this.currentState = this.states.LANDED;
+        this.rotorsActive = false;
+        this.landingBase.showBucket = false;
+        this.waterSystem.clear();
+        this.isReleasingWater = false;
+        this.Lpressed = false; 
+        this.movingToHeliport = false;
+        this.tiltAngle = 0;             
+        this.targetTiltAngle = 0;           
+        this.isRotating = false;
+        this.targetOrientation = 0;
+        this.landingBase.showBucket = false;
+        this.landingBase.bucketRotation = 0;
+        this.landingBase.bucket.isEmpty = true,
+        this.landingBase.bucket.setWaterLevel(0);
     }
 }
