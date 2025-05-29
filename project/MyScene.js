@@ -121,14 +121,13 @@ export class MyScene extends CGFscene {
     this.showHeli = true;
     this.maxBucketHeight = 5;
 
-    this.forestPosition = {x: 20, y : -0.5, z : -5 };
-    this.forestScale = 2;
+    this.forestPosition = {x: 30, y : -0.5, z : -5 };
+    this.forestScale = 3;
 
     this.fireStationPosition = {x: -10, y : 0, z : -10 };
     this.heliPortPosition = {x: this.fireStationPosition.x, y: 2 * (1.7 +this.numFloors - 1) + 3.8, z: this.fireStationPosition.z};
 
     this.heli = new MyHeli(this, this.heliPortPosition.x, this.heliPortPosition.y, this.heliPortPosition.z, 0, 0, 0, 1, 1, 1);
-    this.quad = new MyQuad(this);
   }
   initLights() {
     this.lights[0].setPosition(200, 200, 200, 1);
@@ -168,7 +167,7 @@ export class MyScene extends CGFscene {
     if (this.gui.isKeyPressed("KeyL")) {
         this.heli.land();
     }
-    if (this.gui.isKeyPressed("KeyO") && this.forest.isHeliInForest(this.heli.position.x, this.heli.position.z)) {
+    if (this.gui.isKeyPressed("KeyO") && this.forest.isHeliInForest(this.heli.position.x, this.heli.position.z, this.forestPosition, this.forestScale)) {
         this.heli.throwWater();
         setInterval(() => {
             this.forest.fireOn = false;
@@ -269,7 +268,6 @@ export class MyScene extends CGFscene {
     // Forest
     if (this.showForest) {
         this.pushMatrix();
-        this.scale(this.forestScale, this.forestScale, this.forestScale);
         this.translate(this.forestPosition.x, this.forestPosition.y, this.forestPosition.z); 
         this.forest.display();
         this.popMatrix();

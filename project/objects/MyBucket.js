@@ -117,7 +117,6 @@ export class MyBucket extends CGFobject {
                 false,
                 0.1 // Just display top face
             );
-            console.log("Displaying water at level:", this.waterLevel);
             this.waterMaterial.apply();
             
             this.scene.pushMatrix();
