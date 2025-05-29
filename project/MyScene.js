@@ -113,13 +113,12 @@ export class MyScene extends CGFscene {
     this.plane = new MyPlane(this, 64);
 
     
-    this.lakePosition = { x: 0, y: 0.1, z: 0 };  
     this.lakeRadius = 20;    
     
     this.speedFactor = 1.0;
 
     this.showHeli = true;
-    this.maxBucketHeight = 5;
+    this.maxBucketHeight = 3;
 
     this.forestPosition = {x: 30, y : -0.5, z : -5 };
     this.forestScale = 3;
@@ -145,7 +144,7 @@ export class MyScene extends CGFscene {
     );
   }
 
-  checkKeys() {
+  checkKeys(t) {
     if (this.gui.isKeyPressed("KeyW")) {
       this.heli.accelerate(0.002  * this.speedFactor);
     }
@@ -184,10 +183,10 @@ export class MyScene extends CGFscene {
       //console.log("FPS: " + fps);
     } 
 
-    this.checkKeys();
+    this.checkKeys(t);
     this.terrain.update(t- this.lastTime);
     this.forest.update(t - this.lastTime);
-    this.heli.update(t - this.lastTime, this.maxBucketHeight);
+    this.heli.update(t - this.lastTime, this.maxBucketHeight, this.speedFactor);
     this.lastTime = t;
 
     if (this.updateHeliStatus) {
@@ -259,7 +258,8 @@ export class MyScene extends CGFscene {
         this.translate(this.fireStationPosition.x, this.fireStationPosition.y, this.fireStationPosition.z);
       
         var activeLights = (this.heli.currentState === 'landing' || this.heli.currentState === 'taking_off') 
-        && this.heli.velocity.x == 0 && this.heli.velocity.z == 0
+          && this.heli.velocity.x == 0 && this.heli.velocity.z == 0 && 
+          this.heli.position.x == this.heliPortPosition.x && this.heli.position.z== this.heliPortPosition.z
 
         this.fireStation.display(this.lastTime, activeLights, this.heli.currentState);
         this.popMatrix();

@@ -17,8 +17,8 @@ export class MyLandingBase extends CGFobject {
         this.bucketObjectHeight = this.width * 1;
         
         this.bucket = new MyBucket(scene, width, height);
-        this.bucket.isEmpty = false,
-        this.bucket.setWaterLevel(1);
+        this.bucket.isEmpty = true,
+        this.bucket.setWaterLevel(0);
 
         this.bucketConnector = new MyCone(scene, 20, this.width * 0.03, this.width * 0.03, false, false);
         this.leg = new MyCone(scene, 8, width * 0.05, width * 0.05, true, true);
