@@ -23,7 +23,7 @@ export class MyHeli extends CGFobject {
         this.speed = 0;
         this.maxSpeed = 0.03;
         this.turnSpeed = 0.05;
-        this.cruisingAltitude = 60;
+        this.cruisingAltitude = scene.heliPortPosition.y + 15;
         this.rotorsActive = false;
         this.Lpressed = false; 
         this.movingToHeliport = false;
