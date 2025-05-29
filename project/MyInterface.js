@@ -40,7 +40,8 @@ export class MyInterface extends CGFinterface {
         
         // Helicopter controls
         helicopterFolder.add(this.scene, 'speedFactor', 0.1, 5.0).name('Speed Factor');
-        
+        helicopterFolder.add(this.scene, 'maxBucketHeight', 1, 10.0).name('Bucket Height');
+
         // Building controls with better organization
         buildingFolder.add(this.scene, 'buildingStyle', ['Copper', 'Salmon Pink', 'Bricks'])
             .name('Building Style')

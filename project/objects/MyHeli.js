@@ -332,9 +332,7 @@ export class MyHeli extends CGFobject {
             this.scene.translate(pos.x, 0, pos.z);  
             var emissiveIntensity = 0;
 
-            if (!(this.currentState !== this.states.TAKING_OFF &&
-                this.currentState !== this.states.LANDING)) 
-            {
+            if (this.velocity.x > 0 || this.velocity.y > 0 || this.velocity.z > 0) {
                 emissiveIntensity = 0.5 + 0.5 * Math.sin(t * 0.005);
             }
 
@@ -493,6 +491,8 @@ export class MyHeli extends CGFobject {
 
     descendOverLake(t, speedFactor) {
         console.log("Descending over the lake...");
+        this.velocity.x = 0;
+        this.velocity.z = 0;
         const descentSpeed = this.descentSpeed * speedFactor; 
         if (this.position.y  - this.landingBase.bucketObjectHeight > 0) {
             this.velocity.y = -descentSpeed;
@@ -553,7 +553,7 @@ export class MyHeli extends CGFobject {
         const baseApproachDistance = 1.0;
         const heightFactor = Math.min(heightDiff / 10, 3.0); 
         const adaptiveApproachDistance = baseApproachDistance + heightFactor;
-        
+
         if (distance > adaptiveApproachDistance) {
             const dirX = dx / distance;
             const dirZ = dz / distance;
@@ -574,7 +574,7 @@ export class MyHeli extends CGFobject {
             this.position.x = this.scene.heliPortPosition.x;
             this.position.z = this.scene.heliPortPosition.z;
 
-            if (this.position.y > target.y) {
+            if (this.position.y + this.velocity.y * t > target.y) {
                 this.velocity.y = -descentSpeed;
                 
                 if (this.position.y < target.y) {

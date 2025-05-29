@@ -65,7 +65,7 @@ export class MyScene extends CGFscene {
     this.buildingTexture = new CGFtexture(this, "images/bricks.jpg"); 
 
     this.fireStationTexture = new CGFappearance(this, "images/door.jpg");
-    this.numFloors = 10;
+    this.numFloors = 3;
     this.windowsPerFloor = 2;
     this.fireStation = new MyBuilding(
         this,
