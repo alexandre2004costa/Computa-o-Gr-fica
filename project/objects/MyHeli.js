@@ -479,7 +479,7 @@ export class MyHeli extends CGFobject {
         this.handleWaterRelease(t);
         
         // Update rotor animations
-        this.updateRotors();
+        this.updateRotors(t);
         
         // Handle state-based behaviors
         this.updateStateMachine(t, speedFactor);
@@ -515,9 +515,9 @@ export class MyHeli extends CGFobject {
     /**
      * Update rotor animations when active
      */
-    updateRotors() {
+    updateRotors(t) {
         if (this.rotorsActive) {
-            this.helice.update();
+            this.helice.update(t);
             this.backWingsAngle += 0.4;
         }
     }
