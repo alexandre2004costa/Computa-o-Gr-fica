@@ -301,4 +301,18 @@ export class MyBuilding extends CGFobject {
 
         this.scene.popMatrix();
     }
+
+    /**
+     * Updates the building texture
+     * @param {CGFtexture} newTexture - New texture to apply
+     */
+    updateTexture(newTexture) {
+        this.buildingTexture = newTexture;
+        if (newTexture) {
+            this.buildingAppearance.setTexture(newTexture);
+            this.buildingAppearance.setTextureWrap('REPEAT', 'REPEAT');
+        } else {
+            this.buildingAppearance.setTexture(null);
+        }
+    }
 }

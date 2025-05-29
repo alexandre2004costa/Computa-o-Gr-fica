@@ -37,7 +37,6 @@ export class MyInterface extends CGFinterface {
         mainFolder.add(this.scene, 'showFireStation').name('Show Fire Station');
         mainFolder.add(this.scene, 'showForest').name('Show Forest');
         mainFolder.add(this.scene, 'showHeli').name('Show Helicopter');
-        mainFolder.add(this.scene, 'showLake').name('Show Lake');
         
         // Helicopter controls
         helicopterFolder.add(this.scene, 'speedFactor', 0.1, 5.0).name('Speed Factor');
@@ -182,5 +181,12 @@ export class MyInterface extends CGFinterface {
     isKeyPressed(keyCode) {
         // Returns true if a key is marked as pressed, false otherwise
         return this.activeKeys[keyCode] || false;
+    }
+
+    // Check if helicopter is above lake to refill water
+    checkHeliOverLake() {
+        if (this.scene && this.scene.heli && this.scene.terrain.isHeliOverLake(this.scene.heli.position)) {
+            this.scene.heli.refillWater();
+        }
     }
 }
