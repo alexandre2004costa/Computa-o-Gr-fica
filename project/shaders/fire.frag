@@ -23,14 +23,14 @@ vec3 flameColor(float t, float timeOffset) {
     vec3 darkYellow = vec3(0.8, 0.8, 0.0); 
     vec3 darkOrange = vec3(0.6, 0.3, 0.0);
 
-    if (t < 0.45) {
-        return mix(red, orange, t / 0.45);  
-    } else if (t < 0.65) {
-        return mix(orange, yellow, (t - 0.45) / 0.2);
-    } else if (t < 0.85) {
-        return mix(yellow, darkYellow, (t - 0.65) / 0.2);
+    if (t < 0.85) {
+        return mix(red, orange, t / 0.85);  
+    } else if (t < 0.92) {
+        return mix(orange, yellow, (t - 0.85) / 0.07);
+    } else if (t < 0.96) {
+        return mix(yellow, darkYellow, (t - 0.92) / 0.04);
     } else {
-        return mix(darkYellow, darkOrange, (t - 0.85) / 0.15);
+        return mix(darkYellow, darkOrange, (t - 0.96) / 0.04);
     }
 }
 

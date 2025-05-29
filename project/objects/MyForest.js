@@ -133,7 +133,7 @@ export class MyForest extends CGFobject {
             for (let i = 0; i < numFires; i++) {
                 const fireOffsetX = this.randomInRange(-0.7, 0.7);
                 const fireOffsetZ = this.randomInRange(-0.7, 0.7);
-                const fireHeight = 0;
+                const fireHeight = -0.5; // Valor negativo para posicionar o fogo mais baixo
                 const fireScale = this.randomInRange(0.4, 0.7);
                 const intensity = this.randomInRange(0.4, 1.0);
                 
