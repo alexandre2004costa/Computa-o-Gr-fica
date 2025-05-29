@@ -111,14 +111,9 @@ export class MyScene extends CGFscene {
     this.axis = new CGFaxis(this, 20, 1);
     this.plane = new MyPlane(this, 64);
 
-<<<<<<< HEAD
     this.heliPortPosition = {x: 10, y: 2 * (1.7 +this.numFloors - 1) + 3.8, z: -20};
     this.lakePosition = { x: 0, y: 0.1, z: 0 };  
     this.lakeRadius = 20;    
-=======
-    this.heliPortPosition = {x: 33, y: 37.2, z: -66};
-  
->>>>>>> 5aad5600160a148db88d16f96e9e47e906026abd
     this.heli = new MyHeli(this, this.heliPortPosition.x, this.heliPortPosition.y, this.heliPortPosition.z, 0, 0, 0, 1, 1, 1);
     this.speedFactor = 1.0;
 
