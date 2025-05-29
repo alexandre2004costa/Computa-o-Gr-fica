@@ -236,13 +236,19 @@ export class MyForest extends CGFobject {
                 treeInfo.treeHeight,
                 treeInfo.tiltAngle,
                 treeInfo.tiltAxis,
-                treeInfo.foliageColor
+                treeInfo.onFire ? [0.15, 0.1, 0.05] : treeInfo.foliageColor
             );
             
             // Apply textures
             this.baseTree.trunkTexture = this.trunkTextures[treeInfo.trunkTextureIndex];
             this.baseTree.foliageTexture = this.foliageTextures[treeInfo.foliageTextureIndex];
-            this.baseTree.initMaterials();
+            
+            // Apply burnt appearance for trees on fire
+            if (treeInfo.onFire) {
+                this.baseTree.initBurntMaterials();
+            } else {
+                this.baseTree.initMaterials();
+            }
             
             this.baseTree.display();
             this.scene.popMatrix();

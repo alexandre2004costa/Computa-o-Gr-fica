@@ -82,6 +82,29 @@ export class MyTree extends CGFobject {
     }
 
     /**
+     * Initialize materials for burnt tree appearance
+     */
+    initBurntMaterials() {
+        // Burnt trunk appearance
+        this.trunkAppearance = new CGFappearance(this.scene);
+        this.trunkAppearance.setAmbient(0.1, 0.05, 0.02, 1);
+        this.trunkAppearance.setDiffuse(0.2, 0.1, 0.05, 1);
+        this.trunkAppearance.setSpecular(0.1, 0.1, 0.1, 1);
+        this.trunkAppearance.setShininess(2);
+        this.trunkAppearance.setTexture(this.trunkTexture);
+        this.trunkAppearance.setTextureWrap('REPEAT', 'REPEAT');
+
+        // Burnt foliage appearance
+        this.foliageAppearance = new CGFappearance(this.scene);
+        this.foliageAppearance.setAmbient(0.05, 0.02, 0.01, 1);
+        this.foliageAppearance.setDiffuse(0.15, 0.07, 0.03, 1);
+        this.foliageAppearance.setSpecular(0.05, 0.05, 0.05, 1);
+        this.foliageAppearance.setShininess(1);
+        this.foliageAppearance.setTexture(this.foliageTexture);
+        this.foliageAppearance.setTextureWrap('REPEAT', 'REPEAT');
+    }
+
+    /**
      * Updates tree properties
      */
     updateProperties(trunkRadius, height, tiltAngle, tiltAxis, foliageColor) {

@@ -36,18 +36,16 @@ void main() {
     // Tertiary fine detail undulation
     float wave3 = sin(time * 2.5 + position.y * 8.0) * waveIntensity * 0.3 * heightRatio;
     
-    // Apply undulation effect, stronger at the top of the flame
+    // Undulation effect, stronger at the top of the flame
     position.x += wave1 + wave2 + wave3;
     position.z += wave1 * 0.8 + wave2 * 0.6 + wave3 * 0.4;
     
     // Add some vertical motion too
     position.y += sin(time * 0.8) * waveIntensity * 0.2 * heightRatio;
     
-    // Pass along variables
     vTextureCoord = aTextureCoord;
     vVertex = position;
     vNormal = normalize((uNMatrix * vec4(aVertexNormal, 0.0)).xyz);
     
-    // Calculate final position
     gl_Position = uPMatrix * uMVMatrix * vec4(position, 1.0);
 }
