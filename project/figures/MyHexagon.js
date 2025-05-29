@@ -30,7 +30,7 @@ export class MyHexagon extends CGFobject {
             this.texCoords.push((x + 1) / 2, (y + 1) / 2);
 
             if (i > 0) {
-                this.indices.push(0, i + 1, i); // Ordem ajustada
+                this.indices.push(0, i + 1, i); 
             }
         }
 
