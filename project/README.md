@@ -2,28 +2,52 @@
 
 # Project
 
-### 2. Panorama
-![Panorama](screenshots/project-t05g07-1a.png)
+### 1. Panorama
+![Panorama](screenshots/project-t05g07-1.png)
 <div align="center">
 Figure 1: Panorama- First perspective
 </div>
 <br>
 
-![Panorama](screenshots/project-t05g07-1b.png)
+### 2. Fire Station
+![Fire Station](screenshots/project-t05g07-2.png)
 <div align="center">
-Figure 2: Panorama- Second perspective
+Figure 2: Building with brick texture
 </div>
 
-### 3. Fire Station
-![Panorama](screenshots/project-t05g07-2.png)
+### 3. Forest
+![Forest](screenshots/project-t05g07-3.png)
 <div align="center">
-Figure 3: Building with brick texture
+Figure 3: Forest surrounding the fire station
 </div>
 
-### 4. Forest
-![Panorama](screenshots/project-t05g07-3.png)
+### 4. Helicopter
+![Helicopter](screenshots/project-t05g07-4.png)
 <div align="center">
-Figure 4: Forest surrounding the fire station
+Figure 4: Helicopter
 </div>
 
+### 5. Helicopter Control
+![Helicopter Control](screenshots/project-t05g07-5.png)
+<div align="center">
+Figure 5: Helicopter flying over the forest
+</div>
+
+### 6. Water and Fire
+![Helicopter Fire](screenshots/project-t05g07-6.png)
+<div align="center">
+Figure 6: Helicopter flying over the fire
+</div>
+
+### 7. Flames
+![Flames](screenshots/project-t05g07-7.png)
+<div align="center">
+Figure 6: Fire on the tree
+</div>
+
+### 8. Final Scene
+![Helicopter Control](screenshots/project-t05g07-8.png)
+<div align="center">
+Figure 7: Lake view
+</div>
 

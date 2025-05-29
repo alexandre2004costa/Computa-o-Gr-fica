@@ -20,6 +20,7 @@ void main() {
     float amplitude = 1.5;
     float speed = 0.5;
 
+    // Sinudoisal wave across the lake
     float wave = sin((-aTextureCoord.x + timeFactor * speed) * frequency)
                * cos((aTextureCoord.y + timeFactor * speed) * frequency);
 

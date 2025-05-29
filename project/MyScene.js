@@ -85,7 +85,7 @@ export class MyScene extends CGFscene {
       this,
       5,    // num of lines
       4,    // num of columns
-      0.1, 
+      0.2, 
    );
     
     this.showForest = true;
@@ -111,13 +111,10 @@ export class MyScene extends CGFscene {
     this.plane = new MyPlane(this, 64);
 
     this.heliPortPosition = {x: 33, y: 37.2, z: -66};
-    this.lakePosition = { x: 0, y: 0.1, z: 0 };  
-    this.lakeRadius = 20;    
+  
     this.heli = new MyHeli(this, this.heliPortPosition.x, this.heliPortPosition.y, this.heliPortPosition.z, 0, 0, 0, 1, 1, 1);
     this.speedFactor = 1.0;
 
-    //this.lake = new MyLake(this, this.lakeRadius, this.lakePosition.x, this.lakePosition.y, this.lakePosition.z, 'textures/water.jpg');
-    this.showLake = true;
     this.showHeli = true;
     this.maxBucketHeight = 5;
   }
@@ -181,40 +178,39 @@ export class MyScene extends CGFscene {
     this.forest.update(t - this.lastTime);
     this.heli.update(t - this.lastTime, this.maxBucketHeight);
     this.lastTime = t;
+
+    if (this.updateHeliStatus) {
+        this.updateHeliStatus();
+    }
   }
 
   
 
 
   updateBuildingStyle() {
-      if (this.buildingStyle === 'Bricks') {
-          this.fireStation = new MyBuilding(
-              this,
-              12, 
-              3,
-              2,
-              this.windowTexture,
-              [1, 1, 1], 
-              this.signTexture,
-              this.doorTexture,
-              this.heliportTexture,
-              this.buildingTexture
-          );
-      } else {
-          this.fireStation = new MyBuilding(
-              this,
-              12, 
-              3,
-              2,
-              this.windowTexture,
-              this.buildingColors[this.buildingStyle], 
-              this.signTexture,
-              this.doorTexture,
-              this.heliportTexture,
-              null 
-          );
-      }
-  }
+    if (this.buildingStyle === 'Bricks') {
+        // Just update the texture and color
+        this.fireStation.buildingTexture = this.buildingTexture;
+        this.fireStation.buildingAppearance.setDiffuse(1, 1, 1, 1);
+        this.fireStation.buildingAppearance.setTexture(this.buildingTexture);
+    } else {
+        // Set color and remove texture
+        this.fireStation.buildingTexture = null;
+        this.fireStation.buildingAppearance.setDiffuse(
+            ...this.buildingColors[this.buildingStyle], 
+            1
+        );
+        this.fireStation.buildingAppearance.setTexture(null);
+    }
+}
+
+  updateBuildingFloors(floors) {
+    // Update GUI parameter and rebuild the building
+    if (this.gui && this.gui.buildingParams) {
+        this.gui.buildingParams.floors = floors;
+        this.gui.updateBuildingDimensions();
+    }
+}
 
   setDefaultAppearance() {
     this.setAmbient(0.5, 0.5, 0.5, 1.0);

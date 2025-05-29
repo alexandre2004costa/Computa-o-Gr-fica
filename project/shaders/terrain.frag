@@ -16,7 +16,10 @@ void main() {
 
     if (mask > 0.5) {
         // Grass area
-        gl_FragColor = texture2D(grassSampler, vTextureCoord);
+        vec4 grassColor = texture2D(grassSampler, vTextureCoord);
+        // Apply darkening factor to the grass (0.7 = 30% darker)
+        grassColor.rgb *= 0.7;
+        gl_FragColor = grassColor;
     } else {
         // Water area
         vec2 flowDirection = vec2(0.0, -1.0);
