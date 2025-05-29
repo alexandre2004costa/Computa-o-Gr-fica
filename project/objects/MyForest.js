@@ -292,6 +292,8 @@ export class MyForest extends CGFobject {
      * Checks if helicopter is within forest boundaries
      * @param {Number} heliX - Helicopter X position
      * @param {Number} heliZ - Helicopter Z position
+     * @param {Array} forestPosition - Forest position
+     * @param {Number} forestScale - Forest scale
      * @returns {Boolean} True if helicopter is in forest
      */
     isHeliInForest(heliX, heliZ, forestPosition, forestScale) {
@@ -299,8 +301,6 @@ export class MyForest extends CGFobject {
         const Zi = forestPosition.z - this.depth*forestScale/2;
         const Xf = forestPosition.x + this.width*forestScale/2;
         const Xi = forestPosition.x - this.width*forestScale/2;
-        console.log([Zi, Zf, Xi, Xf]);
-        console.log([heliX, heliZ])
         if (heliX >= Xi && heliX <= Xf && heliZ >= Zi && heliZ <= Zf) return true;  
         return false;
     }
