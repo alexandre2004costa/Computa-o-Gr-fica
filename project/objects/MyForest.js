@@ -134,7 +134,7 @@ export class MyForest extends CGFobject {
             const z = nearestTree.z + (Math.random() * 2 - 1) * 2;
             
             this.flowers.push({
-                position: [x, 1, z],
+                position: [x, 0.5, z],
                 stemHeight: stemHeight,
                 petalSize: petalSize,
                 color: randomColor
@@ -218,5 +218,16 @@ export class MyForest extends CGFobject {
     isHeliInForest(heliX, heliZ) {
         return heliX >= 77 && heliX <= 186 && 
             heliZ >= -78 && heliZ <= 18;
+    }
+    
+    updateFirePercentage(percentage) {
+        this.firePercentage = percentage;
+        this.fires = [];
+        for (const tree of this.trees) {
+            tree.onFire = false;
+        }
+        if (this.firePercentage > 0) {
+            this.createFires();
+        }
     }
 }

@@ -55,32 +55,24 @@ export class MyInterface extends CGFinterface {
         };
         
         // Add comprehensive building dimension controls
-        buildingDimensionsFolder.add(this.buildingParams, 'width', 8, 20, 1)
+        buildingDimensionsFolder.add(this.buildingParams, 'width', 8, 15, 1)
             .name('Building Width')
             .onChange(() => this.updateBuildingDimensions());
             
-        buildingDimensionsFolder.add(this.buildingParams, 'floors', 1, 20, 1)
+        buildingDimensionsFolder.add(this.buildingParams, 'floors', 1, 8, 1)
             .name('Number of Floors')
             .onChange(() => this.updateBuildingDimensions());
             
-        buildingDimensionsFolder.add(this.buildingParams, 'windows', 1, 20, 1)
+        buildingDimensionsFolder.add(this.buildingParams, 'windows', 1, 6, 1)
             .name('Windows per Floor')
             .onChange(() => this.updateBuildingDimensions());
         
-        // Forest controls with fire animation speed
-        forestFolder.add(this.scene.forest, 'fireOn').name('Forest Fire')
-            .onChange(on => {
+        // Forest controls with fire percentage 
+        forestFolder.add(this.scene.forest, 'firePercentage', 0.0, 1.0, 0.05)
+            .name('Fire Percentage')
+            .onChange(percentage => {
                 if (this.scene.forest) {
-                    this.scene.forest.startFire(on);
-                }
-            });
-            
-        forestFolder.add({
-            fireIntensity: 0.5
-        }, 'fireIntensity', 0.1, 1.0).name('Fire Intensity')
-            .onChange(value => {
-                if (this.scene.forest) {
-                    this.scene.forest.fireIntensity = value;
+                    this.scene.forest.updateFirePercentage(percentage);
                 }
             });
         
@@ -152,7 +144,7 @@ export class MyInterface extends CGFinterface {
                 this.scene,
                 this.buildingParams.width,
                 this.buildingParams.floors,
-                this.buildingParams.windows, // Note que você estava usando 'windows' aqui
+                this.buildingParams.windows,
                 this.scene.windowTexture,
                 this.scene.buildingColors[this.scene.buildingStyle], 
                 this.scene.signTexture,
