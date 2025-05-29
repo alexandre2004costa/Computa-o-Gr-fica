@@ -1,39 +1,84 @@
 import { CGFobject } from '../../lib/CGF.js';
-import { MyCone } from './MyCone.js';
 
+/**
+ * MyFlame - Creates a flame-shaped object using stacks and slices approach
+ * @constructor
+ * @param {CGFscene} scene - Reference to the scene
+ * @param {Number} slices - Number of divisions around the flame
+ * @param {Number} stacks - Number of vertical divisions
+ */
 export class MyFlame extends CGFobject {
-    constructor(scene) {
+    constructor(scene, slices = 12, stacks = 8) {
         super(scene);
-
-        this.centralCone = new MyCone(scene, 8, 1.0, 0.1, false, false, 1.5); 
-        this.leftCone = new MyCone(scene, 8, 0.8, 0.1, false, false, 1.0);    
-        this.rightCone = new MyCone(scene, 8, 0.8, 0.3, false, false, 1.0);   
-        
+        this.slices = slices;
+        this.stacks = stacks;
+        this.initBuffers();
     }
 
-    display() {
-        const s = this.scene;
 
-        s.pushMatrix();
-        s.translate(0, 0, 0);
-        s.setAmbient(1.0, 1.0, 0.0, 1.0); 
-        this.centralCone.display();
-        s.popMatrix();
+    initBuffers() {
+        this.vertices = [];
+        this.indices = [];
+        this.normals = [];
+        this.texCoords = [];
 
-        s.pushMatrix();
-        s.translate(-0.25, 0.3, 0);
-        s.rotate(Math.PI / 6, 0, 0, 1); 
-        s.setAmbient(1.0, 0.5, 0.0, 1.0); 
-        this.leftCone.display();
-        s.popMatrix();
+        const deltaAlpha = 2 * Math.PI / this.slices;
+        const deltaHeight = 1.0 / this.stacks;
 
-        s.pushMatrix();
-        s.translate(0.25, 0.3, 0);
-        s.rotate(-Math.PI / 6, 0, 0, 1); 
-        s.setAmbient(1.0, 0.3, 0.0, 1.0); 
-        this.rightCone.display();
-        s.popMatrix();
+        // Generate vertices in a radial pattern with varying radius
+        for (let stack = 0; stack <= this.stacks; stack++) {
+            const h = stack * deltaHeight;
+            
+            // Radius varies with height to create flame shape
+            const radius = h * (1.0 - h) * 2.2; 
+            
+            for (let slice = 0; slice <= this.slices; slice++) {
+                const alpha = slice * deltaAlpha;
+                
+                // Calculate vertex position
+                const x = radius * Math.cos(alpha);
+                const z = radius * Math.sin(alpha);
+                const y = h * 3.0; // Stretch vertically
+                
+                this.vertices.push(x, y, z);
+                
+                // Calculate normals pointing outward and slightly up
+                let nx = Math.cos(alpha);
+                let ny = 0.5; 
+                let nz = Math.sin(alpha);
+                
+                // Normalize the normal vector
+                const len = Math.sqrt(nx*nx + ny*ny + nz*nz);
+                nx /= len;
+                ny /= len;
+                nz /= len;
+                
+                this.normals.push(nx, ny, nz);
+                
+                // Calculate texture coordinates
+                const u = slice / this.slices;
+                const v = 1.0 - h; // Flip V for proper texture orientation -> ensuring that the texture will appear right-side-up
+                
+                this.texCoords.push(u, v);
+            }
+        }
 
+        // Generate indices for triangle shapes
+        for (let stack = 0; stack < this.stacks; stack++) {
+            for (let slice = 0; slice < this.slices; slice++) {
+                const a = stack * (this.slices + 1) + slice;
+                const b = stack * (this.slices + 1) + slice + 1;
+                const c = (stack + 1) * (this.slices + 1) + slice;
+                const d = (stack + 1) * (this.slices + 1) + slice + 1;
+                
+                // Two triangles per grid cell
+                this.indices.push(a, c, b);
+                this.indices.push(b, c, d);
+            }
+        }
+
+        this.primitiveType = this.scene.gl.TRIANGLES;
+        this.initGLBuffers();
     }
 }
 

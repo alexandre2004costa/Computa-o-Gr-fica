@@ -16,7 +16,10 @@ void main() {
 
     if (mask > 0.5) {
         // Grass area
-        gl_FragColor = texture2D(grassSampler, vTextureCoord);
+        vec4 grassColor = texture2D(grassSampler, vTextureCoord);
+        // Apply darkening factor to the grass (0.7 = 30% darker)
+        grassColor.rgb *= 0.7;
+        gl_FragColor = grassColor;
     } else {
         // Water area
         vec2 flowDirection = vec2(0.0, -1.0);
@@ -25,10 +28,12 @@ void main() {
         scrolledCoord.y = fract(vTextureCoord.y + timeFactor * 0.1);
         
         vec4 waterColor = texture2D(waterSampler, scrolledCoord);
+        vec4 grassColor = texture2D(grassSampler, vTextureCoord);
         
-        vec3 waterTint = vec3(0.2, 0.3, 0.8);
-        waterColor.rgb = mix(waterColor.rgb, waterTint, 0.2);
+        vec3 waterTint = vec3(0.0, 0.2, 0.9); // More blue for the water
+        waterColor.rgb = mix(waterColor.rgb, waterTint, 0.4); 
+        waterColor.a = 0.5; // Transparency
         
-        gl_FragColor = waterColor;
+        gl_FragColor = mix(grassColor, waterColor, waterColor.a);
     }
 }

@@ -501,6 +501,7 @@ export class MyHeli extends CGFobject {
 
     moveToHeliport() {
         console.log("Moving to heliport...");
+        
         const target = this.scene.heliPortPosition;
         this.movingToHeliport = true;
 
@@ -532,30 +533,25 @@ export class MyHeli extends CGFobject {
             this.position.x += (dx / distance) * 0.5;
             this.position.z += (dz / distance) * 0.5;
         } else {
-            if (this.position.y > this.scene.heliPortPosition.y) { // Descend
+            if (this.position.y > target.y) { 
                 this.position.y -= 0.5; 
                 this.velocity.x = 0;
                 this.velocity.z = 0;
 
-                const remainingHeli = this.position.y - this.scene.heliPortPosition.y;
-                const stepsToBottom = Math.ceil(remainingHeli / 0.5);
-                const remainingBucket = this.landingBase.bucketHeight;
-                const bucketDecrement = stepsToBottom > 0 ? remainingBucket / stepsToBottom : 0;
-
                 if (this.landingBase.bucketHeight > 0) {
-                    this.landingBase.bucketHeight -= bucketDecrement;
-                    if (this.landingBase.bucketHeight < 0)
-                        this.landingBase.bucketHeight = 0;
+                    const heightDiff = this.position.y - target.y;
+                    const proportion = Math.min(1, heightDiff / 10); 
+                    this.landingBase.bucketHeight = this.landingBase.maxBucketHeight * proportion;
+                    this.landingBase.scale = this.landingBase.bucketHeight * 0.5;
                 }
-
-                this.landingBase.scale = this.landingBase.bucketHeight * 0.5; // Movement of the ropes
-
-            } else { // Landed
-                this.position.y = this.scene.heliPortPosition.y; 
+            } else { 
+                this.position.y = target.y; 
                 this.currentState = this.states.LANDED;
                 this.rotorsActive = false;
                 this.landingBase.showBucket = false;
                 this.movingToHeliport = false;
+                this.landingBase.bucketHeight = 0;
+                this.landingBase.scale = 0;
             }
         }
     }

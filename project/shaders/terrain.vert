@@ -16,10 +16,11 @@ void main() {
     vec4 maskColor = texture2D(maskSampler, vTextureCoord);
     float mask = maskColor.r;
     
-    float frequency = 10.0;
-    float amplitude = 2.0;
-    float speed = 0.8;
+    float frequency = 30.0;
+    float amplitude = 1.5;
+    float speed = 0.5;
 
+    // Sinudoisal wave across the lake
     float wave = sin((-aTextureCoord.x + timeFactor * speed) * frequency)
                * cos((aTextureCoord.y + timeFactor * speed) * frequency);
 

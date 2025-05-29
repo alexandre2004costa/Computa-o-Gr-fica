@@ -5,7 +5,6 @@ import { MyBuilding } from "./objects/MyBuilding.js";
 import { MyForest } from "./objects/MyForest.js";
 import { MyTerrain } from "./objects/MyTerrain.js";
 import { MyHeli } from "./objects/MyHeli.js";
-// import { MyFlame } from "./objects/MyFlame.js";
 
 /**
  * MyScene
@@ -87,13 +86,11 @@ export class MyScene extends CGFscene {
       this,
       5,    // num of lines
       4,    // num of columns
-      0.1, 
+      0.2, 
    );
     
     this.showForest = true;
 
-    
-    //this.flame = new MyFlame(this);
 
     //Background color
     this.showGrass = true;
@@ -114,14 +111,17 @@ export class MyScene extends CGFscene {
     this.axis = new CGFaxis(this, 20, 1);
     this.plane = new MyPlane(this, 64);
 
+<<<<<<< HEAD
     this.heliPortPosition = {x: 10, y: 2 * (1.7 +this.numFloors - 1) + 3.8, z: -20};
     this.lakePosition = { x: 0, y: 0.1, z: 0 };  
     this.lakeRadius = 20;    
+=======
+    this.heliPortPosition = {x: 33, y: 37.2, z: -66};
+  
+>>>>>>> 5aad5600160a148db88d16f96e9e47e906026abd
     this.heli = new MyHeli(this, this.heliPortPosition.x, this.heliPortPosition.y, this.heliPortPosition.z, 0, 0, 0, 1, 1, 1);
     this.speedFactor = 1.0;
 
-    //this.lake = new MyLake(this, this.lakeRadius, this.lakePosition.x, this.lakePosition.y, this.lakePosition.z, 'textures/water.jpg');
-    this.showLake = true;
     this.showHeli = true;
     this.maxBucketHeight = 5;
   }
@@ -182,44 +182,42 @@ export class MyScene extends CGFscene {
 
     this.checkKeys();
     this.terrain.update(t- this.lastTime);
-    //this.flame.update(t - this.lastTime);
     this.forest.update(t - this.lastTime);
     this.heli.update(t - this.lastTime, this.maxBucketHeight);
     this.lastTime = t;
+
+    if (this.updateHeliStatus) {
+        this.updateHeliStatus();
+    }
   }
 
   
 
 
   updateBuildingStyle() {
-      if (this.buildingStyle === 'Bricks') {
-          this.fireStation = new MyBuilding(
-              this,
-              12, 
-              this.numFloors, 
-              this.windowsPerFloor,
-              this.windowTexture,
-              [1, 1, 1], 
-              this.signTexture,
-              this.doorTexture,
-              this.heliportTexture,
-              this.buildingTexture
-          );
-      } else {
-          this.fireStation = new MyBuilding(
-              this,
-              12, 
-              this.numFloors, 
-              this.windowsPerFloor,
-              this.windowTexture,
-              this.buildingColors[this.buildingStyle], 
-              this.signTexture,
-              this.doorTexture,
-              this.heliportTexture,
-              null 
-          );
-      }
-  }
+    if (this.buildingStyle === 'Bricks') {
+        // Just update the texture and color
+        this.fireStation.buildingTexture = this.buildingTexture;
+        this.fireStation.buildingAppearance.setDiffuse(1, 1, 1, 1);
+        this.fireStation.buildingAppearance.setTexture(this.buildingTexture);
+    } else {
+        // Set color and remove texture
+        this.fireStation.buildingTexture = null;
+        this.fireStation.buildingAppearance.setDiffuse(
+            ...this.buildingColors[this.buildingStyle], 
+            1
+        );
+        this.fireStation.buildingAppearance.setTexture(null);
+    }
+}
+
+  updateBuildingFloors(floors) {
+    // Update GUI parameter and rebuild the building
+    if (this.gui && this.gui.buildingParams) {
+        this.gui.buildingParams.floors = floors;
+        this.gui.updateBuildingDimensions();
+    }
+}
 
   setDefaultAppearance() {
     this.setAmbient(0.5, 0.5, 0.5, 1.0);
@@ -275,20 +273,11 @@ export class MyScene extends CGFscene {
         this.popMatrix();
     }
 
-    /*
-
-    if (this.showLake) {
-        this.lake.display();
-    }
-        */
-
     if (this.showHeli){
       this.pushMatrix();
       this.heli.display(this.lastTime);
       this.popMatrix();  
     }
-
-    //this.flame.display();
     
    
   }
