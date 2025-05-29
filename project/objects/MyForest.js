@@ -2,6 +2,7 @@ import { CGFobject, CGFtexture } from '../../lib/CGF.js';
 import { MyTree } from './MyTree.js';
 import { MyFire } from './MyFire.js';
 import { MyFlower } from './MyFlower.js';
+import { MyQuad } from '../figures/MyQuad.js';
 
 /**
  * MyForest - Creates a forest with trees, flowers and optional fire effects
@@ -17,8 +18,8 @@ export class MyForest extends CGFobject {
         this.scene = scene;
         this.numRows = numRows;
         this.numCols = numCols;
-        this.width = 20;
-        this.depth = 20;
+        this.width = 10;
+        this.depth = 10;
         this.rowSpacing = this.width / this.numRows;
         this.colSpacing = this.depth / this.numCols;
         this.firePercentage = firePercentage;
@@ -217,6 +218,7 @@ export class MyForest extends CGFobject {
      */
     display() {
         // Display trees
+        
         for (const treeInfo of this.trees) {
             this.scene.pushMatrix();
             this.scene.translate(treeInfo.x, 0, treeInfo.z);
@@ -291,6 +293,7 @@ export class MyForest extends CGFobject {
      * @returns {Boolean} True if helicopter is in forest
      */
     isHeliInForest(heliX, heliZ) {
+        console.log([heliX, heliZ]);
         return heliX >= 77 && heliX <= 186 && 
             heliZ >= -78 && heliZ <= 18;
     }

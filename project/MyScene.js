@@ -5,6 +5,7 @@ import { MyBuilding } from "./objects/MyBuilding.js";
 import { MyForest } from "./objects/MyForest.js";
 import { MyTerrain } from "./objects/MyTerrain.js";
 import { MyHeli } from "./objects/MyHeli.js";
+import { MyQuad } from "./figures/MyQuad.js";
 
 /**
  * MyScene
@@ -111,14 +112,23 @@ export class MyScene extends CGFscene {
     this.axis = new CGFaxis(this, 20, 1);
     this.plane = new MyPlane(this, 64);
 
-    this.heliPortPosition = {x: 10, y: 2 * (1.7 +this.numFloors - 1) + 3.8, z: -20};
+    
     this.lakePosition = { x: 0, y: 0.1, z: 0 };  
     this.lakeRadius = 20;    
-    this.heli = new MyHeli(this, this.heliPortPosition.x, this.heliPortPosition.y, this.heliPortPosition.z, 0, 0, 0, 1, 1, 1);
+    
     this.speedFactor = 1.0;
 
     this.showHeli = true;
     this.maxBucketHeight = 5;
+
+    this.forestPosition = {x: 20, y : -0.5, z : -5 };
+    this.forestScale = 2;
+
+    this.fireStationPosition = {x: -10, y : 0, z : -10 };
+    this.heliPortPosition = {x: this.fireStationPosition.x, y: 2 * (1.7 +this.numFloors - 1) + 3.8, z: this.fireStationPosition.z};
+
+    this.heli = new MyHeli(this, this.heliPortPosition.x, this.heliPortPosition.y, this.heliPortPosition.z, 0, 0, 0, 1, 1, 1);
+    this.quad = new MyQuad(this);
   }
   initLights() {
     this.lights[0].setPosition(200, 200, 200, 1);
@@ -138,7 +148,7 @@ export class MyScene extends CGFscene {
 
   checkKeys() {
     if (this.gui.isKeyPressed("KeyW")) {
-      this.heli.accelerate(0.01 * this.speedFactor);
+      this.heli.accelerate(0.002  * this.speedFactor);
     }
     if (this.gui.isKeyPressed("KeyS")) {
         this.heli.accelerate(-0.002 * this.speedFactor);
@@ -243,14 +253,12 @@ export class MyScene extends CGFscene {
     this.translate(-10, 0, 5);  
     this.terrain.display();
     this.popMatrix();
-
     
     // Draw the fire station
-
     if (this.showFireStation) {
         this.pushMatrix();
-        this.translate(10, 0, -20);
-        
+        this.translate(this.fireStationPosition.x, this.fireStationPosition.y, this.fireStationPosition.z);
+      
         var activeLights = (this.heli.currentState === 'landing' || this.heli.currentState === 'taking_off') 
         && this.heli.velocity.x == 0 && this.heli.velocity.z == 0
 
@@ -261,9 +269,8 @@ export class MyScene extends CGFscene {
     // Forest
     if (this.showForest) {
         this.pushMatrix();
-        this.scale(2, 2, 2);
-        this.translate(20, -0.5, -5); 
-        this.forest.display();
+        this.scale(this.forestScale, this.forestScale, this.forestScale);
+        this.translate(this.forestPosition.x, this.forestPosition.y, this.forestPosition.z); 
         this.forest.display();
         this.popMatrix();
     }
