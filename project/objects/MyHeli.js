@@ -519,9 +519,12 @@ export class MyHeli extends CGFobject {
     handleWaterRelease(t) {
         if (this.isReleasingWater && this.waterSystem.isActive) {
             this.landingBase.bucket.emptyBucket(t);
+         /*   this.scene.translate(0, -this.height * 0.7, 0);
+
+        -this.landingBase.bucketHeight */
             const bucketWorldPos = {
                 x: this.position.x,
-                y: this.position.y - this.landingBase.bucketHeight * 1.6,
+                y: this.position.y - this.landingBase.bucketHeight ** 0.55 ,
                 z: this.position.z
             };
             this.waterSystem.setSource(
@@ -733,14 +736,14 @@ export class MyHeli extends CGFobject {
         this.velocity.z = 0;
         const descentSpeed = this.descentSpeed * speedFactor;
         
-        if (this.position.y - this.landingBase.bucketObjectHeight > 0) {
+        if (this.position.y - this.landingBase.bucketHeight ** 0.55 > 0) {
             this.velocity.y = -descentSpeed;
         } else {
             // Reached water level - fill bucket
             this.currentState = this.states.WATER_LOADING;
             this.landingBase.bucket.isEmpty = false;
             this.landingBase.bucket.setWaterLevel(1);
-            this.position.y = this.landingBase.bucketObjectHeight;
+            this.position.y = this.landingBase.bucketHeight ** 0.55;
             this.rotorsActive = false;
             this.velocity.y = 0;
         }
@@ -907,7 +910,7 @@ export class MyHeli extends CGFobject {
             // Calculate world position for water release point
             const bucketWorldPos = {
                 x: this.position.x,
-                y: this.position.y - this.landingBase.bucketHeight * 1.6,
+                y: this.position.y - this.landingBase.bucketHeight ** 0.55,
                 z: this.position.z 
             };
 

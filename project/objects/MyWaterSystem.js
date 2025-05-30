@@ -21,7 +21,7 @@ export class MyWaterDrop extends CGFobject {
      */
     initializePosition(startX, startY, startZ) {
         const angle = Math.random() * Math.PI * 2; 
-        const radius = Math.random() * 1.0 + 0.5; 
+        const radius = Math.random() * 0.5 ; 
         
         this.position = { 
             x: startX + Math.cos(angle) * radius,
@@ -51,7 +51,7 @@ export class MyWaterDrop extends CGFobject {
      * Initialize droplet visual and lifecycle properties
      */
     initializeProperties() {
-        this.size = 0.5 + Math.random() * 0.05;
+        this.size = 0.2 + Math.random() * 0.05;
         this.alpha = 1.0;
         this.fadeRate = 0.005;
         
