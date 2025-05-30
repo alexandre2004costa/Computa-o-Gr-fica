@@ -13,9 +13,8 @@ import { MyQuad } from "./figures/MyQuad.js";
  */
 export class MyScene extends CGFscene {
     constructor() {
-        super();
+      super();
     }
-
     init(application) {
         super.init(application);
 
@@ -156,7 +155,7 @@ export class MyScene extends CGFscene {
         this.numHeliBlades = 5;
         this.heightAboveBuilding = 20;
         // Heli speed parameters
-        this.speedFactor = 1.0;
+        this.speedFactor = 2.0;
         this.maxSpeed = 0.01;
         this.rotationSpeed = 0.001;
         this.descentSpeed = 0.003;
@@ -229,6 +228,8 @@ export class MyScene extends CGFscene {
           this.descentSpeed,
           this.turnSpeed
         );
+
+        this.constrainCamera();
     }
 
     updateSceneObjects(deltaTime) {
@@ -333,5 +334,79 @@ export class MyScene extends CGFscene {
         this.pushMatrix();
         this.heli.display(this.lastTime);
         this.popMatrix();
+    }    
+   
+  constrainCamera() {
+    const MAX_DISTANCE = 150; // Horizontal limit
+    const MIN_HEIGHT = 5;     // Minimum height
+    const MAX_HEIGHT = 100;   // Maximum height
+    
+    const pos = this.camera.position;
+    
+    // Check maximum height
+    if (this.camera.position[1] > MAX_HEIGHT) {
+      this.camera.position[1] = MAX_HEIGHT;
+      
+      if (this.camera.target[1] > MIN_HEIGHT) {
+        const dirX = this.camera.target[0] - this.camera.position[0];
+        const dirZ = this.camera.target[2] - this.camera.position[2];
+        
+        this.camera.target[0] = this.camera.position[0] + dirX;
+        this.camera.target[1] = 0; // Look at ground
+        this.camera.target[2] = this.camera.position[2] + dirZ;
+      }
     }
+    
+    // Check max horizontal distance
+    const horizontalDistance = Math.sqrt(pos[0] * pos[0] + pos[2] * pos[2]);
+    
+    if (horizontalDistance > MAX_DISTANCE) {
+      const scale = MAX_DISTANCE / horizontalDistance;
+      
+      this.camera.position[0] *= scale;
+      this.camera.position[2] *= scale;
+      
+      const dirX = this.camera.target[0] - this.camera.position[0];
+      const dirY = this.camera.target[1] - this.camera.position[1];
+      const dirZ = this.camera.target[2] - this.camera.position[2];
+      
+      this.camera.target[0] = this.camera.position[0] + dirX;
+      this.camera.target[1] = this.camera.position[1] + dirY;
+      this.camera.target[2] = this.camera.position[2] + dirZ;
+    }
+    
+    // Check minimum height
+    if (this.camera.position[1] < MIN_HEIGHT) {
+      this.camera.position[1] = MIN_HEIGHT;
+      
+      if (this.camera.target[1] < MIN_HEIGHT) {
+        this.camera.target[1] = MIN_HEIGHT;
+      }
+    }
+    
+    // Prevent camera from looking straight down at high altitudes
+    if (this.camera.position[1] > 100) {
+      const dirX = this.camera.target[0] - this.camera.position[0];
+      const dirY = this.camera.target[1] - this.camera.position[1];
+      const dirZ = this.camera.target[2] - this.camera.position[2];
+      
+      const horizLength = Math.sqrt(dirX * dirX + dirZ * dirZ);
+      const angle = Math.atan2(Math.abs(dirY), horizLength);
+      
+      // If angle > 70 degrees, adjust view
+      if (angle > 1.22) {
+        this.camera.far = 2000 + this.camera.position[1] * 5;
+        
+        const maxAngle = 1.22; 
+        const newHorizDistance = Math.abs(dirY) / Math.tan(maxAngle);
+        
+        const horizNormX = dirX / horizLength;
+        const horizNormZ = dirZ / horizLength;
+        
+        this.camera.target[0] = this.camera.position[0] + horizNormX * newHorizDistance;
+        this.camera.target[2] = this.camera.position[2] + horizNormZ * newHorizDistance;
+      }
+    }
+  }
+
 }

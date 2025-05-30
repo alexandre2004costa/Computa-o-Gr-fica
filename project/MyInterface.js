@@ -96,8 +96,9 @@ export class MyInterface extends CGFinterface {
             }
         };
         
-        // Help information with styling
-        helpFolder.add({title: '--- KEYBOARD CONTROLS ---'}, 'title').domElement.style.pointerEvents = 'none';
+        // Help information 
+        helpFolder.add({title: '📋 KEYBOARD CONTROLS 📋'}, 'title')
+            .domElement.style.cssText = 'pointer-events: none; font-size: 14px; font-weight: bold; text-align: center; color: #2196F3; border-bottom: 1px solid #ccc; margin-bottom: 10px; padding-bottom: 5px;';
         
         const keyControls = {
             'W': 'Accelerate forward',
@@ -106,24 +107,24 @@ export class MyInterface extends CGFinterface {
             'D': 'Turn right',
             'P': 'Take off',
             'L': 'Land',
-            'R': 'Reset helicopter',
-            'O': 'Throw water (when above forest fire)'
+            'O': 'Throw water',
+            'R': 'Reset helicopter'
         };
         
-        // Add key controls to help folder with better styling
         for (const [key, description] of Object.entries(keyControls)) {
-            const controller = helpFolder.add({ [key]: description }, key);
-            controller.domElement.style.pointerEvents = 'none';
-            controller.domElement.previousSibling.style.pointerEvents = 'none';
-            controller.domElement.previousSibling.style.fontWeight = 'bold';
-            controller.domElement.style.color = '#4CAF50';
+            const keyObj = {};
+            const keyName = `${key}`;
+            keyObj[keyName] = description;
+            
+            const controller = helpFolder.add(keyObj, keyName);
+            
+            controller.domElement.firstChild.style.cssText = 
+                'background-color: #f0f0f0; border: 1px solid #ddd; padding: 2px 6px; border-radius: 3px; font-family: monospace; font-weight: bold; min-width: 15px; display: inline-block; text-align: center; margin-right: 10px;';
+            
+            controller.domElement.style.cssText = 'pointer-events: none; padding: 4px 0;';
         }
         
-        // Add instruction notes
-        helpFolder.add({note: 'Fly over lake to refill water bucket'}, 'note').domElement.style.pointerEvents = 'none';
-        helpFolder.add({note: 'Use O key over forest fire to extinguish'}, 'note').domElement.style.pointerEvents = 'none';
         
-        // Open the most important folders by default
         mainFolder.open();
         buildingFolder.open();
         helpFolder.open();
