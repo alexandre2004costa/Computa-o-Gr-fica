@@ -36,7 +36,7 @@ Figure 5: Helicopter flying over the forest
 ### 6. Water and Fire
 ![Helicopter Fire](screenshots/project-t05g07-6.png)
 <div align="center">
-Figure 6: Helicopter flying over the fire
+Figure 6: Helicopter extinguishing fire
 </div>
 
 ### 7. Flames

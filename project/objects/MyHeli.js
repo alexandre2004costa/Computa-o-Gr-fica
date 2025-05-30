@@ -764,14 +764,14 @@ export class MyHeli extends CGFobject {
         this.velocity.z = 0;
         const descentSpeed = this.descentSpeed * speedFactor;
         
-        if (this.position.y - this.landingBase.bucketHeight ** 0.55 > 0) {
+        if (this.position.y - this.landingBase.bucketHeight ** 0.4 + this.velocity.y * t > 0) {
             this.velocity.y = -descentSpeed;
         } else {
             // Reached water level - fill bucket
             this.currentState = this.states.WATER_LOADING;
             this.landingBase.bucket.isEmpty = false;
             this.landingBase.bucket.setWaterLevel(1);
-            this.position.y = this.landingBase.bucketHeight ** 0.55;
+            this.position.y = this.landingBase.bucketHeight ** 0.4;
             this.rotorsActive = false;
             this.velocity.y = 0;
         }
