@@ -97,11 +97,11 @@ export class MyCone extends CGFobject {
                 this.texCoords.push(i / this.slices, 0);
             }
             
-            // Generate indices for interior faces (reversed winding order)
+            // Generate indices for interior faces
             for (let i = 0; i < this.slices; i++) {
                 const base = vertexOffset + i * 2;
-                this.indices.push(base, base + 2, base + 1); // Reversed winding
-                this.indices.push(base + 2, base + 3, base + 1); // Reversed winding
+                this.indices.push(base, base + 2, base + 1); 
+                this.indices.push(base + 2, base + 3, base + 1); 
             }
         }
         

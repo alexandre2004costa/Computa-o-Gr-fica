@@ -233,7 +233,8 @@ export class MyBuilding extends CGFobject {
         this.scene.gl.polygonOffset(-1.0, -1.0);
 
         // Select heliport texture based on helicopter state
-        const isBlinkOn = Math.floor(t / this.blinkInterval) % 2 === 0;
+        const blinkOscillation = Math.sin(t * 0.009); // ou ajusta a frequência como quiseres
+        const isBlinkOn = blinkOscillation > 0;
 
         if (activeLights && heliState === 'taking_off' && isBlinkOn) {
             this.heliportTextureUP?.bind(); 
@@ -264,8 +265,7 @@ export class MyBuilding extends CGFobject {
             this.scene.scale(0.5, 0.5, 1);
 
             // Animate light intensity if active
-            var emissiveIntensity = 0;
-            if (activeLights) emissiveIntensity = 0.1 - 0.5 * Math.sin(t * 0.009);
+           let emissiveIntensity = activeLights ? 0.1 - 0.5 * blinkOscillation : 0;
 
             this.lightMaterial.setEmission(emissiveIntensity, emissiveIntensity, emissiveIntensity, 1);
             this.lightMaterial.apply();
