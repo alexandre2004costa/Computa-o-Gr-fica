@@ -577,6 +577,31 @@ export class MyHeli extends CGFobject {
         }
     }
 
+
+    constrainHelicopter() {
+        const HELICOPTER_BOUNDS = {
+            MAX_HORIZONTAL_DISTANCE: 120,
+            MIN_X: -120,
+            MAX_X: 120,
+            MIN_Z: -120, 
+            MAX_Z: 120,
+            
+            MIN_HEIGHT: 3,  
+            MAX_HEIGHT: 90,  
+        };
+        const pos = this.position;
+        const horizontalDistance = Math.sqrt(pos.x * pos.x + pos.z * pos.z);
+        
+        if (horizontalDistance > HELICOPTER_BOUNDS.MAX_HORIZONTAL_DISTANCE) {
+            const scale = HELICOPTER_BOUNDS.MAX_HORIZONTAL_DISTANCE / horizontalDistance;
+            this.position.x *= scale;
+            this.position.z *= scale;
+        }
+        
+        this.position.y = Math.max(HELICOPTER_BOUNDS.MIN_HEIGHT, 
+                        Math.min(HELICOPTER_BOUNDS.MAX_HEIGHT, pos.y));
+    }
+
     /**
      * Apply physics-based position updates
      */
@@ -584,7 +609,10 @@ export class MyHeli extends CGFobject {
         this.position.x += this.velocity.x * t;
         this.position.y += this.velocity.y * t;
         this.position.z += this.velocity.z * t;
+        this.constrainHelicopter();
     }
+
+    
 
     // =============================================
     // MOVEMENT CONTROLS

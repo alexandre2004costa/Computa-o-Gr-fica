@@ -125,7 +125,8 @@ export class MyScene extends CGFscene {
             4,    // columns
             0.2   // spacing
         );
- 
+        
+        
     }
 
     initPositions() {
