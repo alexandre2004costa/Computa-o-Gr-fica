@@ -45,7 +45,8 @@ export class MyHeli extends CGFobject {
         this.position = { ...pos };
         this.velocity = { x: x_vel, y: 0, z: z_vel };
         this.orientation = orientation;
-        this.cruisingAltitude = pos.y + this.heightAboveBuilding;
+        console.log(pos);
+        this.cruisingAltitude = this.scene.heliPortPosition.y + this.heightAboveBuilding;
     }
 
     /**
@@ -470,9 +471,9 @@ export class MyHeli extends CGFobject {
     /**
      * Main update method - handles physics, animations, and state management
      */
-    update(t, maxBucketHeight, speedFactor) {
+    update(t, speedFactor) {
         // Update bucket height limit
-        this.landingBase.maxBucketHeight = this.landingBase.height * maxBucketHeight;
+        
         
         // Update water system
         this.waterSystem.update(t);
@@ -489,6 +490,27 @@ export class MyHeli extends CGFobject {
         
         // Apply physics movement
         this.applyPhysicsMovement(t);
+    }
+
+    updateHeliStatus(maxBucketHeight,
+          numBucketConnectors,
+          numHeliBlades,
+          heightAboveBuilding,
+          maxSpeed,
+          rotationSpeed,
+          descentSpeed,
+          turnSpeed){
+
+          this.landingBase.maxBucketHeight = this.landingBase.height * maxBucketHeight;
+          this.landingBase.bucket.numConnectors = numBucketConnectors; 
+          this.numHeliBlades = this.helice.numBlades = numHeliBlades;
+          this.heightAboveBuilding = heightAboveBuilding;
+          this.cruisingAltitude = this.scene.heliPortPosition.y + this.heightAboveBuilding;
+          this.maxSpeed = maxSpeed;
+          this.rotationSpeed = rotationSpeed;
+          this.descentSpeed = descentSpeed;
+          this.turnSpeed = turnSpeed;
+
     }
 
     /**

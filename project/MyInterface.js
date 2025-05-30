@@ -40,7 +40,15 @@ export class MyInterface extends CGFinterface {
         
         // Helicopter controls
         helicopterFolder.add(this.scene, 'speedFactor', 0.1, 5.0).name('Speed Factor');
+        helicopterFolder.add(this.scene, 'maxSpeed', 0.001, 0.05).name('Criusing Speed');
+        helicopterFolder.add(this.scene, 'rotationSpeed', 0.0001, 0.01).name('Rotation Speed');
+        helicopterFolder.add(this.scene, 'descentSpeed', 0.0003, 0.01).name('Desc/Asc Speed');
+        helicopterFolder.add(this.scene, 'turnSpeed', 0.005, 0.1).name('Turn Speed');
+
         helicopterFolder.add(this.scene, 'maxBucketHeight', 3.0, 10.0).name('Bucket Height');
+        helicopterFolder.add(this.scene, 'numBucketConnectors', 2.0, 16.0).step(2).name('Num bucket conn.');
+        helicopterFolder.add(this.scene, 'numHeliBlades', 3.0, 10.0).step(1).name('Num heli blades');
+        helicopterFolder.add(this.scene, 'heightAboveBuilding', 5.0, 30.0).name('Height above build.');
 
         // Building controls with better organization
         buildingFolder.add(this.scene, 'buildingStyle', ['Copper', 'Salmon Pink', 'Bricks'])

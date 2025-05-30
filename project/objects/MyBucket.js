@@ -35,7 +35,7 @@ export class MyBucket extends CGFobject {
         // === CONNECTOR SYSTEM PROPERTIES ===
         this.connectorRadius = this.width * 0.03;      
         this.connectorHeight = this.width * 0.3;       
-        this.numConnectors = 7;                         
+        this.numConnectors = 6;                         
         this.connectorsFatness = this.width * 0.03;     
         
         this.initComponents();
