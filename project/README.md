@@ -21,3 +21,9 @@ Figure 2: Building with brick texture
 Figure 3: Forest surrounding the fire station
 </div>
 
+### 4. Helicopter
+![Helicopter](screenshots/project-t05g07-4.png)
+<div align="center">
+Figure 4: Helicopter
+</div>
+
