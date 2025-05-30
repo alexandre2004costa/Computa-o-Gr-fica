@@ -39,6 +39,7 @@ Figure 5: Helicopter flying over the forest
 Figure 6: Helicopter extinguishing fire
 </div>
 
+
 ### 7. Flames
 ![Flames](screenshots/project-t05g07-7.png)
 <div align="center">
@@ -50,4 +51,3 @@ Figure 6: Fire on the tree
 <div align="center">
 Figure 7: Lake view
 </div>
-

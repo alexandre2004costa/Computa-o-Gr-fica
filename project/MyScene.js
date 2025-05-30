@@ -100,7 +100,7 @@ export class MyScene extends CGFscene {
             'Copper': [0.72, 0.55, 0.30],
             'Salmon Pink': [0.93, 0.24, 0.24]
         };
-        this.numFloors = 4;
+        this.numFloors = 10;
         this.windowsPerFloor = 2;
         
         this.fireStation = new MyBuilding(

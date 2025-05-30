@@ -133,6 +133,13 @@ export class MyInterface extends CGFinterface {
     }
     
     updateBuildingDimensions() {
+        this.scene.numFloors = this.buildingParams.floors;
+        this.scene.heliPortPosition = {
+            x: this.scene.fireStationPosition.x,
+            y: 2 * (1.7 + this.buildingParams.floors - 1) + 3.8,
+            z: this.scene.fireStationPosition.z
+        };
+        this.scene.heli.reset();
         if (this.scene.buildingStyle === 'Bricks') {
             this.scene.fireStation = new MyBuilding(
                 this.scene,
