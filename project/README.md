@@ -27,3 +27,15 @@ Figure 3: Forest surrounding the fire station
 Figure 4: Helicopter
 </div>
 
+### 5. Helicopter Control
+![Helicopter Control](screenshots/project-t05g07-5.png)
+<div align="center">
+Figure 5: Helicopter flying over the forest
+</div>
+
+### 6. Water and Fire
+![Helicopter Fire](screenshots/project-t05g07-6.png)
+<div align="center">
+Figure 6: Helicopter extinguishing fire
+</div>
+
