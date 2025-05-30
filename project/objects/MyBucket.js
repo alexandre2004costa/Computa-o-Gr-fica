@@ -127,18 +127,20 @@ export class MyBucket extends CGFobject {
     displayConnectors() {
         this.connectorMaterial.apply();
         
-        // === RADIAL SPOKE PATTERN ===
         for (let i = 0; i < this.numConnectors; i++) {
-            // Calculate angle for even distribution around center
             const angle = (i * 2 * Math.PI) / this.numConnectors;
             
-            this.scene.pushMatrix();        
-            this.scene.translate(0, 0, 0);                   
-            this.scene.rotate(angle, 0, 1, 0);              
-            this.scene.translate(this.topRadius * 0.4, 0, 0); 
-            this.scene.rotate(Math.PI/2, 0, 0, 1);           
+            this.scene.pushMatrix();
             
-            //this.spokeConnector.display();
+            // Small offset to avoid z-fight
+            const yOffset = i * 0.001; 
+            this.scene.translate(0, yOffset, 0);
+            
+            this.scene.rotate(angle, 0, 1, 0);
+            this.scene.translate(this.topRadius * 0.4, 0, 0);
+            this.scene.rotate(Math.PI/2, 0, 0, 1);
+            
+            this.spokeConnector.display();
             this.scene.popMatrix();
         }
     }
@@ -173,9 +175,10 @@ export class MyBucket extends CGFobject {
             
             // Position water surface at appropriate height
             const waterHeight = this.bucketObjectHeight * (1 - this.waterLevel);
+
             this.scene.translate(0, waterHeight, 0);
             
-            waterSurface.display();
+            if (this.waterLevel > 0.1 ) waterSurface.display(); // Small diff to avoid face fight w bucket
             this.scene.popMatrix();
         }
     }
