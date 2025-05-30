@@ -138,7 +138,7 @@ export class MyBucket extends CGFobject {
             this.scene.translate(this.topRadius * 0.4, 0, 0); 
             this.scene.rotate(Math.PI/2, 0, 0, 1);           
             
-            this.spokeConnector.display();
+            //this.spokeConnector.display();
             this.scene.popMatrix();
         }
     }

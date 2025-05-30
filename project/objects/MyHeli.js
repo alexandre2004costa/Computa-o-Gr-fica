@@ -505,7 +505,7 @@ export class MyHeli extends CGFobject {
           this.landingBase.bucket.numConnectors = numBucketConnectors; 
           this.numHeliBlades = this.helice.numBlades = numHeliBlades;
           this.heightAboveBuilding = heightAboveBuilding;
-          this.cruisingAltitude = this.scene.heliPortPosition.y + this.heightAboveBuilding;
+          this.cruisingAltitude = this.scene.heliPortPosition.y + heightAboveBuilding;
           this.maxSpeed = maxSpeed;
           this.rotationSpeed = rotationSpeed;
           this.descentSpeed = descentSpeed;
@@ -806,8 +806,8 @@ export class MyHeli extends CGFobject {
         // === HORIZONTAL MOVEMENT PHASE ===
         // Calculate adaptive approach distance based on height difference
         const heightDiff = Math.abs(this.position.y - target.y);
-        const baseApproachDistance = 1.0;
-        const heightFactor = Math.min(heightDiff / 10, 3.0); 
+        const baseApproachDistance = 0.5;
+        const heightFactor = Math.min(heightDiff / 10, 0.5); 
         const adaptiveApproachDistance = baseApproachDistance + heightFactor;
 
         if (distance > adaptiveApproachDistance) {
@@ -817,10 +817,10 @@ export class MyHeli extends CGFobject {
             
             // Smooth slowdown as we approach
             let speedMultiplier = 1.0;
-            const slowDownDistance = adaptiveApproachDistance * 3;
+            const slowDownDistance = adaptiveApproachDistance * 5;
             if (distance < slowDownDistance) {
                 const slowDownFactor = distance / slowDownDistance;
-                speedMultiplier = Math.max(0.3, slowDownFactor);
+                speedMultiplier = Math.max(0.1, slowDownFactor**2);
             }
             
             // Apply horizontal velocity
@@ -830,10 +830,29 @@ export class MyHeli extends CGFobject {
         } else {
             // === LANDING PHASE ===
             // Stop horizontal movement and snap to exact position
-            this.velocity.x = 0;
-            this.velocity.z = 0;
-            this.position.x = this.scene.heliPortPosition.x;
-            this.position.z = this.scene.heliPortPosition.z;
+             const lerpFactor = 0.15; 
+            
+            // Smooth lerp to exact position
+            const targetX = this.scene.heliPortPosition.x;
+            const targetZ = this.scene.heliPortPosition.z;
+            
+            this.position.x += (targetX - this.position.x) * lerpFactor;
+            this.position.z += (targetZ - this.position.z) * lerpFactor;
+            
+            this.velocity.x *= 0.8; 
+            this.velocity.z *= 0.8;
+            
+            const finalDistance = Math.sqrt(
+                Math.pow(this.position.x - targetX, 2) + 
+                Math.pow(this.position.z - targetZ, 2)
+            );
+            
+            if (finalDistance < 0.1) {
+                this.velocity.x = 0;
+                this.velocity.z = 0;
+                this.position.x = targetX;
+                this.position.z = targetZ;
+            }
 
             // Handle vertical descent and bucket retraction
             const landingOffset = 5; // Height offset to hide bucket a bit earlier

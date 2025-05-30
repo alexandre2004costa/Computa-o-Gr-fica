@@ -154,7 +154,7 @@ export class MyScene extends CGFscene {
         this.maxBucketHeight = 3;
         this.numBucketConnectors = 6;
         this.numHeliBlades = 5;
-        this.heightAboveBuilding = 10;
+        this.heightAboveBuilding = 20;
         // Heli speed parameters
         this.speedFactor = 1.0;
         this.maxSpeed = 0.01;
