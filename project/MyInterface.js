@@ -11,10 +11,8 @@ export class MyInterface extends CGFinterface {
     }
 
     init(application) {
-        // Call CGFinterface init
         super.init(application);
 
-        // Init GUI with better styling
         this.gui = new dat.GUI({
             width: 320,
             autoPlace: true,
@@ -123,6 +121,27 @@ export class MyInterface extends CGFinterface {
             
             controller.domElement.style.cssText = 'pointer-events: none; padding: 4px 0;';
         }
+        
+        const cinematicFolder = this.gui.addFolder('🎬 Cinematic Mode');
+        
+        // Start cinematic button
+        cinematicFolder.add({
+            start: () => {
+                this.scene.cinematicController.start();
+            }
+        }, 'start').name('▶️ Play Cinematic');
+        
+        // Stop cinematic button
+        cinematicFolder.add({
+            stop: () => {
+                this.scene.cinematicController.stop();
+            }
+        }, 'stop').name('⏹️ Stop Cinematic');
+        
+        // Help text
+        cinematicFolder.add({
+            info: 'Press C to toggle cinematic mode'
+        }, 'info').name('ℹ️ Shortcut');
         
         
         mainFolder.open();

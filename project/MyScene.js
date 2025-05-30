@@ -5,6 +5,7 @@ import { MyBuilding } from "./objects/MyBuilding.js";
 import { MyForest } from "./objects/MyForest.js";
 import { MyTerrain } from "./objects/MyTerrain.js";
 import { MyHeli } from "./objects/MyHeli.js";
+import { CinematicController } from "./CinematicController.js";
 
 /**
  * Main scene class for helicopter fire rescue simulation
@@ -122,10 +123,11 @@ export class MyScene extends CGFscene {
             this,
             5,    // lines
             4,    // columns
-            0.2   // fire percentage
+            0.2   // fire
         );
         
-        
+        // Initialize cinematic controller
+        this.cinematicController = new CinematicController(this);
     }
 
     initPositions() {
@@ -161,7 +163,9 @@ export class MyScene extends CGFscene {
         this.descentSpeed = 0.003;
         this.turnSpeed = 0.05;
         
-        
+        // Cinematic mode
+        this.cinematicMode = false;
+        this.keypressC = false;
     }
 
     // === INPUT HANDLING ===
@@ -205,6 +209,20 @@ export class MyScene extends CGFscene {
                 this.forest.fireOn = false;
             }, 3000);
         }
+        
+        // Add cinematic control keys
+        if (this.gui.isKeyPressed("KeyC") && !this.keypressC) {
+            this.keypressC = true;
+            if (this.cinematicController.isPlaying) {
+                this.cinematicController.stop();
+            } else {
+                this.cinematicController.start();
+            }
+        }
+        
+        if (!this.gui.isKeyPressed("KeyC")) {
+            this.keypressC = false;
+        }
     }
 
     // === UPDATE LOOP ===
@@ -213,7 +231,16 @@ export class MyScene extends CGFscene {
         // Calculate delta time for frame-independent updates
         const deltaTime = this.lastTime !== 0 ? t - this.lastTime : 0;
         
-        this.checkKeys(t);
+        // Update cinematic controller if active
+        if (this.cinematicController) {
+            this.cinematicController.update(deltaTime);
+        }
+        
+        // Only process keyboard if not in cinematic mode
+        if (!this.cinematicController.isPlaying) {
+            this.checkKeys(t);
+        }
+        
         this.updateSceneObjects(deltaTime);
         
         this.lastTime = t;
@@ -229,7 +256,10 @@ export class MyScene extends CGFscene {
           this.turnSpeed
         );
 
-        this.constrainCamera();
+        // Only constrain camera if not in cinematic mode
+        if (!this.cinematicController.isPlaying) {
+            this.constrainCamera();
+        }
     }
 
     updateSceneObjects(deltaTime) {
