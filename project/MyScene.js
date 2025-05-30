@@ -37,8 +37,8 @@ export class MyScene extends CGFscene {
             1.3, // FOV
             0.1, // Near
             1000, // Far
-            vec3.fromValues(10, 10, 10), // Position
-            vec3.fromValues(0, 0, 0)     // Target
+            vec3.fromValues(0, 20, 10), // Position
+            vec3.fromValues(0, 15, 0)     // Target
         );
     }
 
