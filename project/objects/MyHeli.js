@@ -1008,6 +1008,7 @@ export class MyHeli extends CGFobject {
         this.orientation = 0;
         this.velocity = { x: 0, y : 0, z: 0 };
         this.speed = 0;
+        this.cruisingAltitude = this.scene.heliPortPosition.y + this.heightAboveBuilding;
         
         // === STATE RESET ===
         this.currentState = this.states.LANDED;
