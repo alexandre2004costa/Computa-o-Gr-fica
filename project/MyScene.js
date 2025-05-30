@@ -5,7 +5,6 @@ import { MyBuilding } from "./objects/MyBuilding.js";
 import { MyForest } from "./objects/MyForest.js";
 import { MyTerrain } from "./objects/MyTerrain.js";
 import { MyHeli } from "./objects/MyHeli.js";
-import { MyQuad } from "./figures/MyQuad.js";
 
 /**
  * Main scene class for helicopter fire rescue simulation
@@ -100,7 +99,7 @@ export class MyScene extends CGFscene {
             'Copper': [0.72, 0.55, 0.30],
             'Salmon Pink': [0.93, 0.24, 0.24]
         };
-        this.numFloors = 10;
+        this.numFloors = 4;
         this.windowsPerFloor = 2;
         
         this.fireStation = new MyBuilding(
@@ -123,7 +122,7 @@ export class MyScene extends CGFscene {
             this,
             5,    // lines
             4,    // columns
-            0.2   // spacing
+            0.2   // fire percentage
         );
         
         
