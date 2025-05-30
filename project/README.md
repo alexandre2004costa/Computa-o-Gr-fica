@@ -46,3 +46,8 @@ Figure 6: Helicopter extinguishing fire
 Figure 6: Fire on the tree
 </div>
 
+### 8. Final Scene
+![Helicopter Control](screenshots/project-t05g07-8.png)
+<div align="center">
+Figure 7: Lake view
+</div>
