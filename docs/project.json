@@ -1,0 +1,45 @@
+{
+  "title": "Firefighting Helicopter: WebGL Simulation",
+  "tagline": "Fly a firefighting helicopter, scoop water from a lake and put out a burning forest in a hand-built WebGL scene.",
+  "year": 2025,
+  "context": "University course (FEUP – Computer Graphics, 2024/25)",
+  "team": [
+    { "name": "Alexandre Costa", "role": "Helicopter model, flight physics, state machine, auto-landing, bucket and water particles, helipad, GUI" },
+    { "name": "Teresa Mascarenhas", "role": "Fire station, forest and trees, fire and terrain shaders, camera and cinematic mode" }
+  ],
+  "myRole": "Built the helicopter end to end: hierarchical model (cabin, N-blade rotor, tail rotor, landing gear, bucket on cables), frame-time flight physics with tilt, the take-off/cruise/landing/water-loading state machine with automatic return to the helipad, the bucket-tipping animation and water droplet particles, animated helipad textures and blinking lights, the panorama and the helicopter GUI controls.",
+  "tags": ["graphics", "webgl", "simulation", "javascript", "shaders", "university"],
+  "tech": ["JavaScript", "WebGL 2", "GLSL", "CGF framework", "dat.GUI"],
+  "highlights": [
+    "Every mesh built by hand from vertex, normal and UV buffers; no engine or imported models",
+    "Helicopter state machine with smooth tilt, frame-time movement and automatic flight back to the helipad and landing",
+    "Water-drop particle system: droplets inherit the helicopter's velocity, fall, bounce and fade",
+    "GLSL shaders for swaying, colour-ramped flames and a mask-driven animated lake",
+    "Scripted 10-shot cinematic camera with eased transitions and scene hooks",
+    "Parametric fire station and procedural forest, tunable live from the GUI"
+  ],
+  "media": {
+    "hero": "media/hero.gif",
+    "thumbnail": "media/thumbnail.png",
+    "screenshots": [
+      "media/screenshots/01-mission-overview.png",
+      "media/screenshots/02-water-drop.png",
+      "media/screenshots/03-helicopter-takeoff.png",
+      "media/screenshots/04-forest-fire.png",
+      "media/screenshots/05-lake.png",
+      "media/screenshots/06-building-styles.png",
+      "media/screenshots/07-cinematic-mode.png",
+      "media/screenshots/08-controls-gui.png"
+    ],
+    "clips": [
+      "media/clips/mission-chase-cam.mp4",
+      "media/clips/cinematic-mode.mp4"
+    ]
+  },
+  "links": {
+    "repo": "https://github.com/alexandre2004costa/Computa-o-Gr-fica",
+    "video": "",
+    "demo": "https://alexandre2004costa.github.io/Computa-o-Gr-fica/project/",
+    "report": ""
+  }
+}

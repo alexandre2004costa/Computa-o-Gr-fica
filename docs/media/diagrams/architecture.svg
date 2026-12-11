@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="600" viewBox="0 0 1040 600" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+    <style>
+      .box { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.2; rx: 8; }
+      .core { fill: #eef2ff; stroke: #6366f1; }
+      .heli { fill: #fef2f2; stroke: #ef4444; }
+      .env { fill: #f0fdf4; stroke: #22c55e; }
+      .cam { fill: #fffbeb; stroke: #f59e0b; }
+      .lib { fill: #f1f5f9; stroke: #94a3b8; }
+      .shader { fill: #faf5ff; stroke: #a855f7; stroke-dasharray: 4 3; }
+      .t { font-size: 14px; font-weight: 600; fill: #0f172a; text-anchor: middle; }
+      .s { font-size: 11.5px; fill: #475569; text-anchor: middle; }
+      .h { font-size: 12px; font-weight: 700; fill: #64748b; letter-spacing: .08em; }
+      .ln { stroke: #94a3b8; stroke-width: 1.3; fill: none; marker-end: url(#arr); }
+    </style>
+  </defs>
+  <rect width="1040" height="600" fill="#ffffff"/>
+
+  <!-- Entry -->
+  <rect class="box core" x="400" y="20" width="240" height="52"/>
+  <text class="t" x="520" y="42">main.js · CGFapplication</text>
+  <text class="s" x="520" y="60">WebGL context, render loop</text>
+
+  <rect class="box core" x="180" y="110" width="250" height="56"/>
+  <text class="t" x="305" y="133">MyScene</text>
+  <text class="s" x="305" y="151">init · update(Δt) · display · input</text>
+
+  <rect class="box core" x="610" y="110" width="250" height="56"/>
+  <text class="t" x="735" y="133">MyInterface</text>
+  <text class="s" x="735" y="151">dat.GUI panels · keyboard state</text>
+
+  <path class="ln" d="M470,72 L340,108"/>
+  <path class="ln" d="M570,72 L700,108"/>
+  <path class="ln" d="M608,138 L434,138"/>
+  <text class="s" x="521" y="130">isKeyPressed / sliders</text>
+
+  <!-- Scene children -->
+  <text class="h" x="20" y="222">SCENE OBJECTS</text>
+
+  <rect class="box env" x="20" y="236" width="150" height="56"/>
+  <text class="t" x="95" y="259">MyPanoram</text>
+  <text class="s" x="95" y="277">inverted sky sphere</text>
+
+  <rect class="box env" x="185" y="236" width="150" height="56"/>
+  <text class="t" x="260" y="259">MyTerrain</text>
+  <text class="s" x="260" y="277">grass + animated lake</text>
+
+  <rect class="box env" x="350" y="236" width="160" height="56"/>
+  <text class="t" x="430" y="259">MyBuilding</text>
+  <text class="s" x="430" y="277">parametric fire station</text>
+
+  <rect class="box env" x="525" y="236" width="150" height="56"/>
+  <text class="t" x="600" y="259">MyForest</text>
+  <text class="s" x="600" y="277">random grid · % on fire</text>
+
+  <rect class="box heli" x="690" y="236" width="150" height="56"/>
+  <text class="t" x="765" y="259">MyHeli</text>
+  <text class="s" x="765" y="277">state machine, physics</text>
+
+  <rect class="box cam" x="855" y="236" width="165" height="56"/>
+  <text class="t" x="937" y="259">CinematicController</text>
+  <text class="s" x="937" y="277">10 scripted shots · 61 s</text>
+
+  <path class="ln" d="M240,166 L95,234"/>
+  <path class="ln" d="M270,166 L260,234"/>
+  <path class="ln" d="M320,166 L430,234"/>
+  <path class="ln" d="M360,166 L600,234"/>
+  <path class="ln" d="M400,166 L765,234"/>
+  <path class="ln" d="M430,160 Q700,200 937,234"/>
+
+  <!-- Sub components -->
+  <rect class="box shader" x="185" y="330" width="150" height="50"/>
+  <text class="t" x="260" y="351">terrain.vert/.frag</text>
+  <text class="s" x="260" y="368">mask: grass vs waves</text>
+  <path class="ln" d="M260,292 L260,328"/>
+
+  <rect class="box env" x="350" y="330" width="160" height="50"/>
+  <text class="t" x="430" y="351">Heliport</text>
+  <text class="s" x="430" y="368">H / UP / DOWN pad · lights</text>
+  <path class="ln" d="M430,292 L430,328"/>
+
+  <rect class="box env" x="525" y="330" width="150" height="50"/>
+  <text class="t" x="600" y="351">MyTree · MyFlower</text>
+  <text class="s" x="600" y="368">randomized sizes/textures</text>
+  <path class="ln" d="M600,292 L600,328"/>
+
+  <rect class="box env" x="525" y="400" width="150" height="50"/>
+  <text class="t" x="600" y="421">MyFire</text>
+  <text class="s" x="600" y="438">MyFlame triangles</text>
+  <path class="ln" d="M530,292 C505,330 505,400 523,425"/>
+
+  <rect class="box shader" x="525" y="470" width="150" height="50"/>
+  <text class="t" x="600" y="491">fire.vert/.frag</text>
+  <text class="s" x="600" y="508">undulation + color ramp</text>
+  <path class="ln" d="M600,450 L600,468"/>
+
+  <rect class="box heli" x="690" y="330" width="150" height="50"/>
+  <text class="t" x="765" y="351">MyCabin · MyRotor</text>
+  <text class="s" x="765" y="368">N blades, tail rotor</text>
+  <path class="ln" d="M765,292 L765,328"/>
+
+  <rect class="box heli" x="690" y="400" width="150" height="50"/>
+  <text class="t" x="765" y="421">MyLandingBase</text>
+  <text class="s" x="765" y="438">legs + retractable bucket</text>
+  <path class="ln" d="M695,292 C670,330 670,400 688,425"/>
+
+  <rect class="box heli" x="690" y="470" width="150" height="50"/>
+  <text class="t" x="765" y="491">MyBucket</text>
+  <text class="s" x="765" y="508">water level, tipping</text>
+  <path class="ln" d="M765,450 L765,468"/>
+
+  <rect class="box heli" x="855" y="400" width="165" height="50"/>
+  <text class="t" x="937" y="421">MyWaterSystem</text>
+  <text class="s" x="937" y="438">falling droplet particles</text>
+  <path class="ln" d="M800,292 Q900,340 920,398"/>
+
+  <!-- Bottom libs -->
+  <rect class="box lib" x="20" y="540" width="480" height="44"/>
+  <text class="t" x="260" y="560">figures/ — geometric primitives</text>
+  <text class="s" x="260" y="576">MyQuad · MyPlane · MySphere · MyCone · MyCylinder · MyFrustum · MyPyramid · …</text>
+
+  <rect class="box lib" x="690" y="540" width="330" height="44"/>
+  <text class="t" x="855" y="560">lib/CGF.js (course framework)</text>
+  <text class="s" x="855" y="576">CGFscene · CGFobject · CGFshader · CGFtexture</text>
+</svg>

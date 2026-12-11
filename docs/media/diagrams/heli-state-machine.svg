@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="330" viewBox="0 0 900 330" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+    <style>
+      .st { fill: #fef2f2; stroke: #ef4444; stroke-width: 1.4; }
+      .t { font-size: 15px; font-weight: 700; fill: #0f172a; text-anchor: middle; }
+      .s { font-size: 11.5px; fill: #475569; text-anchor: middle; }
+      .k { font-size: 12px; fill: #1e293b; text-anchor: middle; }
+      .key { font-family: ui-monospace, Menlo, monospace; font-weight: 700; fill: #b91c1c; }
+      .ln { stroke: #64748b; stroke-width: 1.4; fill: none; marker-end: url(#a); }
+    </style>
+  </defs>
+  <rect width="900" height="330" fill="#ffffff"/>
+
+  <rect class="st" x="30" y="130" width="140" height="60" rx="30"/>
+  <text class="t" x="100" y="156">LANDED</text>
+  <text class="s" x="100" y="174">on helipad</text>
+
+  <rect class="st" x="260" y="130" width="150" height="60" rx="30"/>
+  <text class="t" x="335" y="156">TAKING_OFF</text>
+  <text class="s" x="335" y="174">climb, deploy bucket</text>
+
+  <rect class="st" x="500" y="130" width="150" height="60" rx="30"/>
+  <text class="t" x="575" y="156">CRUISING</text>
+  <text class="s" x="575" y="174">W/S speed · A/D yaw · tilt</text>
+
+  <rect class="st" x="720" y="30" width="160" height="60" rx="30"/>
+  <text class="t" x="800" y="56">LANDING</text>
+  <text class="s" x="800" y="74">over lake: descend</text>
+
+  <rect class="st" x="720" y="240" width="160" height="60" rx="30"/>
+  <text class="t" x="800" y="266">LANDING</text>
+  <text class="s" x="800" y="284">elsewhere: fly to helipad</text>
+
+  <rect class="st" x="380" y="20" width="170" height="60" rx="30"/>
+  <text class="t" x="465" y="46">WATER_LOADING</text>
+  <text class="s" x="465" y="64">bucket filled, rotors off</text>
+
+  <!-- LANDED -> TAKING_OFF -->
+  <path class="ln" d="M170,160 L258,160"/>
+  <text class="k" x="214" y="150"><tspan class="key">P</tspan></text>
+
+  <!-- TAKING_OFF -> CRUISING -->
+  <path class="ln" d="M410,160 L498,160"/>
+  <text class="k" x="454" y="150">altitude reached</text>
+
+  <!-- CRUISING -> LANDING lake -->
+  <path class="ln" d="M620,130 L730,88"/>
+  <text class="k" x="640" y="100"><tspan class="key">L</tspan> in lake, empty</text>
+
+  <!-- LANDING lake -> WATER_LOADING -->
+  <path class="ln" d="M720,52 L552,50"/>
+  <text class="k" x="636" y="40">water level reached</text>
+
+  <!-- WATER_LOADING -> TAKING_OFF -->
+  <path class="ln" d="M400,78 L360,128"/>
+  <text class="k" x="360" y="100"><tspan class="key">P</tspan></text>
+
+  <!-- CRUISING -> LANDING heliport -->
+  <path class="ln" d="M620,190 L730,242"/>
+  <text class="k" x="640" y="232"><tspan class="key">L</tspan> bucket empty</text>
+
+  <!-- LANDING heliport -> LANDED -->
+  <path class="ln" d="M720,275 C450,320 150,300 100,192"/>
+  <text class="k" x="400" y="318">auto-align, descend onto pad</text>
+
+  <!-- CRUISING self loop: water drop -->
+  <path class="ln" d="M560,190 C540,240 610,240 590,192"/>
+  <text class="k" x="575" y="256"><tspan class="key">O</tspan> over forest, full →</text>
+  <text class="k" x="575" y="271">tip bucket, put out fire</text>
+
+  <!-- reset -->
+  <text class="s" x="100" y="112"><tspan class="key">R</tspan> resets to LANDED</text>
+</svg>
